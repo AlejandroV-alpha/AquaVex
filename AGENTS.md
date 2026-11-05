@@ -193,6 +193,9 @@ development task. Mark `[x]` only after implementation and verification; leave
 incomplete or unverified work pending. Add tasks only with justification, and
 do not change existing IDs or remove tasks without justification.
 
+Use `docs/ART_DIRECTION.md` as the visual constraint for AquaVex assets, scenes,
+UI, lighting, and effects; keep it consistent with the GDD.
+
 Keep useful progress in `production/session-state/active.md` when session state
 is enabled. After context loss, reread it and verify against actual files.
 Read `.codex/docs/context-management.md` when a task needs a longer checkpoint.

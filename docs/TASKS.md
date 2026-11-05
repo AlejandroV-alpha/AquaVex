@@ -110,7 +110,7 @@ Estado inicial (05-11-2026): Unity 6000.5.6f1 y archivos del SDK Fusion presente
 - [ ] AV-07-05 Crear siluetas y señales visuales originales para distinguir barcos/equipos a media distancia (§12).
 - [ ] AV-07-06 Crear VFX originales diferenciados para seis armas, impactos, daño, dron y humo legible (§12).
 - [ ] AV-07-07 Crear audio original y mezcla clara para armas, fijación, misil entrante, radar, daño crítico y fabricación (§12).
-- [ ] AV-07-08 [DECISIÓN] Definir dirección artística, modelos, animaciones, música, idioma y accesibilidad detallada tras pruebas (§§12, 16).
+- [ ] AV-07-08 [DECISIÓN] Validar en pruebas la dirección artística documentada en `docs/ART_DIRECTION.md` junto con modelos, animaciones, música, idioma y accesibilidad detallada (§§12, 16).
 - [ ] AV-07-09 [DECISIÓN] Validar PC como plataforma objetivo y esquema teclado/mouse; evaluar gamepad solo si se aprueba (§§0, 11, 16).
 - [ ] AV-07-10 Probar 1 vs. 1 con latencia artificial y destrucción del barco mientras se controla el dron (§15).
 - [ ] AV-07-11 Probar dos drones sobre un punto, choques enemigos/aliados/superficies y umbrales de velocidad (§15).

@@ -1,0 +1,72 @@
+# AquaVex Art Direction
+
+## Visual identity
+
+**Style:** Low Poly Sci-Fi Naval.
+
+Every visual element must belong to one coherent 3D low-poly sci-fi naval
+world. The direction supports readable PvP action, tactical risk, and the
+individual development scope defined by GDD v0.1 §§1, 10 and 12.
+
+## Shape and silhouettes
+
+- Use angular, economical geometry with recognizable silhouettes.
+- Design futuristic military ships with a clear primary hull, readable weapon
+  profile, and distinct team markers.
+- Design drones as compact, stylized technological forms that remain legible
+  against the sea and islands at gameplay distance.
+- Build islands and rocks from simplified low-poly masses; avoid dense small
+  geometry that does not improve navigation or combat readability.
+- Keep hero shapes (ships, drones, weapons) visually dominant; make supporting
+  scenery simpler and less contrasty.
+
+## Materials, lighting, and effects
+
+- Use simple URP materials with restrained roughness, metallic response, and
+  color variation.
+- Prefer few material slots, low geometric detail, and optimized effects.
+- Keep the ocean visually simplified so ships, drones, projectiles, and impacts
+  remain readable.
+- Use lighting and atmospheric contrast to separate silhouettes without adding
+  unnecessary realism.
+- Effects must communicate gameplay states clearly and remain performance aware.
+
+## Palette
+
+| Role | Color |
+| --- | --- |
+| Deep world / UI foundation | `#101A2B` |
+| Interactive accent / technology | `#12BFCB` |
+| Allied team | `#3F82C5` |
+| Warning / contested state | `#F0A245` |
+| Enemy team / damage danger | `#E65D60` |
+
+Use the palette consistently across models, materials, environments, UI,
+lighting, and VFX. Team and interactive states must also use shape, icon,
+outline, placement, animation, or sound cues; color alone is insufficient.
+Adjust colors after contrast and legibility testing while preserving their
+semantic roles.
+
+## HUD and presentation
+
+- Use a futuristic, minimal, screen-space HUD with clear hierarchy and strong
+  legibility during combat.
+- Keep typography, icons, panels, alerts, and feedback effects consistent with
+  the angular naval language.
+- Reserve high contrast and accent colors for actionable or urgent information.
+- Keep tablet, lobby, spectator, result, boat, and drone views visually related.
+
+## Production boundaries
+
+- Apply this direction to original project assets or assets generated with AI.
+- Do not introduce third-party prefabricated resources.
+- Do not change mechanics agreed in the GDD; art supports existing gameplay
+  states and feedback only.
+- Treat this document as a visual constraint for future assets, scenes, UI,
+  lighting, and effects. Validate readability in playtests before locking
+  palette or detail budgets.
+
+## GDD basis
+
+This direction uses only the visual requirements in GDD v0.1 §§1, 10, 11 and
+12, plus the selected style and palette supplied for AquaVex.
