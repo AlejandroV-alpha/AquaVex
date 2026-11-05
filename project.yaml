@@ -1,0 +1,37 @@
+# Codex Game Studios; see .codex/docs/config-resolution.md
+schema_version: 1
+framework:
+  version: 1.2.0
+  runtime: codex
+  kit_version: 1.0.0
+modes:
+  automation: guided
+updates:
+  check: false
+# Rigor defaults to minimal. Do not pin its six derived settings here.
+engine:
+  name: Unity
+  version: "6000.5.6f1"
+  language: "C#"
+  rendering: URP
+  physics: PhysX
+  path: "C:/Program Files/Unity/Hub/Editor/6000.5.6f1/Editor/Unity.exe"
+specialists:
+  code: unity-specialist
+  shader: unity-shader-specialist
+  ui: unity-ui-specialist
+  additional:
+    - unity-dots-specialist
+    - unity-addressables-specialist
+naming:
+  classes: PascalCase
+  variables: camelCase
+  constants: SCREAMING_SNAKE # UNVERIFIED: confirm before introducing new constants.
+  signals: "PascalCase On<Event>"
+  files: PascalCase
+  scenes: PascalCase
+commands:
+  build: "[TO BE CONFIGURED: target platform not specified]"
+  test: '"C:/Program Files/Unity/Hub/Editor/6000.5.6f1/Editor/Unity.exe" -batchmode -runTests -projectPath . -testPlatform EditMode -testResults test-results/editmode.xml'
+  run: "[TO BE CONFIGURED: build target not specified]"
+  smoke: '"C:/Program Files/Unity/Hub/Editor/6000.5.6f1/Editor/Unity.exe" -batchmode -quit -projectPath . -logFile -'
