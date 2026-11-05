@@ -1,0 +1,127 @@
+# AquaVex — seguimiento de desarrollo
+
+Fuente principal: `GDD_Combate_Naval_Tactico_v0.1.docx` (29-10-2026). Las fases siguen el orden del §14. Cada ID es estable; una casilla `[x]` exige implementación y verificación observable. `[DECISIÓN]` y `[BLOQUEADA]` permanecen pendientes hasta resolver su condición. Las cifras del GDD son hipótesis, no balance aprobado. Photon Voice 2 está señalado como requisito adicional acordado, ajeno al GDD v0.1. Mantener alcance individual y arquitectura SOLID según §13 y `AGENTS.md`.
+
+Estado inicial (05-11-2026): Unity 6000.5.6f1 y archivos del SDK Fusion presentes; `Assets/00_Scenes/SampleScene.unity` es la única escena propia observada y `Assets/01_Scripts` no contiene scripts. La presencia del SDK no demuestra una funcionalidad jugable. No se ejecutó Unity.
+
+## Fase 1 — Sala privada básica y dos barcos conectados (§§2–3, 13–14)
+
+- [ ] AV-01-01 Verificar versión instalada y APIs de Photon Fusion antes de implementar la conexión (§§0, 13).
+- [ ] AV-01-02 [DECISIÓN] Confirmar Host/Client como modo de simulación tras probar conexión y estabilidad (§§13, 16).
+- [ ] AV-01-03 Configurar un `NetworkRunner` para crear una sesión privada con autoridad del anfitrión (§§3, 13).
+- [ ] AV-01-04 Generar un código corto de sala y validar su ingreso a la sesión correspondiente (§§3, 13).
+- [ ] AV-01-05 Permitir que un segundo jugador se una y mostrar ambos participantes en la sala (§§3, 11).
+- [ ] AV-01-06 Crear el flujo mínimo menú inicial → lobby → partida para dos jugadores (§§2–3, 11).
+- [ ] AV-01-07 Instanciar exactamente un barco de red por jugador y asignar su autoridad de entrada (§§1, 13).
+- [ ] AV-01-08 Sincronizar alta y salida de jugadores sin barcos duplicados (§§3, 13).
+- [ ] AV-01-09 Aplicar una estructura pequeña que separe sesión, reglas, red y presentación, sin capas prematuras (§13).
+- [ ] AV-01-10 [DECISIÓN] Definir reglas ante desconexión del anfitrión y abandono de participantes (§§3, 16).
+- [ ] AV-01-11 Verificar una sala privada con dos clientes, código válido y un barco visible por jugador (§14, entrega 01).
+
+## Fase 2 — Combate naval y resultado 1 vs. 1 (§§3–6, 11, 13–14)
+
+- [ ] AV-02-01 Crear el único modelo funcional de barco compartido por ambos jugadores, con estadísticas iniciales equivalentes (§§1, 3–4).
+- [ ] AV-02-02 Implementar aceleración, frenado, inercia y giro configurables bajo simulación de red (§§4, 13).
+- [ ] AV-02-03 Añadir cámara de tercera persona orientada con mouse y mira coherente con la torreta (§§4, 11).
+- [ ] AV-02-04 Limitar la rotación del cañón y dirigir el apuntado manual hacia la mira (§§4–5).
+- [ ] AV-02-05 Implementar el cañón básico con munición ilimitada y recarga independiente por ticks (§§3, 5, 13).
+- [ ] AV-02-06 Aplicar impactos y daño al barco solo desde la autoridad de simulación (§§3–5, 13).
+- [ ] AV-02-07 Sincronizar vida, destrucción del barco y bloqueo de control tras eliminación (§§3–4, 13).
+- [ ] AV-02-08 Declarar victoria 1 vs. 1 cuando se destruye el único barco rival (§§3, 13).
+- [ ] AV-02-09 Mostrar HUD mínimo de vida, arma, recarga y resultado de partida (§11).
+- [ ] AV-02-10 Impedir daño aliado en armas y colisiones, conservando daño ambiental previsto (§§3–4).
+- [ ] AV-02-11 [DECISIÓN] Definir el resultado de destrucción simultánea (§§3, 16).
+- [ ] AV-02-12 Verificar con dos clientes movimiento, cámara, disparos, vida replicada, eliminación y ganador (§14, entrega 02).
+
+## Fase 3 — Dron, recolección y entrega (§§2, 4, 7–8, 11, 13–14)
+
+- [ ] AV-03-01 Implementar despliegue de un dron sin armas por jugador y transferencia de cámara/entrada (§§1, 7).
+- [ ] AV-03-02 Implementar vuelo 3D, ascenso, descenso, giro y límite de altura configurables (§7).
+- [ ] AV-03-03 Mantener el barco estacionario o en avance recto según opción del jugador, sin giro ni disparo automático (§§4, 7).
+- [ ] AV-03-04 Restringir el alejamiento del dron al radio relativo a la posición actual del barco (§7).
+- [ ] AV-03-05 Representar puntos fijos de metal, combustible y electrónica en islas accesibles (§§8, 10).
+- [ ] AV-03-06 Recolectar por interacción dentro del radio mientras el dron permanece prácticamente quieto; interrumpir al alejarse (§7).
+- [ ] AV-03-07 Limitar la carga mixta del dron a cinco unidades y mostrarla en HUD (§§7, 11).
+- [ ] AV-03-08 Aceptar una sola recolección por punto desde la autoridad y programar su regeneración (§§8, 13).
+- [ ] AV-03-09 Entregar automáticamente la carga al entrar al radio del barco y transferirla al inventario individual (§§7–8).
+- [ ] AV-03-10 Guardar el dron y devolver cámara/controles al barco tras la entrega normal (§7).
+- [ ] AV-03-11 Implementar retorno de emergencia: recuperar barco, sacrificar dron y perder toda la carga (§7).
+- [ ] AV-03-12 Permitir destruir un dron enemigo con cañón; perder carga y aplicar enfriamiento de redespliegue (§§5, 7).
+- [ ] AV-03-13 [DECISIÓN] Fijar la regla de enfriamiento tras entrega normal frente a pérdida/retorno de emergencia (§§7, 16).
+- [ ] AV-03-14 Verificar con dos clientes alcance, recolección exclusiva, carga, entrega, pérdida y cambio de control (§14, entrega 03).
+
+## Fase 4 — Tablet, inventario y primer consumible (§§8–9, 11, 13–14)
+
+- [ ] AV-04-01 Mantener materiales entregados en inventario individual del barco, sin intercambio ni límite total (§8).
+- [ ] AV-04-02 Mostrar materiales, recetas, costos y progreso de cola en la tablet (§§9, 11).
+- [ ] AV-04-03 [DECISIÓN] Definir si la navegación continúa mientras la tablet está abierta (§16).
+- [ ] AV-04-04 Configurar recetas y valores de balance fuera de la lógica, comenzando con un consumible sencillo (§§9, 13).
+- [ ] AV-04-05 Validar recursos y tope del consumible antes de aceptar una solicitud de fabricación (§9).
+- [ ] AV-04-06 Descontar materiales una sola vez al encolar bajo autoridad de simulación (§§9, 13).
+- [ ] AV-04-07 Fabricar una unidad por vez, continuar con la tablet cerrada e iniciar automáticamente el siguiente elemento (§9).
+- [ ] AV-04-08 Entregar el producto al inventario al concluir y avisar al jugador (§§9, 11).
+- [ ] AV-04-09 [DECISIÓN] Definir tiempos por receta, tamaño de cola y cancelación/reembolso (§§9, 16).
+- [ ] AV-04-10 Verificar en dos clientes costos, cola secuencial, uso del consumible y ausencia de consumo/producción duplicados (§14, entrega 04).
+
+## Fase 5 — Arsenal, defensas, colisiones y recurso avanzado (§§4–10, 12–15)
+
+- [ ] AV-05-01 Implementar selección de arma activa y recarga independiente; disparar solo la seleccionada (§5).
+- [ ] AV-05-02 Implementar proyectil perforante de apuntado manual y su capacidad máxima de 10, contando cola (§§5, 9).
+- [ ] AV-05-03 Implementar torpedo direccional esquivable y su capacidad máxima de 4, contando cola (§§5, 9).
+- [ ] AV-05-04 Implementar mina de proximidad contra barcos enemigos y su capacidad máxima de 3, contando cola (§§5, 9).
+- [ ] AV-05-05 Implementar fijación visual de misil, reiniciarla al perder objetivo y mostrar su estado (§§5, 11).
+- [ ] AV-05-06 Implementar misil guiado tras fijación y su capacidad máxima de 2, contando cola (§§5, 9).
+- [ ] AV-05-07 Implementar salva dirigida a una zona, daño según impactos y capacidad máxima de 2, contando cola (§§5, 9).
+- [ ] AV-05-08 Implementar cortina de humo consumible con activación independiente del arma (§6).
+- [ ] AV-05-09 Implementar señuelo consumible que pueda desviar misiles sin garantizar inmunidad (§§5–6).
+- [ ] AV-05-10 Implementar kit de reparación sin superar vida máxima ni dos usos por partida (§§4, 6, 9).
+- [ ] AV-05-11 Incorporar las ocho recetas de referencia del GDD como datos ajustables, sin tratarlas como balance final (§9).
+- [ ] AV-05-12 Generar recurso militar avanzado solo en la isla central, una unidad por aparición, con aviso global (§§2, 8, 11).
+- [ ] AV-05-13 Exigir componente avanzado para fabricar misil pesado y salva de cohetes (§§8–9).
+- [ ] AV-05-14 Aplicar daño por embestida a enemigos y por impacto fuerte con islas/rocas; ignorar colisiones aliadas para daño (§§3–4).
+- [ ] AV-05-15 Destruir drones enemigos en choque suficientemente fuerte, sin destruir aliados ni por contacto leve (§7).
+- [ ] AV-05-16 [DECISIÓN] Definir umbrales y fórmula de choque de barcos/drones y superficies (§§4, 7, 16).
+- [ ] AV-05-17 [DECISIÓN] Precisar humo frente a fijación, alcance/efectividad del señuelo y restricciones de activación (§§6, 16).
+- [ ] AV-05-18 Verificar bajo autoridad munición, recargas, defensas, colisiones, recurso raro y ausencia de duplicaciones (§§13–15).
+
+## Fase 6 — Equipos, espectador, radar y retorno al lobby (§§2–3, 10–11, 13–15)
+
+- [ ] AV-06-01 Permitir al anfitrión escoger modalidad 1 vs. 1, 2 vs. 2 o 3 vs. 3 y mapa (§§3, 11).
+- [ ] AV-06-02 Mostrar código, participantes, equipos, mapa y estado de listo en el lobby (§§3, 11).
+- [ ] AV-06-03 Validar composición de dos equipos y disponibilidad antes de habilitar inicio (§3).
+- [ ] AV-06-04 Asignar puntos de inicio equilibrados con aliados próximos y rivales en extremos opuestos (§10).
+- [ ] AV-06-05 Extender victoria por eliminación de todos los barcos rivales para 2 vs. 2 y 3 vs. 3 (§3).
+- [ ] AV-06-06 Permitir al eliminado observar barcos aliados vivos y cambiar objetivo (§§3, 11).
+- [ ] AV-06-07 Mostrar revelación breve y periódica de barcos enemigos en radar/HUD (§§3, 10–11).
+- [ ] AV-06-08 Mostrar resultados básicos y regresar automáticamente al lobby de la misma sala (§§2–3, 11).
+- [ ] AV-06-09 Reiniciar vida, materiales, municiones, mejoras temporales y estados por partida (§§1, 8, 15).
+- [ ] AV-06-10 Permitir al anfitrión configurar y comenzar otra partida en la misma sala (§3).
+- [ ] AV-06-11 [DECISIÓN] Definir reglas de desconexión, inactividad, inicio incompleto y espectador sin aliados vivos (§§3, 16).
+- [ ] AV-06-12 [ADICIONAL, fuera del GDD] Integrar Photon Voice 2 para voz entre participantes de la sala; verificar su versión/API instalada antes de usarla.
+- [ ] AV-06-13 [ADICIONAL, fuera del GDD] Espacializar voz por proximidad 3D con distancia configurable y mute; probar desde barco, dron y espectador.
+- [ ] AV-06-14 Verificar partida completa 2 vs. 2 y 3 vs. 3, radar, espectador, reinicio y retorno a la misma sala (§14, entrega 06).
+
+## Fase 7 — Segundo mapa, pulido y pruebas finales (§§1–2, 5–7, 9–16)
+
+- [ ] AV-07-01 Completar Arena Naval compacta con islas, canales, cobertura, spawns y recursos equilibrados (§10).
+- [ ] AV-07-02 Crear Archipiélago Abierto con rutas alternativas y alcance útil del dron, sin reglas exclusivas (§10).
+- [ ] AV-07-03 [DECISIÓN] Ajustar tamaño de mapas, alcance/altura del dron, cobertura y spawns mediante pruebas (§§10, 16).
+- [ ] AV-07-04 Implementar HUD de barco, dron, tablet, espectador y avisos restantes definidos en §11.
+- [ ] AV-07-05 Crear siluetas y señales visuales originales para distinguir barcos/equipos a media distancia (§12).
+- [ ] AV-07-06 Crear VFX originales diferenciados para seis armas, impactos, daño, dron y humo legible (§12).
+- [ ] AV-07-07 Crear audio original y mezcla clara para armas, fijación, misil entrante, radar, daño crítico y fabricación (§12).
+- [ ] AV-07-08 [DECISIÓN] Definir dirección artística, modelos, animaciones, música, idioma y accesibilidad detallada tras pruebas (§§12, 16).
+- [ ] AV-07-09 [DECISIÓN] Validar PC como plataforma objetivo y esquema teclado/mouse; evaluar gamepad solo si se aprueba (§§0, 11, 16).
+- [ ] AV-07-10 Probar 1 vs. 1 con latencia artificial y destrucción del barco mientras se controla el dron (§15).
+- [ ] AV-07-11 Probar dos drones sobre un punto, choques enemigos/aliados/superficies y umbrales de velocidad (§15).
+- [ ] AV-07-12 Probar fabricación navegando/disparando, desconexión durante cola y topes de munición/reparación (§15).
+- [ ] AV-07-13 Probar fijación cancelada, misil/señuelo bajo latencia y repetición de partidas con reinicio completo (§15).
+- [ ] AV-07-14 Medir latencia, pérdidas, desincronización y dobles consumos; corregir fallos reproducibles (§15).
+- [ ] AV-07-15 Medir duración mediana/p90, evasión, uso de drones, entregas y efectividad de fabricación (§§2, 15).
+- [ ] AV-07-16 Medir precisión/daño del cañón y derribo de drones; ajustar vida, daño y cadencia provisionales (§§4–5, 7, 15–16; anexo A).
+- [ ] AV-07-17 Medir visitas/disputas por isla central y ajustar tiempos/recetas de recursos y fabricación (§§8–9, 15; anexo A).
+- [ ] AV-07-18 Comparar tiempos a recursos, victorias por lado, visibilidad y refugios en ambos mapas (§§10, 15).
+- [ ] AV-07-19 Medir y ajustar velocidad, alcance, carga, recolección, cooldown, radar, reparación, fijación y defensas provisionales (§§4–10, 15; anexo A).
+- [ ] AV-07-20 Jugar sesiones consecutivas 3 vs. 3 y revisar rendimiento, carga de red y legibilidad con barcos/drones (§§10, 15).
+- [ ] AV-07-21 Registrar por cada ajuste hipótesis, observación, cambio y resultado; revisar estrategias dominantes (§§0, 2, 15–16).
+- [ ] AV-07-22 Confirmar que la primera versión excluye submarinos, drones armados, intercambio, clases de barco, progresión, matchmaking público, daño por componentes y recuperación de drones abandonados (§14).

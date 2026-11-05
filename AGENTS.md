@@ -188,6 +188,11 @@ the access controls; Markdown instructions and hooks are not full boundaries.
 
 ## State and handoff
 
+Before implementing features, consult `docs/TASKS.md` and update it in the same
+development task. Mark `[x]` only after implementation and verification; leave
+incomplete or unverified work pending. Add tasks only with justification, and
+do not change existing IDs or remove tasks without justification.
+
 Keep useful progress in `production/session-state/active.md` when session state
 is enabled. After context loss, reread it and verify against actual files.
 Read `.codex/docs/context-management.md` when a task needs a longer checkpoint.
