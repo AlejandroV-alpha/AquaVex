@@ -1,119 +1,145 @@
 using System.Threading.Tasks;
+using Fusion;
 using UnityEngine;
 
 namespace AquaVex.Networking
 {
-    /// <summary>
-    /// Provides temporary controls for private session connection tests.
-    /// </summary>
+    /// <summary>Presents temporary menu, lobby, match controls and test results.</summary>
     public sealed class PrivateSessionDebugPanel : MonoBehaviour
     {
-        private PrivateSessionController sessionController;
-        private string roomCode = string.Empty;
+        private PrivateSessionController service;
+        private string code = "";
+        private bool settings;
 
-        /// <summary>
-        /// Initializes the temporary room code and controller reference.
-        /// </summary>
+        /// <summary>Connects the presenter to the local session service.</summary>
         private void Awake()
         {
-            sessionController = GetComponent<PrivateSessionController>();
+            service = GetComponent<PrivateSessionController>();
+            code = service.GenerateRoomCode();
+        }
 
-            if (sessionController != null)
+        /// <summary>Displays session state and submits explicit user actions.</summary>
+        private void OnGUI()
+        {
+            GUILayout.BeginArea(new Rect(20, 20, 440, 650), GUI.skin.box);
+            GUILayout.Label("AquaVex | Low Poly Sci-Fi Naval");
+            GUILayout.Label(service.StatusMessage);
+            if (!service.IsConnected)
             {
-                roomCode = sessionController.GenerateRoomCode();
+                code = GUILayout.TextField(code, 12);
+                GUI.enabled = !service.IsBusy;
+                if (GUILayout.Button("Create private room"))
+                {
+                    Task<bool> operation = service.StartHostAsync(code);
+                }
+                if (GUILayout.Button("Join by code"))
+                {
+                    Task<bool> operation = service.JoinClientAsync(code);
+                }
+                GUI.enabled = true;
+            }
+            else
+            {
+                DrawRoom();
+            }
+            settings = GUILayout.Toggle(settings, "Basic settings");
+            if (settings)
+            {
+                GUILayout.Label("Local audio volume");
+                AudioListener.volume = GUILayout.HorizontalSlider(AudioListener.volume, 0, 1);
+            }
+            GUILayout.EndArea();
+        }
+
+        /// <summary>Shows authoritative lobby configuration and test match actions.</summary>
+        private void DrawRoom()
+        {
+            GUILayout.Label("Room: " + service.ActiveRoomCode);
+            NetworkSessionState state = Object.FindAnyObjectByType<NetworkSessionState>();
+            if (state == null || !state.Object.IsValid)
+            {
+                GUILayout.Label("Synchronizing room...");
+                return;
+            }
+            GUILayout.Label("Phase: " + GetPhaseName(state.Phase) + " | Round: " + state.Round);
+            GUILayout.Label("Map: NavalArena | Mode: " + state.TeamSize + " vs " + state.TeamSize);
+            foreach (var entry in state.Members)
+            {
+                string role = "Client";
+                if (entry.Key == state.Host)
+                {
+                    role = "Host";
+                }
+                GUILayout.Label(entry.Key + " | " + role + " | Team " + entry.Value.Team + " | Ready: " + entry.Value.Ready);
+            }
+            NetworkRunner runner = Object.FindAnyObjectByType<NetworkRunner>();
+            if (state.Phase == 0)
+            {
+                GUI.enabled = service.IsHost;
+                for (int size = 1; size <= 3; size++)
+                {
+                    if (GUILayout.Button(size + " vs " + size))
+                    {
+                        state.SetMode(size);
+                    }
+                }
+                GUI.enabled = true;
+                if (GUILayout.Button("Select Team A"))
+                {
+                    state.RPC_Select(1, false);
+                }
+                if (GUILayout.Button("Select Team B"))
+                {
+                    state.RPC_Select(2, false);
+                }
+                LobbyMember member;
+                if (state.Members.TryGet(runner.LocalPlayer, out member))
+                {
+                    GUI.enabled = member.Team != 0;
+                    if (GUILayout.Button("Toggle ready"))
+                    {
+                        state.RPC_Select(member.Team, !member.Ready);
+                    }
+                }
+                GUI.enabled = service.IsHost && state.CanStart();
+                if (GUILayout.Button("Start match"))
+                {
+                    runner.GetComponent<SessionMatchManager>().StartMatch();
+                }
+                GUI.enabled = true;
+            }
+            if (state.Phase == 2 && service.IsHost && GUILayout.Button("TEST ONLY: finish match"))
+            {
+                runner.GetComponent<SessionMatchManager>().FinishTestMatch();
+            }
+            if (state.Phase == 4)
+            {
+                GUILayout.Label("TEST RESULTS: no winner. Returning to lobby...");
+            }
+            if (GUILayout.Button("Leave room"))
+            {
+                Task operation = service.DisconnectAsync();
             }
         }
 
-        /// <summary>
-        /// Draws the temporary Host Mode connection controls.
-        /// </summary>
-        private void OnGUI()
+        /// <summary>Provides a readable label for the synchronized session phase.</summary>
+        private string GetPhaseName(int phase)
         {
-            if (sessionController == null)
+            switch (phase)
             {
-                return;
+                case 0:
+                    return "Lobby";
+                case 1:
+                    return "Loading map - waiting for participants";
+                case 2:
+                    return "Match";
+                case 3:
+                    return "Returning to frontend";
+                case 4:
+                    return "Test results";
+                default:
+                    return "Synchronizing";
             }
-
-            GUILayout.BeginArea(new Rect(20.0f, 20.0f, 390.0f, 260.0f), GUI.skin.box);
-            string screen = "Menu";
-            PrivateSessionShips ships = Object.FindAnyObjectByType<PrivateSessionShips>();
-            if (sessionController.IsConnected)
-            {
-                screen = "Lobby";
-                if (ships != null && ships.IsMatchStarted())
-                {
-                    screen = "Match";
-                }
-            }
-            GUILayout.Label("AquaVex | " + screen);
-            if (sessionController.IsConnected)
-            {
-                GUILayout.Label("Room: " + sessionController.ActiveRoomCode);
-                GUILayout.Label("Players: " + sessionController.ConnectedPlayerCount + "/6");
-                GUI.enabled = sessionController.IsHost && sessionController.ConnectedPlayerCount >= 2 && screen == "Lobby";
-                if (GUILayout.Button("Start match") && ships != null)
-                {
-                    ships.StartMatch();
-                }
-                GUI.enabled = !sessionController.IsBusy;
-                if (GUILayout.Button("Leave room"))
-                {
-                    Task operation = sessionController.DisconnectAsync();
-                }
-                GUI.enabled = true;
-                GUILayout.Label(sessionController.StatusMessage);
-                GUILayout.EndArea();
-                return;
-            }
-            GUILayout.Label("Photon Fusion 2.1.4 | Maximum players: 6");
-            GUILayout.Space(8.0f);
-            GUILayout.Label("Room code");
-            roomCode = GUILayout.TextField(roomCode, 12);
-
-            bool canStart = !sessionController.IsBusy && !sessionController.IsConnected;
-            GUI.enabled = canStart;
-
-            if (GUILayout.Button("Generate code"))
-            {
-                roomCode = sessionController.GenerateRoomCode();
-            }
-
-            if (GUILayout.Button("Create as Host"))
-            {
-                Task<bool> ignoredTask = sessionController.StartHostAsync(roomCode);
-            }
-
-            if (GUILayout.Button("Join as Client"))
-            {
-                Task<bool> ignoredTask = sessionController.JoinClientAsync(roomCode);
-            }
-
-            GUI.enabled = sessionController.IsConnected && !sessionController.IsBusy;
-
-            if (GUILayout.Button("Disconnect"))
-            {
-                Task ignoredTask = sessionController.DisconnectAsync();
-            }
-
-            GUI.enabled = true;
-            GUILayout.Space(8.0f);
-
-            string peerRole = "Disconnected";
-
-            if (sessionController.IsConnected)
-            {
-                peerRole = "Client";
-
-                if (sessionController.IsHost)
-                {
-                    peerRole = "Host";
-                }
-            }
-
-            GUILayout.Label("Role: " + peerRole);
-            GUILayout.Label("Players: " + sessionController.ConnectedPlayerCount + "/6");
-            GUILayout.Label("Status: " + sessionController.StatusMessage);
-            GUILayout.EndArea();
         }
     }
 }

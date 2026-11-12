@@ -204,6 +204,19 @@ namespace AquaVex.Networking
                 return false;
             }
 
+            if (gameMode == GameMode.Host)
+            {
+                try
+                {
+                    networkRunner.Spawn(Resources.Load<NetworkObject>("NetworkSessionState"));
+                }
+                catch (Exception exception)
+                {
+                    await networkRunner.Shutdown();
+                    statusMessage = "Room initialization failed: " + exception.Message;
+                    return false;
+                }
+            }
             activeRoomCode = normalizedRoomCode;
             UpdateConnectedPlayerCount(networkRunner);
 
@@ -228,6 +241,7 @@ namespace AquaVex.Networking
             networkRunner = runnerObject.AddComponent<NetworkRunner>();
             runnerObject.AddComponent<NetworkSceneManagerDefault>();
             runnerObject.AddComponent<PrivateSessionShips>();
+            runnerObject.AddComponent<SessionMatchManager>();
             networkRunner.ProvideInput = false;
             networkRunner.AddCallbacks(this);
         }
@@ -313,6 +327,11 @@ namespace AquaVex.Networking
         public void OnPlayerLeft(NetworkRunner runner, PlayerRef player)
         {
             runner.GetComponent<PrivateSessionShips>().RemovePlayer(player);
+            NetworkSessionState state = UnityEngine.Object.FindAnyObjectByType<NetworkSessionState>();
+            if (runner.IsServer && state != null)
+            {
+                state.Members.Remove(player);
+            }
             UpdateConnectedPlayerCount(runner);
             statusMessage = "Player left. Connected players: " + ConnectedPlayerCount + ".";
         }
@@ -346,7 +365,7 @@ namespace AquaVex.Networking
         /// </summary>
         public void OnConnectRequest(NetworkRunner runner, NetworkRunnerCallbackArgs.ConnectRequest request, byte[] token)
         {
-            if (runner.IsServer && ConnectedPlayerCount < MaximumPlayerCount)
+            if (runner.IsServer && ConnectedPlayerCount < MaximumPlayerCount && runner.SessionInfo.IsOpen)
             {
                 request.Accept();
                 return;
@@ -360,7 +379,8 @@ namespace AquaVex.Networking
         /// </summary>
         public void OnShutdown(NetworkRunner runner, ShutdownReason shutdownReason)
         {
-            statusMessage = "Session stopped: " + shutdownReason + ".";
+            statusMessage = "Session closed. The host left or the connection ended: " + shutdownReason + ".";
+            StartCoroutine(ReturnToMenu());
             ConnectedPlayerCount = 0;
             activeRoomCode = string.Empty;
 
@@ -369,6 +389,16 @@ namespace AquaVex.Networking
                 networkRunner.RemoveCallbacks(this);
                 Destroy(networkRunner.gameObject);
                 networkRunner = null;
+            }
+        }
+
+        /// <summary>Returns locally only after the network session has shut down.</summary>
+        private System.Collections.IEnumerator ReturnToMenu()
+        {
+            yield return null;
+            if (networkRunner == null && SceneManager.GetActiveScene().name != "Frontend")
+            {
+                SceneManager.LoadScene(1);
             }
         }
 

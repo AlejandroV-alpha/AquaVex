@@ -1,22 +1,35 @@
 # AquaVex — seguimiento de desarrollo
 
-Fuente principal: `GDD_Combate_Naval_Tactico_v0.1.docx` (29-10-2026). Las fases siguen el orden del §14. Cada ID es estable; una casilla `[x]` exige implementación y verificación observable. `[DECISIÓN]` y `[BLOQUEADA]` permanecen pendientes hasta resolver su condición. Las cifras del GDD son hipótesis, no balance aprobado. Photon Voice 2 está señalado como requisito adicional acordado, ajeno al GDD v0.1. Mantener alcance individual y arquitectura SOLID según §13 y `AGENTS.md`.
+Fuente principal: `docs/GDD_AquaVex_v0.1.docx` (29-10-2026). Las fases siguen el orden del §14. Cada ID es estable; una casilla `[x]` exige implementación y verificación observable. `[DECISIÓN]` y `[BLOQUEADA]` permanecen pendientes hasta resolver su condición. Las cifras del GDD son hipótesis, no balance aprobado. Photon Voice 2 está señalado como requisito adicional acordado, ajeno al GDD v0.1. Mantener alcance individual y arquitectura SOLID según §13 y `AGENTS.md`.
 
 Estado inicial (05-11-2026): Unity 6000.5.6f1 y archivos del SDK Fusion presentes; `Assets/00_Scenes/SampleScene.unity` es la única escena propia observada y `Assets/01_Scripts` no contiene scripts. La presencia del SDK no demuestra una funcionalidad jugable. No se ejecutó Unity.
 
 ## Fase 1 — Sala privada básica y dos barcos conectados (§§2–3, 13–14)
 
 - [x] AV-01-01 Verificar versión instalada y APIs de Photon Fusion antes de implementar la conexión: Fusion 2.1.4 Stable, build 2500; Host/Client, sesiones y callbacks confirmados en el SDK local (§§0, 13).
-- [ ] AV-01-02 [DECISIÓN] Confirmar Host/Client como modo de simulación tras probar conexión y estabilidad (§§13, 16).
+- [x] AV-01-02 [DECISIÓN] Confirmar Host/Client como modo de simulación tras probar conexión y estabilidad (§§13, 16). Evidencia: Host/Client adoptado; dos rondas en la misma sala y cierre de Client al salir Host verificados en MPPM.
 - [x] AV-01-03 Configurar un `NetworkRunner` para crear una sesión privada con autoridad del anfitrión: Host real, capacidad 6 e `IsVisible=false` verificados con MPPM el 11-11-2026 (§§3, 13).
 - [x] AV-01-04 Generar un código corto de sala y validar su ingreso a la sesión correspondiente: código generado `FC966CCF`, unión y reconexión Client satisfactorias el 11-11-2026 (§§3, 13).
 - [x] AV-01-05 Permitir que un segundo jugador se una y mostrar ambos participantes en la sala: conteo del panel temporal y `ActivePlayers` verificados en ambas instancias; 2/6, salida a 1/6 y reconexión a 2/6 el 11-11-2026 (§§3, 11).
-- [ ] AV-01-06 Crear el flujo mínimo menú inicial → lobby → partida para dos jugadores (§§2–3, 11).
-- [ ] AV-01-07 Instanciar exactamente un barco de red por jugador y asignar su autoridad de entrada (§§1, 13).
-- [ ] AV-01-08 Sincronizar alta y salida de jugadores sin barcos duplicados (§§3, 13).
-- [x] AV-01-09 Aplicar una estructura pequeña que separe sesión, reglas, red y presentación, sin capas prematuras: controlador de sesión y panel temporal compilados (§13).
-- [ ] AV-01-10 [DECISIÓN] Definir reglas ante desconexión del anfitrión y abandono de participantes (§§3, 16).
-- [ ] AV-01-11 Verificar una sala privada con dos clientes, código válido y un barco visible por jugador (§14, entrega 01).
+- [x] AV-01-06 Crear el flujo mínimo menú inicial → lobby → partida para dos jugadores (§§2–3, 11). Evidencia: Bootstrap, Frontend y NavalArena con lobby temporal sincronizado verificados en MPPM.
+- [x] AV-01-07 Instanciar exactamente un barco de red por jugador y asignar su autoridad de entrada (§§1, 13). Evidencia: Dos barcos con Input Authority individual, creados solo al completar la carga del mapa.
+- [x] AV-01-08 Sincronizar alta y salida de jugadores sin barcos duplicados (§§3, 13). Evidencia: Dos rondas sin duplicados, limpieza al retornar y bloqueo de entradas durante partida verificados.
+- [x] AV-01-09 Aplicar una estructura pequeña que separe sesión, reglas, red y presentación, sin capas prematuras. Evidencia: AppRoot, PrivateSessionController, NetworkSessionState y SessionMatchManager separan composición, gestión de sesión, estado replicado y ciclo de partida; transiciones verificadas con MPPM (§13).
+- [x] AV-01-10 [DECISIÓN] Si el Host abandona la sala, la sesión termina para todos y los clientes regresan al Frontend. Si un Client abandona voluntariamente, solo sale ese participante; el Host y la sala continúan. Evidencia: comportamiento observado y probado con MPPM; pérdida abrupta de conexión de red no probada (§§3, 16).
+- [x] AV-01-11 Verificar una sala privada con dos clientes, código válido y un barco visible por jugador (§14, entrega 01). Evidencia: Host y Client en NavalArena con un barco por participante verificados; salas AVARCH03 y AVFINAL4.
+
+### Experiencia de usuario — Frontend profesional
+
+Aplicar exclusivamente `docs/ART_DIRECTION.md`: Low Poly Sci-Fi Naval, paleta y colores semánticos existentes, coherencia entre menú, lobby y futura UI de combate; combinar color con iconografía, formas y señales visuales. Usar solo recursos propios o generados con IA; no redefinir la dirección artística (§§11–12).
+
+Conservar Bootstrap, Frontend y NavalArena independientes. Menú y lobby son pantallas de Frontend, sin escenas adicionales. La UI no contiene lógica de Photon Fusion; conservar sesión y NetworkRunner durante las transiciones. Respetar SOLID y `AGENTS.md`, sin abstracciones ni sistemas innecesarios (§13).
+
+- [ ] AV-01-12 Implementar una base de interfaz modular y componentes reutilizables, separando presentación, navegación y lógica de networking (§§11, 13).
+- [ ] AV-01-13 Implementar el menú principal con crear sala privada, ingresar mediante código y acceder a ajustes (§11).
+- [ ] AV-01-14 Implementar el lobby profesional con código de sala, participantes, equipos manuales, modalidad, mapa, disponibilidad y controles del anfitrión (§§3, 11).
+- [ ] AV-01-15 Implementar estados visuales de conexión, espera, carga, errores y transiciones entre lobby y partida con feedback claro (§§2, 11).
+- [ ] AV-01-16 Sustituir el panel temporal IMGUI por la interfaz definitiva; mantener las herramientas de depuración separadas de la experiencia normal del jugador (§§11–13).
+- [ ] AV-01-17 Validar el flujo completo Host/Client con MPPM: interacción, sincronización, estados visuales y distintas resoluciones de pantalla (§§11, 14).
 
 ## Fase 2 — Combate naval y resultado 1 vs. 1 (§§3–6, 11, 13–14)
 
@@ -87,15 +100,15 @@ Estado inicial (05-11-2026): Unity 6000.5.6f1 y archivos del SDK Fusion presente
 ## Fase 6 — Equipos, espectador, radar y retorno al lobby (§§2–3, 10–11, 13–15)
 
 - [ ] AV-06-01 Permitir al anfitrión escoger modalidad 1 vs. 1, 2 vs. 2 o 3 vs. 3 y mapa (§§3, 11).
-- [ ] AV-06-02 Mostrar código, participantes, equipos, mapa y estado de listo en el lobby (§§3, 11).
-- [ ] AV-06-03 Validar composición de dos equipos y disponibilidad antes de habilitar inicio (§3).
+- [x] AV-06-02 Mostrar código, participantes, equipos, mapa y estado de listo en el lobby (§§3, 11). Evidencia: Lobby temporal sincronizado con codigo, participantes, Host, equipos manuales, modo, mapa y disponibilidad verificado.
+- [x] AV-06-03 Validar inicio de 1 vs. 1: un jugador en Team A y otro en Team B, ambos Ready. Start permanece deshabilitado hasta cumplir ambas condiciones y se habilita al cumplirlas; verificado mediante MPPM. La validación final de 2 vs. 2 y 3 vs. 3 queda en AV-06-14 (§3).
 - [ ] AV-06-04 Asignar puntos de inicio equilibrados con aliados próximos y rivales en extremos opuestos (§10).
 - [ ] AV-06-05 Extender victoria por eliminación de todos los barcos rivales para 2 vs. 2 y 3 vs. 3 (§3).
 - [ ] AV-06-06 Permitir al eliminado observar barcos aliados vivos y cambiar objetivo (§§3, 11).
 - [ ] AV-06-07 Mostrar revelación breve y periódica de barcos enemigos en radar/HUD (§§3, 10–11).
-- [ ] AV-06-08 Mostrar resultados básicos y regresar automáticamente al lobby de la misma sala (§§2–3, 11).
+- [ ] AV-06-08 Mostrar resultados básicos y regresar automáticamente al lobby de la misma sala. Retorno implementado y verificado; pantalla temporal sin ganador, resultados reales pendientes (§§2–3, 11).
 - [ ] AV-06-09 Reiniciar vida, materiales, municiones, mejoras temporales y estados por partida (§§1, 8, 15).
-- [ ] AV-06-10 Permitir al anfitrión configurar y comenzar otra partida en la misma sala (§3).
+- [x] AV-06-10 Permitir al anfitrión configurar y comenzar otra partida en la misma sala (§3). Evidencia: Segunda partida en la misma sala con el mismo Runner en ambos peers verificada.
 - [ ] AV-06-11 [DECISIÓN] Definir reglas de desconexión, inactividad, inicio incompleto y espectador sin aliados vivos (§§3, 16).
 - [ ] AV-06-12 [ADICIONAL, fuera del GDD] Integrar Photon Voice 2 para voz entre participantes de la sala; verificar su versión/API instalada antes de usarla.
 - [ ] AV-06-13 [ADICIONAL, fuera del GDD] Espacializar voz por proximidad 3D con distancia configurable y mute; probar desde barco, dron y espectador.

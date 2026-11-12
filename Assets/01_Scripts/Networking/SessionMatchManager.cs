@@ -1,0 +1,100 @@
+using Fusion;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace AquaVex.Networking
+{
+    /// <summary>Coordinates authoritative scene transitions and test match completion.</summary>
+    public sealed class SessionMatchManager : MonoBehaviour
+    {
+        private NetworkRunner runner;
+        private int acknowledgedRound;
+        private float resultsUntil;
+
+        /// <summary>Finds the runner owned by this session.</summary>
+        private void Awake()
+        {
+            runner = GetComponent<NetworkRunner>();
+        }
+
+        /// <summary>Synchronizes membership and waits for explicit load confirmations.</summary>
+        private void Update()
+        {
+            if (!runner.IsRunning)
+            {
+                return;
+            }
+            NetworkSessionState state = Object.FindAnyObjectByType<NetworkSessionState>();
+            if (state == null || !state.Object.IsValid)
+            {
+                return;
+            }
+            if (state.Phase == 1 && !runner.IsSceneManagerBusy && SceneManager.GetActiveScene().name == "NavalArena" && acknowledgedRound != state.Round)
+            {
+                acknowledgedRound = state.Round;
+                state.RPC_Loaded(state.Round);
+            }
+            if (!runner.IsServer)
+            {
+                return;
+            }
+            foreach (PlayerRef player in runner.ActivePlayers)
+            {
+                if (!state.Members.ContainsKey(player) && state.Phase == 0)
+                {
+                    state.Members.Add(player, default);
+                }
+            }
+            if (state.Phase == 1 && !runner.IsSceneManagerBusy)
+            {
+                foreach (var member in state.Members)
+                {
+                    if (member.Value.LoadedRound != state.Round)
+                    {
+                        return;
+                    }
+                }
+                runner.GetComponent<PrivateSessionShips>().SpawnPlayers(state);
+                state.Phase = 2;
+            }
+            if (state.Phase == 3 && !runner.IsSceneManagerBusy && SceneManager.GetActiveScene().name == "Frontend")
+            {
+                state.Phase = 4;
+                resultsUntil = Time.unscaledTime + 3.0f;
+            }
+            if (state.Phase == 4 && Time.unscaledTime >= resultsUntil)
+            {
+                state.ResetReady();
+                state.Phase = 0;
+                runner.SessionInfo.IsOpen = true;
+            }
+        }
+
+        /// <summary>Starts a valid lobby through Fusion scene synchronization.</summary>
+        public void StartMatch()
+        {
+            NetworkSessionState state = Object.FindAnyObjectByType<NetworkSessionState>();
+            if (!runner.IsServer || state == null || !state.CanStart())
+            {
+                return;
+            }
+            state.Round++;
+            state.Phase = 1;
+            runner.SessionInfo.IsOpen = false;
+            runner.LoadScene(SceneRef.FromIndex(2), LoadSceneMode.Single);
+        }
+
+        /// <summary>Ends the test match without declaring a gameplay winner.</summary>
+        public void FinishTestMatch()
+        {
+            NetworkSessionState state = Object.FindAnyObjectByType<NetworkSessionState>();
+            if (!runner.IsServer || state == null || state.Phase != 2)
+            {
+                return;
+            }
+            runner.GetComponent<PrivateSessionShips>().RemoveAll();
+            state.Phase = 3;
+            runner.LoadScene(SceneRef.FromIndex(1), LoadSceneMode.Single);
+        }
+    }
+}

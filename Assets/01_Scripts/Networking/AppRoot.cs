@@ -1,0 +1,23 @@
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace AquaVex.Networking
+{
+    /// <summary>Composes persistent local services exclusively from Bootstrap.</summary>
+    public sealed class AppRoot : MonoBehaviour
+    {
+        /// <summary>Creates the session service once and opens the frontend.</summary>
+        private void Awake()
+        {
+            if (Object.FindAnyObjectByType<PrivateSessionController>() != null)
+            {
+                Destroy(gameObject);
+                return;
+            }
+            DontDestroyOnLoad(gameObject);
+            gameObject.AddComponent<PrivateSessionController>();
+            gameObject.AddComponent<PrivateSessionDebugPanel>();
+            SceneManager.LoadScene(1);
+        }
+    }
+}
