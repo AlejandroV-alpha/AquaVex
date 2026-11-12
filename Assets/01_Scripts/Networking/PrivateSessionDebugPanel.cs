@@ -35,7 +35,36 @@ namespace AquaVex.Networking
             }
 
             GUILayout.BeginArea(new Rect(20.0f, 20.0f, 390.0f, 260.0f), GUI.skin.box);
-            GUILayout.Label("AquaVex Private Session Test");
+            string screen = "Menu";
+            PrivateSessionShips ships = Object.FindAnyObjectByType<PrivateSessionShips>();
+            if (sessionController.IsConnected)
+            {
+                screen = "Lobby";
+                if (ships != null && ships.IsMatchStarted())
+                {
+                    screen = "Match";
+                }
+            }
+            GUILayout.Label("AquaVex | " + screen);
+            if (sessionController.IsConnected)
+            {
+                GUILayout.Label("Room: " + sessionController.ActiveRoomCode);
+                GUILayout.Label("Players: " + sessionController.ConnectedPlayerCount + "/6");
+                GUI.enabled = sessionController.IsHost && sessionController.ConnectedPlayerCount >= 2 && screen == "Lobby";
+                if (GUILayout.Button("Start match") && ships != null)
+                {
+                    ships.StartMatch();
+                }
+                GUI.enabled = !sessionController.IsBusy;
+                if (GUILayout.Button("Leave room"))
+                {
+                    Task operation = sessionController.DisconnectAsync();
+                }
+                GUI.enabled = true;
+                GUILayout.Label(sessionController.StatusMessage);
+                GUILayout.EndArea();
+                return;
+            }
             GUILayout.Label("Photon Fusion 2.1.4 | Maximum players: 6");
             GUILayout.Space(8.0f);
             GUILayout.Label("Room code");

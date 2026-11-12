@@ -227,6 +227,7 @@ namespace AquaVex.Networking
             GameObject runnerObject = new GameObject("AquaVex NetworkRunner");
             networkRunner = runnerObject.AddComponent<NetworkRunner>();
             runnerObject.AddComponent<NetworkSceneManagerDefault>();
+            runnerObject.AddComponent<PrivateSessionShips>();
             networkRunner.ProvideInput = false;
             networkRunner.AddCallbacks(this);
         }
@@ -311,6 +312,7 @@ namespace AquaVex.Networking
         /// </summary>
         public void OnPlayerLeft(NetworkRunner runner, PlayerRef player)
         {
+            runner.GetComponent<PrivateSessionShips>().RemovePlayer(player);
             UpdateConnectedPlayerCount(runner);
             statusMessage = "Player left. Connected players: " + ConnectedPlayerCount + ".";
         }
