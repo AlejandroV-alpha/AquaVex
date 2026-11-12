@@ -91,6 +91,21 @@ Prepare a concrete result before asking for a necessary final approval.
   tests under `tools/tests/`. `studio-tests/` evaluates the studio; game tests
   remain in their engine's proper test directories.
 
+## AquaVex Assets organization
+
+- Project-owned top-level folders under `Assets/` use two-digit numeric prefixes,
+  such as `00_Scenes`, `01_Scripts`, and `02_Prefabs`. Preserve the existing
+  structure; do not rename, move, or reorganize current folders.
+- Before creating a file, reuse the appropriate existing category. If a new
+  top-level category is necessary, use the next available number and a
+  descriptive name; do not create empty or unnecessary categories.
+- Internal subfolders are not numbered. Name them in PascalCase and organize
+  them by feature or responsibility without duplicating equivalent folders.
+- Place every project-owned file in its corresponding category and avoid loose
+  files in the `Assets/` root. Preserve `_SO/` for ScriptableObjects.
+- Unity-generated folders and Photon or other third-party package content are
+  exempt. Never rename, move, or reorganize their files to match this convention.
+
 ## AquaVex C# Coding Standards and SOLID Architecture
 
 These AquaVex-specific rules are mandatory and take precedence over generic

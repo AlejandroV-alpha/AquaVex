@@ -15429,13 +15429,30 @@ namespace Fusion.Editor {
     private const string PackagesDir = "Packages";
     private const string ManifestFile = "manifest.json";
 
-    static FusionInstaller() {
+    /// <summary>
+    /// Configures Fusion only when the editor has a local package manifest.
+    /// </summary>
+    static FusionInstaller()
+    {
+      string manifest = Path.Combine(Path.GetDirectoryName(Application.dataPath) ?? string.Empty, PackagesDir, ManifestFile);
+
+      // MPPM virtual players inherit configuration from the main editor without UPM.
+      if (!File.Exists(manifest))
+      {
+        foreach (string argument in Environment.GetCommandLineArgs())
+        {
+          if (string.Equals(argument, "-noUpm", StringComparison.OrdinalIgnoreCase))
+          {
+            FusionEditorLog.LogInstaller("Skipping Fusion installation and project configuration: -noUpm and no local package manifest.");
+            return;
+          }
+        }
+      }
+
       if (PlayerSettings.runInBackground == false) {
         FusionEditorLog.LogInstaller($"Setting {nameof(PlayerSettings)}.{nameof(PlayerSettings.runInBackground)} to true");
         PlayerSettings.runInBackground = true;
       }
-
-      var manifest = Path.Combine(Path.GetDirectoryName(Application.dataPath) ?? string.Empty, PackagesDir, ManifestFile);
 
       if (File.ReadAllText(manifest).Contains(PackageToSearch)) {
         UpdateDefinesForAllTargets();

@@ -6,15 +6,15 @@ Estado inicial (05-11-2026): Unity 6000.5.6f1 y archivos del SDK Fusion presente
 
 ## Fase 1 — Sala privada básica y dos barcos conectados (§§2–3, 13–14)
 
-- [ ] AV-01-01 Verificar versión instalada y APIs de Photon Fusion antes de implementar la conexión (§§0, 13).
+- [x] AV-01-01 Verificar versión instalada y APIs de Photon Fusion antes de implementar la conexión: Fusion 2.1.4 Stable, build 2500; Host/Client, sesiones y callbacks confirmados en el SDK local (§§0, 13).
 - [ ] AV-01-02 [DECISIÓN] Confirmar Host/Client como modo de simulación tras probar conexión y estabilidad (§§13, 16).
-- [ ] AV-01-03 Configurar un `NetworkRunner` para crear una sesión privada con autoridad del anfitrión (§§3, 13).
-- [ ] AV-01-04 Generar un código corto de sala y validar su ingreso a la sesión correspondiente (§§3, 13).
-- [ ] AV-01-05 Permitir que un segundo jugador se una y mostrar ambos participantes en la sala (§§3, 11).
+- [x] AV-01-03 Configurar un `NetworkRunner` para crear una sesión privada con autoridad del anfitrión: Host real, capacidad 6 e `IsVisible=false` verificados con MPPM el 11-11-2026 (§§3, 13).
+- [x] AV-01-04 Generar un código corto de sala y validar su ingreso a la sesión correspondiente: código generado `FC966CCF`, unión y reconexión Client satisfactorias el 11-11-2026 (§§3, 13).
+- [x] AV-01-05 Permitir que un segundo jugador se una y mostrar ambos participantes en la sala: conteo del panel temporal y `ActivePlayers` verificados en ambas instancias; 2/6, salida a 1/6 y reconexión a 2/6 el 11-11-2026 (§§3, 11).
 - [ ] AV-01-06 Crear el flujo mínimo menú inicial → lobby → partida para dos jugadores (§§2–3, 11).
 - [ ] AV-01-07 Instanciar exactamente un barco de red por jugador y asignar su autoridad de entrada (§§1, 13).
 - [ ] AV-01-08 Sincronizar alta y salida de jugadores sin barcos duplicados (§§3, 13).
-- [ ] AV-01-09 Aplicar una estructura pequeña que separe sesión, reglas, red y presentación, sin capas prematuras (§13).
+- [x] AV-01-09 Aplicar una estructura pequeña que separe sesión, reglas, red y presentación, sin capas prematuras: controlador de sesión y panel temporal compilados (§13).
 - [ ] AV-01-10 [DECISIÓN] Definir reglas ante desconexión del anfitrión y abandono de participantes (§§3, 16).
 - [ ] AV-01-11 Verificar una sala privada con dos clientes, código válido y un barco visible por jugador (§14, entrega 01).
 
