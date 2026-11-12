@@ -103,6 +103,11 @@ Prepare a concrete result before asking for a necessary final approval.
   them by feature or responsibility without duplicating equivalent folders.
 - Place every project-owned file in its corresponding category and avoid loose
   files in the `Assets/` root. Preserve `_SO/` for ScriptableObjects.
+- Do not store project-owned files directly in numbered top-level categories
+  such as `00_Scenes`, `01_Scripts`, or `02_Prefabs`. Put every new file in a
+  descriptive PascalCase subfolder; reuse existing folders and create one only
+  when needed. Unity `.meta` files are exempt and stay beside their assets or
+  folders. Move assets through Unity while preserving their GUIDs and references.
 - Unity-generated folders and Photon or other third-party package content are
   exempt. Never rename, move, or reorganize their files to match this convention.
 
