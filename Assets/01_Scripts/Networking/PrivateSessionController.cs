@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Fusion;
 using Fusion.Sockets;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace AquaVex.Networking
 {
@@ -156,6 +157,16 @@ namespace AquaVex.Networking
                 return false;
             }
 
+            int sceneIndex = SceneManager.GetActiveScene().buildIndex;
+
+            if (sceneIndex < 0)
+            {
+                statusMessage = "The active scene must be enabled in Build Settings.";
+                return false;
+            }
+
+            NetworkSceneInfo sceneInfo = new NetworkSceneInfo();
+            sceneInfo.AddSceneRef(SceneRef.FromIndex(sceneIndex), LoadSceneMode.Additive);
             DestroyRunner();
             CreateRunner();
             IsBusy = true;
@@ -170,6 +181,8 @@ namespace AquaVex.Networking
                     GameMode = gameMode,
                     SessionName = normalizedRoomCode,
                     PlayerCount = MaximumPlayerCount,
+                    Scene = sceneInfo,
+                    SceneManager = networkRunner.GetComponent<NetworkSceneManagerDefault>(),
                     IsVisible = false,
                     IsOpen = true
                 });
@@ -212,8 +225,8 @@ namespace AquaVex.Networking
         private void CreateRunner()
         {
             GameObject runnerObject = new GameObject("AquaVex NetworkRunner");
-            runnerObject.transform.SetParent(transform);
             networkRunner = runnerObject.AddComponent<NetworkRunner>();
+            runnerObject.AddComponent<NetworkSceneManagerDefault>();
             networkRunner.ProvideInput = false;
             networkRunner.AddCallbacks(this);
         }
