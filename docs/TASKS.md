@@ -20,6 +20,8 @@ Estado inicial (05-11-2026): Unity 6000.5.6f1 y archivos del SDK Fusion presente
 
 ### Experiencia de usuario — Frontend profesional
 
+Diseño aprobado en [DECISIONES.md](DECISIONES.md). Las tareas siguientes siguen pendientes de implementación y validación.
+
 Aplicar exclusivamente `docs/ART_DIRECTION.md`: Low Poly Sci-Fi Naval, paleta y colores semánticos existentes, coherencia entre menú, lobby y futura UI de combate; combinar color con iconografía, formas y señales visuales. Usar solo recursos propios o generados con IA; no redefinir la dirección artística (§§11–12).
 
 Conservar Bootstrap, Frontend y NavalArena independientes. Menú y lobby son pantallas de Frontend, sin escenas adicionales. La UI no contiene lógica de Photon Fusion; conservar sesión y NetworkRunner durante las transiciones. Respetar SOLID y `AGENTS.md`, sin abstracciones ni sistemas innecesarios (§13).
@@ -99,7 +101,7 @@ Conservar Bootstrap, Frontend y NavalArena independientes. Menú y lobby son pan
 
 ## Fase 6 — Equipos, espectador, radar y retorno al lobby (§§2–3, 10–11, 13–15)
 
-- [ ] AV-06-01 Permitir al anfitrión escoger modalidad 1 vs. 1, 2 vs. 2 o 3 vs. 3 y mapa (§§3, 11).
+- [ ] AV-06-01 Permitir al anfitrión escoger modalidad 1 vs. 1, 2 vs. 2 o 3 vs. 3 y sortear el mapa al iniciar (§§3, 11).
 - [x] AV-06-02 Mostrar código, participantes, equipos, mapa y estado de listo en el lobby (§§3, 11). Evidencia: Lobby temporal sincronizado con codigo, participantes, Host, equipos manuales, modo, mapa y disponibilidad verificado.
 - [x] AV-06-03 Validar inicio de 1 vs. 1: un jugador en Team A y otro en Team B, ambos Ready. Start permanece deshabilitado hasta cumplir ambas condiciones y se habilita al cumplirlas; verificado mediante MPPM. La validación final de 2 vs. 2 y 3 vs. 3 queda en AV-06-14 (§3).
 - [ ] AV-06-04 Asignar puntos de inicio equilibrados con aliados próximos y rivales en extremos opuestos (§10).

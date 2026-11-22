@@ -2,7 +2,9 @@
 
 ## Visual identity
 
-**Style:** Low Poly Sci-Fi Naval.
+**Style:** Low Poly Sci-Fi Naval / Futuristic tactical naval combat.
+
+The [five approved Frontend mockups](DECISIONES.md) define the pre-match presentation. Use dark angular panels, restrained luminous borders, cyan and orange details, and bold, slanted, legible display typography. Exact font family remains open.
 
 Every visual element must belong to one coherent 3D low-poly sci-fi naval
 world. The direction supports readable PvP action, tactical risk, and the
@@ -37,9 +39,12 @@ individual development scope defined by GDD v0.1 §§1, 10 and 12.
 | --- | --- |
 | Deep world / UI foundation | `#101A2B` |
 | Interactive accent / technology | `#12BFCB` |
-| Allied team | `#3F82C5` |
-| Warning / contested state | `#F0A245` |
-| Enemy team / damage danger | `#E65D60` |
+| Team A | `#3F82C5` |
+| Team B / contextual warning | `#F0A245` |
+| Error / danger / destructive action | `#E65D60` |
+| Success / stable connection / ready / confirmation | Green. Exact production hex pending. |
+
+Existing swatches remain the working base. The mockups use gradients and glow. Their pixel colors do not establish exact production tokens. Team B uses orange in all team identifiers. Pair team and status colors with text or distinct symbols.
 
 Use the palette consistently across models, materials, environments, UI,
 lighting, and VFX. Team and interactive states must also use shape, icon,

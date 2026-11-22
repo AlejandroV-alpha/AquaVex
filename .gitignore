@@ -122,3 +122,6 @@ production/session-state/
 production/session-logs/
 __pycache__/
 *.pyc
+
+# Obsidian vault configuration stays local
+/docs/.obsidian/

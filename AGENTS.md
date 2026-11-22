@@ -206,6 +206,23 @@ Codex policy. Explicitly read the matching rule before changing that area:
 Native command policies use `.rules` files. Codex's sandbox and approvals are
 the access controls; Markdown instructions and hooks are not full boundaries.
 
+## Design Decisions and Documentation
+
+- `docs/` is the Obsidian vault and shared documentation source for AquaVex.
+- Before implementing a feature, consult the relevant sections of
+  [DECISIONES.md](docs/DECISIONES.md), [TASKS.md](docs/TASKS.md), and the
+  [GDD](docs/GDD_AquaVex_v0.1.docx).
+- For UI work, also consult [ART_DIRECTION.md](docs/ART_DIRECTION.md),
+  [UI_ASSET_SPEC.md](docs/UI_ASSET_SPEC.md), and the
+  [approved Frontend mockups](docs/Mockups/Frontend/).
+- Change approved decisions or record new decisions only after explicit user
+  approval. Distinguish approved design, implementation, and validation.
+  Mockups do not establish that a feature has been implemented.
+- Update `docs/TASKS.md` when a development task is complete and verified.
+- Use relative Markdown links compatible with Obsidian and GitHub. Reference
+  source documents without duplicating their full contents in `AGENTS.md`.
+- Do not commit or push without user authorization.
+
 ## State and handoff
 
 Before implementing features, consult `docs/TASKS.md` and update it in the same
