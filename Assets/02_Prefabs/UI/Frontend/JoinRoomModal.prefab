@@ -493,9 +493,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 2857955363851165301}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2da0c512f12947e489f739169773d7ca, type: 3}
+  m_Script: {fileID: 11500000, guid: e10e26d780364ce1a39e6761f280d742, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TMP_InputField
+  m_EditorClassIdentifier: Assembly-CSharp::AquaVex.UI.Frontend.RoomCodeInputField
   m_Navigation:
     m_Mode: 0
     m_WrapAround: 0
@@ -542,7 +542,7 @@ MonoBehaviour:
   m_CharacterValidation: 0
   m_RegexValue: 
   m_GlobalPointSize: 14
-  m_CharacterLimit: 0
+  m_CharacterLimit: 8
   m_OnEndEdit:
     m_PersistentCalls:
       m_Calls: []
