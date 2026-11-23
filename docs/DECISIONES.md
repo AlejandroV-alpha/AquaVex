@@ -11,3 +11,14 @@ Alcance aprobado: experiencia previa al inicio. La [dirección artística](ART_D
 | [Seleccionar modalidad](Mockups/Frontend/05_ModalModalidad.png) | Solo el anfitrión cambia modalidad. Tarjetas 1 vs 1, 2 vs 2 y 3 vs 3 muestran respectivamente 1, 2 o 3 barcos por equipo y 2, 4 o 6 jugadores totales. Aplicar confirma. Cancelar o cerrar conserva la modalidad anterior. |
 
 El verde identifica éxito, conexión estable, disponibilidad y confirmación. El rojo indica error, peligro o acción destructiva. El texto funcional se presenta en español. El logotipo y emblema existentes se conservan.
+
+## Tipografía del Frontend
+
+- **Barlow Condensed ExtraBold Italic** para títulos y botones.
+- **Barlow Semi Condensed Regular** para textos secundarios, nombres y descripciones.
+
+Distribución del [proyecto Barlow](https://github.com/jpt/barlow/tree/dc2940e2e04ef4ec96c07e23e0f02aefbddd343b) bajo [SIL Open Font License 1.1](../Assets/03_Art/Fonts/Frontend/OFL.txt). La [especificación UI](UI_ASSET_SPEC.md) detalla su uso en TextMeshPro.
+
+## Aprobación visual del menú principal
+
+La implementación visual del menú principal está aprobada. La [referencia oficial](Mockups/Frontend/01_MenuPrincipal.png) rige su composición. El menú usa el [logotipo completo](../Assets/03_Art/UI/Logos/AquaVexLogo.png) y conserva el emblema independiente para otros usos. La aprobación cubre la presentación. Las acciones y la navegación funcional se siguen en [TASKS.md](TASKS.md).

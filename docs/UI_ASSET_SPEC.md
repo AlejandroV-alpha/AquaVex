@@ -13,20 +13,20 @@ Inspección estática de archivos y revisión visual del PNG. No se ejecutaron U
 | TextMeshPro | `TMP_Text.cs`, `TextMeshProUGUI.cs`, `TMP_Settings.cs` y paquete de recursos esenciales presentes dentro de uGUI en PackageCache | API disponible; no se encontraron configuración TMP ni fuentes TMP propias en Assets. No afirmar que esté listo para producción |
 | Entrada | `activeInputHandler: 1`; `Assets/InputSystem_Actions.inputactions` contiene UI/Navigate/Submit/Cancel/Point/Click | Preparar un EventSystem con InputSystemUIInputModule; bindings y foco pendientes de prueba real |
 | Escenas | Build Settings: Bootstrap, Frontend, NavalArena y SampleScene, en ese orden; Bootstrap primera | Mantener escenas independientes; menú, formularios y lobby pertenecen a Frontend |
-| UI serializada | Sin Canvas, EventSystem ni UIDocument identificados en escenas/prefabs propios revisados; `03_Sprites` sin archivos | No hay una interfaz profesional ya construida |
+| UI serializada | Frontend contiene MainCanvas con CanvasScaler, FrontendRoot y EventSystem. MainMenuScreen instancia cuatro AngularMenuButton | Implementación visual aprobada. Las acciones y la navegación definitiva siguen pendientes |
 | Presentación actual | `PrivateSessionDebugPanel.OnGUI`, área fija 440 × 650, textos en inglés, búsquedas globales y llamadas RPC directas | Reemplazar presentación; no trasladar este acoplamiento a las nuevas vistas |
 | Arranque | AppRoot crea servicio y panel temporal persistentes; abre Frontend | Conservar servicios, componer vistas con ciclo de vida de Frontend; separar depuración |
 | Sesión | PrivateSessionController crea Runner raíz con NetworkSceneManagerDefault, SessionMatchManager y PrivateSessionShips | Reutilizar operaciones de conexión y cierre; no duplicar Runner |
 | Estado/transiciones | NetworkSessionState persistente mediante Runner.MakeDontDestroyOnLoad; SessionMatchManager solicita cargas Fusion y confirmaciones | UI consume datos, no dirige cargas conectadas ni decide autoridad |
-| Resolución | Valores predeterminados 1024 × 768; Web 960 × 600; `resizableWindow: 0`; sin CanvasScaler propio | Valores de configuración, no resolución real observada. Escalado y distintas proporciones pendientes |
+| Resolución | CanvasScaler a 1920 × 1080 con ajuste 0.5. Ventana redimensionable pendiente de decisión | Menú revisado en 1920 × 1080, 1366 × 768 y 16:10 |
 | Arte UI | Emblema experimental en `03_Art/UI/Emblems`; gráficos de depuración Photon son de terceros | No reutilizar gráficos Photon como identidad de AquaVex |
 
-Organización: conservar categorías existentes, incluidas `03_Art` y `03_Sprites`; no crear categorías equivalentes ni mover el emblema. Si se producen nuevas imágenes de identidad, reutilizar `03_Art/UI` con subcarpetas descriptivas. Prefabs futuros en `02_Prefabs/UI`; scripts en una subcarpeta funcional adecuada de `01_Scripts`, solo al implementar. No crear carpetas vacías ahora.
+Organización: prefabs en `Assets/02_Prefabs/UI/Frontend/`, sprites en `Assets/03_Art/Sprites/Frontend/`, identidad en `Assets/03_Art/UI/` y fuentes Barlow en `Assets/03_Art/Fonts/Frontend/`.
 
 ## 2. Decisiones de arquitectura UI
 
 - uGUI + TextMeshPro exclusivamente; sin UI Toolkit, frameworks, contenedor DI ni bus general de eventos.
-- FrontendRoot local con Canvas, CanvasScaler, vistas y composición explícita. Un EventSystem activo por instancia; desuscribir eventos al destruir vistas.
+- FrontendRoot aloja el menú bajo MainCanvas y su CanvasScaler. Un EventSystem activo por instancia; desuscribir eventos al destruir vistas.
 - Vistas: componentes de prefabs que muestran datos simples y emiten intención del usuario. No conocen Fusion, RPC, NetworkRunner ni objetos de red.
 - FrontendPresenter: coordina acciones y actualiza vistas. FrontendNavigator: pantalla/modal local activo. Evitar un controlador distinto para cada botón.
 - Adaptador de presentación junto al servicio: traduce estado/callbacks Fusion a datos simples y comandos de aplicación. Mantener autenticación y validación en autoridad.
@@ -60,7 +60,7 @@ Todo texto funcional en español correcto y mediante TMP: Anfitrión, Unirse, Cr
 
 ## 4. Inventario mínimo y decisión sobre el emblema
 
-No se requiere una imagen por pantalla. Base indispensable: emblema conservado, componentes nativos y pictogramas geométricos. Solo una ilustración nueva aporta valor claro de identidad; producirla después de validar el layout. No generar avatars, tarjetas completas ni fondos diferentes para crear/unirse/lobby.
+El menú usa el logotipo oficial y un fondo naval ya producidos. Los fondos existentes de ajustes y lobby se reservan para sus pantallas. Los modales reutilizan el fondo de la pantalla que los abre.
 
 **UI-ART-001 — AquaVexEmblem.png**
 
@@ -77,10 +77,10 @@ Dimensiones propuestas son tamaños fuente; no tamaños obligatorios de pantalla
 | ID / archivo propuesto | Pantalla y propósito | Descripción artística | Dimensiones / formato / alpha | Importación propuesta | Prioridad y dependencias |
 | --- | --- | --- | --- | --- | --- |
 | UI-ART-001 `AquaVexEmblem.png` existente | Menú; identidad compacta | Barco y ondas low-poly existentes | 1024 × 1024, PNG RGBA; alpha sí | Conservar Sprite Single, Alpha Is Transparency; meta confirma Single, sRGB, mipmaps desactivados, bilinear, clamp y lectura CPU desactivada. No cambiar ajustes ahora | P0 reutilización; aprobación visual pendiente; sin variantes nuevas |
-| UI-ART-002 `AquaVexFrontendBackground.png` | Menú; reutilizable recortado en formularios/lobby | Ilustración inequívocamente 3D LOW POLY: barcos futuristas estilizados y angulares, islas de geometría simplificada, océano estilizado de superficies/formas geométricas e iluminación de videojuego estilizado. Colores controlados según ART_DIRECTION. Barco y elementos principales hacia la derecha; espacio visual despejado a la izquierda para controles. Prohibidos fotorealismo, barcos militares realistas, texturas PBR realistas, reflejos metálicos fotográficos, océano hiperrealista y estética de simulador naval. Sin texto, HUD, botones ni emblema incrustados | 2560 × 1440, PNG RGB; alpha no | Sprite Single para Image uGUI, sRGB, clamp, mipmaps y Read/Write desactivados; máximo 4096 para preservar fuente; compresión evaluada visualmente en PC | P1; depende del layout y aprobación de composición. Sin variante móvil ni segundo fondo inicialmente |
-| UI-ICON-001 `CreateRoom.png` | Menú/crear; identificar acción | Símbolo geométrico de sala con signo más | 128 × 128, PNG RGBA; sí | Perfil Icono, Single | P0, dibujado propio; ImageGen no necesario |
-| UI-ICON-002 `JoinCode.png` | Menú/ingreso | Acceso angular con marcas abstractas de código, sin letras rasterizadas | 128 × 128, PNG RGBA; sí | Perfil Icono, Single | P0, dibujado propio; no generar variantes de color |
-| UI-ICON-003 `Settings.png` | Menú/ajustes | Engranaje geométrico sencillo, contorno uniforme | 128 × 128, PNG RGBA; sí | Perfil Icono, Single | P0, dibujado propio |
+| UI-ART-002 `MainMenuBackground.png` | Menú principal | Ilustración naval Low Poly Sci-Fi aprobada | PNG existente en `Assets/03_Art/Sprites/Frontend/Backgrounds/` | Sprite Single, bilinear, clamp, sin mipmaps. Mantener proporción y encuadre | Implementado |
+| UI-ICON-001 `CreateRoomIcon.png` | Menú/crear; identificar acción | Símbolo geométrico de sala con signo más | 128 × 128, PNG RGBA; sí | Perfil Icono, Single | P0, dibujado propio; ImageGen no necesario |
+| UI-ICON-002 `JoinRoomIcon.png` | Menú/ingreso | Eslabones geométricos, sin letras rasterizadas | 128 × 128, PNG RGBA; sí | Perfil Icono, Single | P0, dibujado propio; no generar variantes de color |
+| UI-ICON-003 `SettingsIcon.png` | Menú/ajustes | Engranaje geométrico sencillo, contorno uniforme | 128 × 128, PNG RGBA; sí | Perfil Icono, Single | P0, dibujado propio |
 | UI-ICON-004 `Host.png` | Tarjetas lobby | Corona angular del anfitrión | 128 × 128, PNG RGBA; sí | Perfil Icono, Single | P0, dibujado propio; siempre junto a “Anfitrión” |
 | UI-ICON-005 `Ready.png` | Lobby | Marca geométrica de confirmación | 128 × 128, PNG RGBA; sí | Perfil Icono, Single | P0, dibujado propio; No listo usa contenedor vacío y texto, sin segundo archivo |
 | UI-ICON-006 `Warning.png` | Error/advertencia | Triángulo y signo simple, sin textura | 128 × 128, PNG RGBA; sí | Perfil Icono, Single | P0, dibujado propio; error con etiqueta, no depender solo del símbolo |
@@ -104,9 +104,11 @@ No se requiere decoración raster adicional: separadores, esquinas, bandas y se�
 | Loader/espera | Forma radial o segmentos propios, animación mínima y texto | Sin GIF, video ni spritesheet de loader |
 | Modales | Panel compartido, mensaje TMP y acciones explícitas | Sin ilustración de error por cada causa |
 | Ajustes | Slider/Toggle y etiquetas; volumen local inicialmente | No controles de funciones inexistentes |
-| Título AquaVex | TMP junto al emblema, jerarquía tipográfica | No generar otro logo con texto |
+| Identidad AquaVex | `AquaVexLogo.png` en Image uGUI con Preserve Aspect | Incluye emblema y subtítulo. Los textos funcionales usan TMP |
 
-Tipografía: decisión pendiente, obligatoria antes de implementar la UI. Inspeccionar fuentes disponibles en el proyecto y recursos/configuración TMP existentes; comprobar procedencia y licencia, glifos españoles (incluidas tildes, ñ, ü y signos ¿¡), números y puntuación; seleccionar una familia coherente con Low Poly Sci-Fi Naval y legible en pantalla. Que una fuente acompañe a TMP no equivale a aprobación. No descargar ni importar fuentes externas sin autorización. Si ninguna cumple o está aprobada, resolver selección, licencia y autorización antes de crear el TMP Font Asset. ImageGen no sustituye una fuente funcional.
+Tipografía: aplicar los dos estilos [aprobados para el Frontend](DECISIONES.md#tipografía-del-frontend) mediante recursos TMP SDF independientes. Usar las variantes originales de Barlow y evitar aplicar negrita o cursiva sintéticas al estilo de títulos. Verificar tildes, ñ, ü, ¿¡, números y puntuación al probar las vistas.
+
+Preparación TMP: generar un atlas SDF de 1024 × 1024 por estilo desde Font Asset Creator. Usar el conjunto hexadecimal `0020-007E,00A1,00AB,00B0,00BB,00BF,00C1,00C9,00CD,00D1,00D3,00DA,00DC,00E1,00E9,00ED,00F1,00F3,00FA,00FC,2013-2014,2026`. Guardar ambos recursos junto a los TTF. Comprobar que el generador muestre cero caracteres faltantes y revisar una muestra en español al integrar el menú.
 
 Equipos manuales, sin asignación automática. Todos, incluido el anfitrión, alternan Listo/No listo. Solo el anfitrión inicia con 2/4/6 cupos ocupados, 1/2/3 jugadores por equipo y todos listos. Indicar qué condición falta. Usar nombre visible local guardado con PlayerPrefs y marca «Tú», sin perfiles ni cuentas. PlayerRef identifica la conexión, no el nombre.
 
@@ -118,11 +120,11 @@ Referencias visuales: [cinco mockups aprobados](DECISIONES.md). Reutilizar compo
 
 ## 7. Orden recomendado de producción
 
-1. Preparar técnicamente uGUI + TMP y resolver tipografía aprobada (AV-01-12); inspección y autorización antes de importar recursos.
+1. Preparar técnicamente uGUI + TMP y usar la tipografía aprobada (AV-01-12).
 2. Construir componentes base reutilizables, navegación local y contratos de presentación; datos de prueba sin Fusion en vistas (AV-01-12).
-3. Crear el primer diseño del menú principal con emblema conservado, textos españoles y bloques nativos (AV-01-13).
-4. **Punto de aprobación obligatorio:** contrastar la implementación del menú con el mockup ya aprobado antes de extender el trabajo al resto del Frontend; conservar como evidencia la captura y la versión revisadas junto con las observaciones y la decisión, sin crear documentación duplicada. No continuar automáticamente con todas las pantallas; corregir jerarquía, contraste y coherencia primero.
-5. Aprobar específicamente la composición de UI-ART-002 y después producir el fondo mediante ImageGen, en una tarea autorizada. Producir solo pictogramas que aporten claridad.
+3. Menú visual implementado con logotipo oficial, textos españoles y controles uGUI reutilizables (AV-01-13).
+4. **Aprobación visual registrada:** se contrastó el menú con el mockup. La [decisión](DECISIONES.md#aprobación-visual-del-menú-principal) y las pruebas en TASKS.md delimitan el alcance aprobado.
+5. El fondo y los pictogramas del menú ya están integrados. Producir nuevos recursos únicamente para necesidades de las próximas pantallas.
 6. Implementar formularios, ajustes y estados restantes del Frontend usando el lenguaje aprobado (AV-01-13/15).
 7. Construir el lobby profesional con equipos manuales, tarjetas, modalidad, mapa y disponibilidad (AV-01-14).
 8. Integrar con Photon Fusion exclusivamente mediante el adaptador de presentación, reutilizando servicios y validaciones existentes; sustituir datos de prueba sin cambiar autoridad ni ciclo de sesión.
@@ -134,7 +136,7 @@ Referencias visuales: [cinco mockups aprobados](DECISIONES.md). Reutilizar compo
 - Identidad Low Poly Sci-Fi Naval coherente; no fotorealismo, cyberpunk genérico, texturas metálicas realistas ni plantilla administrativa. Arte original o IA, sin assets prefabricados externos.
 - Paleta y roles oficiales, con transparencias/variaciones tonales justificadas. Objetivos de diseño: 4.5:1 para texto funcional y 3:1 para controles/señales esenciales frente a colores adyacentes. Son criterios de aceptación propuestos, no certificación de accesibilidad; medir la composición final y no asumir que cualquier combinación de la paleta cumple.
 - Usar texto, icono o forma además del color para equipo, foco, Listo/No listo, error y selección. Estado deshabilitado legible; indicar por qué no se puede iniciar.
-- CanvasScaler propuesto: Scale With Screen Size, referencia 1920 × 1080 y ajuste inicial 0.5, sujeto a pruebas; anchors y layouts, no coordenadas fijas para todas las resoluciones. Estos valores no se han aplicado.
+- CanvasScaler activo en Scale With Screen Size, referencia 1920 × 1080 y ajuste 0.5.
 - Diseñar menú con columna de acciones y zona de identidad; lobby con equipos y resumen de sala. Orden de lectura estable, acción principal inequívoca, confirmaciones y errores junto a su contexto.
 - Texto funcional propuesto de al menos 20 píxeles a escala de referencia; títulos y controles diferenciados. No reducir automáticamente hasta volver ilegible para acomodar textos.
 - Sin recortes en 1024 × 768, 1280 × 720, 1920 × 1080 y 2560 × 1440; comprobar 21:9 mediante layout/recorte, sin estirar ilustraciones ni emblema.
@@ -144,7 +146,7 @@ Referencias visuales: [cinco mockups aprobados](DECISIONES.md). Reutilizar compo
 - Compartir materiales/sprites; desactivar Raycast Target en decoración; evitar actualizaciones de tarjetas sin cambios de datos, layouts reconstruidos continuamente y transparencias superpuestas innecesarias. Medir antes de añadir atlas o dividir Canvas.
 - Emblema conservado con mismo archivo y GUID; no se aprueba definitivamente por estar importado. Pruebas a 64, 128 y 256 píxeles y sobre fondos claros/oscuros de la paleta, sin corregir el original en esta entrega.
 
-Contraste calculado para colores sRGB sólidos y opacos, mediante luminancia relativa y (Lmáx + 0.05)/(Lmín + 0.05): cian/base 7.75:1; azul aliado/base 4.33:1; cian/azul aliado 1.79:1. El azul aliado sobre base no alcanza 4.5:1 para texto funcional; cian sobre azul aliado tampoco alcanza 3:1. Registrar para cada variación tonal su color base, uso y motivo de legibilidad, sin crear otro rol semántico. Transparencias, fondos ilustrados, estados y variaciones tonales requieren medición propia; corregir superficie, tono o jerarquía sin alterar semántica. Estos cálculos no validan una pantalla todavía inexistente.
+Contraste calculado para colores sRGB sólidos y opacos, mediante luminancia relativa y (Lmáx + 0.05)/(Lmín + 0.05): cian/base 7.75:1; azul aliado/base 4.33:1; cian/azul aliado 1.79:1. El azul aliado sobre base no alcanza 4.5:1 para texto funcional; cian sobre azul aliado tampoco alcanza 3:1. Registrar para cada variación tonal su color base, uso y motivo de legibilidad, sin crear otro rol semántico. Transparencias, fondos ilustrados, estados y variaciones tonales requieren medición propia; corregir superficie, tono o jerarquía sin alterar semántica. La medición de contraste sobre el menú renderizado sigue pendiente.
 
 ## 9. Plan de validación y límites
 
@@ -156,4 +158,4 @@ Contraste calculado para colores sRGB sólidos y opacos, mediante luminancia rel
 6. Resoluciones: matriz indicada, textos españoles largos, seis tarjetas y escalado; seis tarjetas simuladas prueban layout, no seis peers reales.
 7. Rendimiento: observar CPU UI, reconstrucciones, memoria de texturas y legibilidad durante carga; registrar mediciones de la ejecución real, sin presupuestos inventados.
 
-Limitaciones de esta entrega: no hay prueba viva de Canvas, foco, importación nueva, contraste medido sobre pantallas renderizadas ni rendimiento; no se generaron recursos. Se inspeccionaron los cinco mockups aprobados de Frontend. Los residuos de transparencia del emblema se anotan como observación visual, sin edición. Las versiones/dependencias y parámetros son evidencia de archivos, no comprobación de un build desplegado.
+Estado verificado: el menú y su acceso al panel temporal se revisaron en Play Mode desde Bootstrap. El botón reutilizable usa capas 9-slice y transiciones de color uGUI. Las pantallas restantes, la navegación definitiva y la cobertura completa de accesibilidad y resoluciones siguen pendientes.

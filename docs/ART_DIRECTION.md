@@ -4,7 +4,7 @@
 
 **Style:** Low Poly Sci-Fi Naval / Futuristic tactical naval combat.
 
-The [five approved Frontend mockups](DECISIONES.md) define the pre-match presentation. Use dark angular panels, restrained luminous borders, cyan and orange details, and bold, slanted, legible display typography. Exact font family remains open.
+The [five approved Frontend mockups](DECISIONES.md) define the pre-match presentation. Use dark angular panels, restrained luminous borders, cyan and orange details, and bold, slanted, legible display typography. Use the [approved full logo](../Assets/03_Art/UI/Logos/AquaVexLogo.png) for the main menu identity and the [approved Frontend typefaces](DECISIONES.md#tipografía-del-frontend).
 
 Every visual element must belong to one coherent 3D low-poly sci-fi naval
 world. The direction supports readable PvP action, tactical risk, and the

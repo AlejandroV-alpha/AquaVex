@@ -1,0 +1,80 @@
+using AquaVex.Networking;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace AquaVex.UI.Frontend
+{
+    /// <summary>Switches between the visual menu and the existing session debug panel.</summary>
+    internal sealed class SessionDebugMenuPreview : MonoBehaviour
+    {
+        [SerializeField] private GameObject menu;
+
+        private PrivateSessionDebugPanel debugPanel;
+        private bool restoreDebugPanel;
+
+        /// <summary>Opens the visual menu after Bootstrap has created the debug panel.</summary>
+        private void Start()
+        {
+            debugPanel = FindAnyObjectByType<PrivateSessionDebugPanel>();
+            if (debugPanel == null || menu == null)
+            {
+                return;
+            }
+
+            restoreDebugPanel = debugPanel.enabled;
+            if (restoreDebugPanel)
+            {
+                debugPanel.enabled = false;
+            }
+        }
+
+        /// <summary>Toggles the debug panel and menu when F8 is pressed.</summary>
+        private void Update()
+        {
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard != null && keyboard.f8Key.wasPressedThisFrame)
+            {
+                TogglePreview();
+            }
+        }
+
+        /// <summary>Offers a clickable debug toggle in editor and development builds.</summary>
+        private void OnGUI()
+        {
+            if (!Debug.isDebugBuild || !restoreDebugPanel || debugPanel == null)
+            {
+                return;
+            }
+
+            string label = "Panel de pruebas";
+            if (debugPanel.enabled)
+            {
+                label = "Volver al menu";
+            }
+
+            if (GUI.Button(new Rect(Screen.width - 164, Screen.height - 37, 152, 25), label))
+            {
+                TogglePreview();
+            }
+        }
+
+        /// <summary>Shows only one of the two presentations at a time.</summary>
+        private void TogglePreview()
+        {
+            if (restoreDebugPanel && debugPanel != null && menu != null)
+            {
+                debugPanel.enabled = !debugPanel.enabled;
+                menu.SetActive(!debugPanel.enabled);
+            }
+        }
+
+        /// <summary>Restores the debug panel when leaving the frontend.</summary>
+        private void OnDestroy()
+        {
+            if (restoreDebugPanel && debugPanel != null)
+            {
+                debugPanel.enabled = true;
+            }
+        }
+    }
+}
