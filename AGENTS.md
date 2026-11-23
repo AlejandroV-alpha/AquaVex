@@ -26,7 +26,7 @@ small change. This repository supports Unity, Godot, and Unreal Engine.
 - **Render Pipeline**: Universal Render Pipeline (URP) 17.5.0; confirm the
   installed project packages and renderer configuration before changing
   rendering code.
-- **Gameplay Networking**: Photon Fusion is planned and is the only authorized
+- **Gameplay Networking**: Photon Fusion is used and is the only authorized
   gameplay networking solution. Verify the installed Fusion API before use.
 - **Version Control**: Git; preserve existing branch and release conventions.
 - **Build System**: Unity Editor and Unity Build Pipeline; keep using the kit's
@@ -211,7 +211,7 @@ the access controls; Markdown instructions and hooks are not full boundaries.
 - `docs/` is the Obsidian vault and shared documentation source for AquaVex.
 - Before implementing a feature, consult the relevant sections of
   [DECISIONES.md](docs/DECISIONES.md), [TASKS.md](docs/TASKS.md), and the
-  [GDD](docs/GDD_AquaVex_v0.1.docx).
+  [current GDD v0.2](docs/GDD_AquaVex_v0.2.md).
 - For UI work, also consult [ART_DIRECTION.md](docs/ART_DIRECTION.md),
   [UI_ASSET_SPEC.md](docs/UI_ASSET_SPEC.md), and the
   [approved Frontend mockups](docs/Mockups/Frontend/).

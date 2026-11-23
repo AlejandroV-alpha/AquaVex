@@ -1,7 +1,7 @@
 # AquaVex — Especificación de recursos UI/UX
 
 Fecha: 12-11-2026. Estado: diseño previo a partida aprobado. Producción de recursos e implementación pendientes.
-Fuentes: `AGENTS.md`, `docs/ART_DIRECTION.md`, `docs/TASKS.md` y `docs/GDD_AquaVex_v0.1.docx`, especialmente §§2–3 y 10–16. Jerarquía: GDD (mecánicas y requisitos), ART_DIRECTION.md (autoridad visual absoluta), AGENTS.md (convenciones y arquitectura), TASKS.md (seguimiento y alcance), y esta especificación (aplicación). No redefine decisiones aprobadas.
+Fuentes: `AGENTS.md`, `docs/ART_DIRECTION.md`, `docs/TASKS.md` y [GDD v0.2](GDD_AquaVex_v0.2.md), especialmente §§2–3 y 10–16. Jerarquía: GDD (mecánicas y requisitos), ART_DIRECTION.md (autoridad visual absoluta), AGENTS.md (convenciones y arquitectura), TASKS.md (seguimiento y alcance), y esta especificación (aplicación). No redefine decisiones aprobadas.
 
 ## 1. Auditoría técnica actual
 
@@ -45,7 +45,7 @@ Organización: prefabs en `Assets/02_Prefabs/UI/Frontend/`, sprites en `Assets/0
 | Conexión | Conectando; evitar envíos duplicados | Overlay; no prometer cancelación sin soporte real |
 | Carga | Cargando mapa; Esperando participantes | Indicador indeterminado, nunca porcentaje inventado |
 | Error/cierre | No se pudo conectar / Sesión cerrada y causa comprensible; Reintentar o Volver al menú | Modal accesible; detalles técnicos fuera de la vista normal |
-| Ajustes | Nombre de hasta 15 caracteres, Guardar con PlayerPrefs, volumen general y porcentaje, Consultar controles, avance recto automático o estacionario al desplegar dron, Volver al menú | Campo TMP, slider y selector. Sin cuentas ni teclas inventadas |
+| Ajustes | Nombre visible ([2 a 15 caracteres](DECISIONES.md#nombre-visible)), Guardar con PlayerPrefs, volumen general y porcentaje, Consultar controles, avance recto automático o estacionario al desplegar dron, Volver al menú | Campo TMP, slider y selector. Sin cuentas ni teclas inventadas |
 | Retorno | Estado actual de sala; disponibilidad reiniciada | Reconstrucción del lobby sin cerrar sesión |
 
 La salida voluntaria de Client afecta solo a ese participante; salida de Host termina la sesión y devuelve clientes al menú. No presentar reconexión como recuperación garantizada de partida. Resultados actuales siguen siendo herramienta de prueba, sin ganador real (AV-06-08 pendiente).
@@ -112,7 +112,7 @@ Preparación TMP: generar un atlas SDF de 1024 × 1024 por estilo desde Font Ass
 
 Equipos manuales, sin asignación automática. Todos, incluido el anfitrión, alternan Listo/No listo. Solo el anfitrión inicia con 2/4/6 cupos ocupados, 1/2/3 jugadores por equipo y todos listos. Indicar qué condición falta. Usar nombre visible local guardado con PlayerPrefs y marca «Tú», sin perfiles ni cuentas. PlayerRef identifica la conexión, no el nombre.
 
-El mockup muestra seis caracteres. El prototipo genera ocho hexadecimales y valida de 4 a 12 caracteres alfanuméricos. Longitud definitiva pendiente. El mapa se sortea al iniciar según diseño. El prototipo carga NavalArena fija.
+El contrato público del [GDD v0.2](GDD_AquaVex_v0.2.md) exige ocho hexadecimales tras normalizar. La muestra de seis caracteres del mockup es ilustrativa. El menú genera el código automáticamente. El formulario público aplica el formato del GDD y conserva el texto introducido. La ruta técnica conserva los códigos manuales de 4 a 12 letras o números. El Host sorteará y sincronizará el mapa antes de la carga. El prototipo carga NavalArena fija.
 
 Ventana PC: `resizableWindow: 0` describe el estado actual. Decidir si la versión final permitirá redimensionado, en coordinación con AV-07-09 pendiente. No está aprobado cambiar ProjectSettings; probar diferentes resoluciones sigue siendo necesario aunque la ventana no sea redimensionable.
 

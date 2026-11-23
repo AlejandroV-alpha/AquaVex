@@ -8,7 +8,7 @@ The [five approved Frontend mockups](DECISIONES.md) define the pre-match present
 
 Every visual element must belong to one coherent 3D low-poly sci-fi naval
 world. The direction supports readable PvP action, tactical risk, and the
-individual development scope defined by GDD v0.1 §§1, 10 and 12.
+individual development scope defined by the [current GDD](GDD_AquaVex_v0.2.md), §§1, 10 and 12.
 
 ## Shape and silhouettes
 
@@ -73,5 +73,5 @@ semantic roles.
 
 ## GDD basis
 
-This direction uses only the visual requirements in GDD v0.1 §§1, 10, 11 and
-12, plus the selected style and palette supplied for AquaVex.
+This document specifies the approved art direction in detail and complements the
+[current GDD](GDD_AquaVex_v0.2.md), §§1, 10, 11 and 12.

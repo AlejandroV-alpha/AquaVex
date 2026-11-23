@@ -11,6 +11,7 @@ namespace AquaVex.UI.Frontend
 
         private PrivateSessionDebugPanel debugPanel;
         private bool restoreDebugPanel;
+        private bool showingPublicSession;
 
         /// <summary>Opens the visual menu after Bootstrap has created the debug panel.</summary>
         private void Start()
@@ -31,8 +32,12 @@ namespace AquaVex.UI.Frontend
         /// <summary>Toggles the debug panel and menu when F8 is pressed.</summary>
         private void Update()
         {
+            if (showingPublicSession && debugPanel != null && !debugPanel.HasActiveSession)
+            {
+                SetSessionPanelVisible(false);
+            }
             Keyboard keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.f8Key.wasPressedThisFrame)
+            if (Debug.isDebugBuild && keyboard != null && keyboard.f8Key.wasPressedThisFrame)
             {
                 TogglePreview();
             }
@@ -63,9 +68,26 @@ namespace AquaVex.UI.Frontend
         {
             if (restoreDebugPanel && debugPanel != null && menu != null)
             {
-                debugPanel.enabled = !debugPanel.enabled;
-                menu.SetActive(!debugPanel.enabled);
+                SetSessionPanelVisible(!debugPanel.enabled);
             }
+        }
+
+        /// <summary>Shows the existing lobby after a successful public operation.</summary>
+        public void ShowSessionPanel()
+        {
+            if (restoreDebugPanel && debugPanel != null && menu != null)
+            {
+                SetSessionPanelVisible(true);
+                showingPublicSession = true;
+            }
+        }
+
+        /// <summary>Switches between the two frontend presentations.</summary>
+        private void SetSessionPanelVisible(bool visible)
+        {
+            showingPublicSession = false;
+            debugPanel.enabled = visible;
+            menu.SetActive(!visible);
         }
 
         /// <summary>Restores the debug panel when leaving the frontend.</summary>

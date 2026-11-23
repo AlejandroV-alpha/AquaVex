@@ -11,6 +11,14 @@ namespace AquaVex.Networking
         private string code = "";
         private bool settings;
 
+        public bool HasActiveSession
+        {
+            get
+            {
+                return service != null && service.IsConnected;
+            }
+        }
+
         /// <summary>Connects the presenter to the local session service.</summary>
         private void Awake()
         {
@@ -24,7 +32,11 @@ namespace AquaVex.Networking
             GUILayout.BeginArea(new Rect(20, 20, 440, 650), GUI.skin.box);
             GUILayout.Label("AquaVex | Low Poly Sci-Fi Naval");
             GUILayout.Label(service.StatusMessage);
-            if (!service.IsConnected)
+            if (service.IsConnected)
+            {
+                DrawRoom();
+            }
+            else if (Debug.isDebugBuild)
             {
                 code = GUILayout.TextField(code, 12);
                 GUI.enabled = !service.IsBusy;
@@ -37,10 +49,6 @@ namespace AquaVex.Networking
                     Task<bool> operation = service.JoinClientAsync(code);
                 }
                 GUI.enabled = true;
-            }
-            else
-            {
-                DrawRoom();
             }
             settings = GUILayout.Toggle(settings, "Basic settings");
             if (settings)

@@ -16,6 +16,24 @@ namespace AquaVex.Networking
         private const int MaximumPlayerCount = 6;
         private const int MinimumRoomCodeLength = 4;
         private const int MaximumRoomCodeLength = 12;
+        private const int PublicRoomCodeLength = 8;
+        private const int PublicRoomCreationAttempts = 4;
+        private const string CreationTokenKey = "av_create";
+
+        public enum SessionStartResult
+        {
+            Success,
+            EmptyCode,
+            InvalidLength,
+            InvalidCharacters,
+            Busy,
+            AlreadyConnected,
+            RoomNotFound,
+            RoomClosed,
+            RoomFull,
+            RoomCodeInUse,
+            ConnectionFailed
+        }
 
         private NetworkRunner networkRunner;
         private string activeRoomCode = string.Empty;
@@ -63,23 +81,51 @@ namespace AquaVex.Networking
         public string GenerateRoomCode()
         {
             string rawCode = Guid.NewGuid().ToString("N");
-            return rawCode.Substring(0, 8).ToUpperInvariant();
+            return rawCode.Substring(0, PublicRoomCodeLength).ToUpperInvariant();
         }
 
         /// <summary>
         /// Starts a private session with this peer as host.
         /// </summary>
-        public Task<bool> StartHostAsync(string roomCode)
+        public async Task<bool> StartHostAsync(string roomCode)
         {
-            return StartSessionAsync(GameMode.Host, roomCode);
+            return await StartSessionAsync(GameMode.Host, roomCode, false) == SessionStartResult.Success;
         }
 
         /// <summary>
         /// Joins a private session with this peer as client.
         /// </summary>
-        public Task<bool> JoinClientAsync(string roomCode)
+        public async Task<bool> JoinClientAsync(string roomCode)
         {
-            return StartSessionAsync(GameMode.Client, roomCode);
+            return await StartSessionAsync(GameMode.Client, roomCode, false) == SessionStartResult.Success;
+        }
+
+        /// <summary>Validates and joins an existing private room with a structured result.</summary>
+        public Task<SessionStartResult> JoinPrivateRoomAsync(string roomCode)
+        {
+            return StartSessionAsync(GameMode.Client, roomCode, true);
+        }
+
+        /// <summary>Creates a public-flow private room and retries occupied identifiers.</summary>
+        public async Task<SessionStartResult> CreatePrivateRoomAsync()
+        {
+            HashSet<string> attemptedCodes = new HashSet<string>();
+            for (int attempt = 0; attempt < PublicRoomCreationAttempts; attempt++)
+            {
+                string code = GenerateRoomCode();
+                if (!attemptedCodes.Add(code))
+                {
+                    continue;
+                }
+
+                SessionStartResult result = await StartSessionAsync(GameMode.Host, code, true);
+                if (result != SessionStartResult.RoomCodeInUse)
+                {
+                    return result;
+                }
+            }
+
+            return SessionStartResult.RoomCodeInUse;
         }
 
         /// <summary>
@@ -135,26 +181,27 @@ namespace AquaVex.Networking
         /// <summary>
         /// Starts a Fusion peer with the requested session mode.
         /// </summary>
-        private async Task<bool> StartSessionAsync(GameMode gameMode, string roomCode)
+        private async Task<SessionStartResult> StartSessionAsync(GameMode gameMode, string roomCode, bool usePublicFormat)
         {
             if (IsBusy)
             {
                 statusMessage = "A connection operation is already running.";
-                return false;
+                return SessionStartResult.Busy;
             }
 
             if (IsConnected)
             {
                 statusMessage = "Disconnect before starting another session.";
-                return false;
+                return SessionStartResult.AlreadyConnected;
             }
 
             string normalizedRoomCode = NormalizeRoomCode(roomCode);
 
-            if (!IsRoomCodeValid(normalizedRoomCode))
+            SessionStartResult validation = ValidateRoomCode(normalizedRoomCode, usePublicFormat);
+            if (validation != SessionStartResult.Success)
             {
-                statusMessage = "Room code must contain 4 to 12 letters or numbers.";
-                return false;
+                statusMessage = "Invalid room code.";
+                return validation;
             }
 
             int sceneIndex = SceneManager.GetActiveScene().buildIndex;
@@ -162,7 +209,7 @@ namespace AquaVex.Networking
             if (sceneIndex < 0)
             {
                 statusMessage = "The active scene must be enabled in Build Settings.";
-                return false;
+                return SessionStartResult.ConnectionFailed;
             }
 
             NetworkSceneInfo sceneInfo = new NetworkSceneInfo();
@@ -172,6 +219,14 @@ namespace AquaVex.Networking
             IsBusy = true;
             statusMessage = "Connecting...";
 
+            string creationToken = string.Empty;
+            Dictionary<string, SessionProperty> sessionProperties = null;
+            if (usePublicFormat && gameMode == GameMode.Host)
+            {
+                creationToken = Guid.NewGuid().ToString("N");
+                sessionProperties = new Dictionary<string, SessionProperty> { { CreationTokenKey, creationToken } };
+            }
+
             StartGameResult result;
 
             try
@@ -180,6 +235,8 @@ namespace AquaVex.Networking
                 {
                     GameMode = gameMode,
                     SessionName = normalizedRoomCode,
+                    SessionProperties = sessionProperties,
+                    EnableClientSessionCreation = false,
                     PlayerCount = MaximumPlayerCount,
                     Scene = sceneInfo,
                     SceneManager = networkRunner.GetComponent<NetworkSceneManagerDefault>(),
@@ -192,31 +249,48 @@ namespace AquaVex.Networking
                 statusMessage = "Connection failed: " + exception.Message;
                 IsBusy = false;
                 DestroyRunner();
-                return false;
+                return SessionStartResult.ConnectionFailed;
             }
-
-            IsBusy = false;
 
             if (!result.Ok)
             {
                 statusMessage = "Connection failed: " + result.ShutdownReason + ". " + result.ErrorMessage;
                 DestroyRunner();
-                return false;
+                IsBusy = false;
+                SessionStartResult failure = GetConnectionFailure(result.ShutdownReason);
+                if (sessionProperties != null && (failure == SessionStartResult.RoomClosed || failure == SessionStartResult.RoomFull))
+                {
+                    return SessionStartResult.RoomCodeInUse;
+                }
+                return failure;
             }
 
             if (gameMode == GameMode.Host)
             {
                 try
                 {
+                    if (sessionProperties != null && !OwnsCreatedRoom(creationToken))
+                    {
+                        await networkRunner.Shutdown();
+                        return SessionStartResult.RoomCodeInUse;
+                    }
                     networkRunner.Spawn(Resources.Load<NetworkObject>("NetworkSessionState"));
                 }
                 catch (Exception exception)
                 {
-                    await networkRunner.Shutdown();
+                    if (networkRunner != null)
+                    {
+                        await networkRunner.Shutdown();
+                    }
                     statusMessage = "Room initialization failed: " + exception.Message;
-                    return false;
+                    return SessionStartResult.ConnectionFailed;
+                }
+                finally
+                {
+                    IsBusy = false;
                 }
             }
+            IsBusy = false;
             activeRoomCode = normalizedRoomCode;
             UpdateConnectedPlayerCount(networkRunner);
 
@@ -229,7 +303,32 @@ namespace AquaVex.Networking
                 statusMessage = "Joined private room " + activeRoomCode + ".";
             }
 
-            return true;
+            return SessionStartResult.Success;
+        }
+
+        /// <summary>Checks the creation marker received from Photon before spawning lobby state.</summary>
+        private bool OwnsCreatedRoom(string creationToken)
+        {
+            return networkRunner.SessionInfo.Properties.TryGetValue(CreationTokenKey, out SessionProperty marker)
+                && string.Equals((string)marker, creationToken, StringComparison.Ordinal);
+        }
+
+        /// <summary>Classifies a failed attempt for the session presentation.</summary>
+        private static SessionStartResult GetConnectionFailure(ShutdownReason reason)
+        {
+            switch (reason)
+            {
+                case ShutdownReason.GameNotFound:
+                    return SessionStartResult.RoomNotFound;
+                case ShutdownReason.GameClosed:
+                    return SessionStartResult.RoomClosed;
+                case ShutdownReason.GameIsFull:
+                    return SessionStartResult.RoomFull;
+                case ShutdownReason.GameIdAlreadyExists:
+                    return SessionStartResult.RoomCodeInUse;
+                default:
+                    return SessionStartResult.ConnectionFailed;
+            }
         }
 
         /// <summary>
@@ -279,22 +378,40 @@ namespace AquaVex.Networking
         /// <summary>
         /// Checks whether a room code uses the supported format.
         /// </summary>
-        private bool IsRoomCodeValid(string roomCode)
+        private static SessionStartResult ValidateRoomCode(string roomCode, bool usePublicFormat)
         {
-            if (roomCode.Length < MinimumRoomCodeLength || roomCode.Length > MaximumRoomCodeLength)
+            if (roomCode.Length == 0)
             {
-                return false;
+                return SessionStartResult.EmptyCode;
+            }
+            if (usePublicFormat && roomCode.Length != PublicRoomCodeLength)
+            {
+                return SessionStartResult.InvalidLength;
+            }
+            if (!usePublicFormat && (roomCode.Length < MinimumRoomCodeLength || roomCode.Length > MaximumRoomCodeLength))
+            {
+                return SessionStartResult.InvalidLength;
             }
 
             for (int index = 0; index < roomCode.Length; index++)
             {
-                if (!char.IsLetterOrDigit(roomCode[index]))
+                char character = roomCode[index];
+                if (usePublicFormat)
                 {
-                    return false;
+                    bool isDigit = character >= '0' && character <= '9';
+                    bool isHexLetter = character >= 'A' && character <= 'F';
+                    if (!isDigit && !isHexLetter)
+                    {
+                        return SessionStartResult.InvalidCharacters;
+                    }
+                }
+                else if (!char.IsLetterOrDigit(character))
+                {
+                    return SessionStartResult.InvalidCharacters;
                 }
             }
 
-            return true;
+            return SessionStartResult.Success;
         }
 
         /// <summary>
