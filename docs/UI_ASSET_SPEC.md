@@ -1,6 +1,6 @@
 # AquaVex — Especificación de recursos UI/UX
 
-Estado al commit 17 (`ad74601`). Diseño previo a partida aprobado. La implementación visual del menú está aprobada. Ajustes y unión pública tienen pruebas registradas, con aprobación visual de sus implementaciones pendiente. Lobby definitivo, selector de modalidad y confirmación de salida por rol pendientes.
+Punto de control `b437f8a` (commit 19). Composición visual base del lobby disponible para revisión en el Editor. Diseño previo a partida aprobado. La implementación visual del menú está aprobada. Ajustes y unión pública tienen pruebas registradas, con aprobación visual de sus implementaciones pendiente. Lobby definitivo, selector de modalidad y confirmación de salida por rol pendientes.
 Fuentes: `AGENTS.md`, `docs/ART_DIRECTION.md`, `docs/TASKS.md` y [GDD v0.2](GDD_AquaVex_v0.2.md), especialmente §§2–3 y 10–16. Jerarquía: GDD (mecánicas y requisitos), ART_DIRECTION.md (autoridad visual absoluta), AGENTS.md (convenciones y arquitectura), TASKS.md (seguimiento y alcance), y esta especificación (aplicación). No redefine decisiones aprobadas.
 
 ## 1. Auditoría técnica actual
@@ -131,6 +131,102 @@ Consultar las [diez referencias vigentes](GDD_AquaVex_v0.2.md#112-pantallas-moda
 8. Integrar con Photon Fusion exclusivamente mediante el adaptador de presentación, reutilizando servicios y validaciones existentes; sustituir datos de prueba sin cambiar autoridad ni ciclo de sesión.
 9. Separar definitivamente IMGUI y las herramientas de prueba de la experiencia normal, conservando capacidad de diagnóstico (AV-01-16).
 10. Validar funcionalidad, aspecto y resoluciones con Host/Client y partidas consecutivas (AV-01-17). Ninguna tarea se completa mediante esta especificación.
+
+### Composición visual base del lobby (etapa 2.2)
+
+`Frontend.unity` aloja una instancia inactiva de `LobbyScreen.prefab` bajo `MainCanvas/FrontendRoot`, como hermana del menú y Ajustes. Reutiliza el CanvasScaler 1920 × 1080 con ajuste 0,5. Las regiones serializadas son Background, Header, RoomSummary, RoomActions, Teams, MapInfo, UnassignedPlayers y LobbyFooter. Las columnas usan instancias del mismo `LobbyPlayerRow.prefab`, con tres ranuras por equipo y espacio fijo para variar la capacidad. El carril de Sin equipo aloja seis nombres sin desplazar el pie. El mapa muestra Arena Naval.
+
+Recursos reutilizados: LobbyBackground, logotipo, ambas fuentes TMP Barlow, AngularPanel, AngularMenuButton, placas de menú, chevrón, separador y pictogramas de personas, cadena, ajustes y salida. La corona es geometría angular uGUI. Las imágenes definitivas siguen pendientes. Los espacios establecidos para su futura sustitución son:
+
+| Elemento | Fuente prevista | RectTransform a 1920 × 1080 | Área renderizada aproximada a 1366 × 768 |
+| --- | --- | ---: | ---: |
+| Retrato | 256 × 256, PNG RGBA | 52 × 52 px | 37 × 37 px |
+| Silueta naval | 256 × 96, PNG RGBA | 88 × 33 px | 63 × 23 px |
+
+La previsualización exclusiva del Editor se abre en Play Mode desde `AquaVex > Lobby Preview`. Inicial, Incompleto, Preparado y Client usan datos ilustrativos fuera de Fusion. Hay muestras adicionales para dos y cuatro plazas y seis participantes sin equipo. El flujo público sigue usando el lobby temporal IMGUI. Las capturas de Game View se conservan fuera del repositorio para revisión visual.
+
+### Refinamiento visual del lobby (etapa 2.2.1)
+
+El mismo prefab usa dos placas en el resumen superior. La izquierda separa código y modalidad. La derecha presenta total y participantes sin equipo con un retrato provisional y marca de anfitrión para el caso inicial; al aumentar la ocupación usa dos columnas de hasta tres nombres. Las columnas de equipos conservan posiciones fijas en 1v1, 2v2 y 3v3. Los selectores laterales pasan de 355 a 378 px de ancho y las acciones inferiores de 82 a 120/123 px de alto a 1920 × 1080. Los tamaños reservados para retrato y silueta de la tabla anterior se conservan.
+
+Se reutilizan el fondo, logotipo, Barlow, AngularPanel y AngularMenuButton. Las instancias de botón tienen capas y colores propios del lobby. LobbyGlyph dibuja los pictogramas tintables mediante geometría uGUI. La espera del Client es pasiva y ocupa el lugar del inicio. El encuadre del fondo se ajustó de forma proporcional; la isla y la posición de los barcos siguen condicionadas por la ilustración original. El retrato y la silueta final están pendientes. Las capturas de ambas resoluciones están fuera del repositorio.
+
+### Integración del arte del lobby (etapa 2.2.3)
+
+El fondo actualizado conserva `Assets/03_Art/Sprites/Frontend/Backgrounds/LobbyBackground.png` y el GUID `782c9f7d28a452242b2c34e90b34a49d`. El PNG de 1672 × 941 mantiene su importador existente. Se compararon el ajuste proporcional, el encuadre de 2.2.1 y un zoom intermedio en Game View. Se escogió 1920 × 1080 de referencia, posición (0, 0), `Preserve Aspect` y sin zoom añadido. Conserva ambas esquinas inferiores y el margen derecho. LowerShade conserva su intensidad para sostener el contraste detrás de las acciones.
+
+| Sprite bajo `Assets/03_Art/Sprites/Frontend/Lobby/` | PNG original | Tamaño importado | Uso |
+| --- | --- | --- | --- |
+| `LobbyPlayerPortrait.png` | RGBA, 1254 × 1254 | 256 × 256 | Retrato sin tinte en filas ocupadas y resumen compacto; color de equipo en el marco, corona independiente |
+| `LobbyShipSilhouette.png` | RGBA, 2172 × 724 (3:1) | 256 × 85 | Sprite único, tinte por equipo y proporción conservada dentro de 88 × 33 px |
+
+Ambos sprites usan Single, Full Rect, sRGB, alfa de entrada con Alpha Is Transparency, filtrado bilineal, Clamp, sin mipmaps ni compresión, máximo 256. Se normalizó el RGB visible de la silueta a blanco conservando el alfa y el tamaño del lienzo. Las aberturas del dibujo se conservan. Se mantiene el espacio de retrato de 52 × 52 px y el de silueta de 88 × 33 px a 1920 × 1080, equivalentes a unos 37 × 37 y 63 × 23 px a 1366 × 768. El resumen añade el anfitrión cuando todos tienen equipo y mantiene la lista de seis personas sin equipo. El artista conserva la revisión final de fidelidad, en particular el ritmo entre la ilustración y las placas y la legibilidad a menor escala.
+
+### Pulido visual del lobby (etapa 2.2.4)
+
+Se mantienen los tres PNG, sus importadores y el encuadre proporcional de 2.2.3. Se conservan una pantalla, un prefab de fila y la previsualización del Editor. La composición sigue pendiente de revisión visual externa.
+
+| Región | Medidas a 1920 × 1080 | Tratamiento |
+| --- | --- | --- |
+| Marca y cabecera | Logotipo en 389 × 130 px. Placa de 521 × 88 px con título TMP hasta 62 | Mayor presencia del título, acento naranja superior y carril angular continuo por debajo de las acciones |
+| Resumen de sala | Placas de 70 px de alto. Candado de 45 × 44 px. Retrato de 52 × 52 px | Código cian, etiqueta Modo, ocupación como unidad, identidad del Host con corona dorada y marca local cian. Hasta seis nombres en dos columnas |
+| Acciones laterales | 381 px de ancho. Selectores de 84 px de alto y acciones secundarias de 70 px. Separaciones de 14–15 px | Celeste para A, naranja para B, azul para acciones secundarias, rojo para salida y pictograma de deslizadores para cambiar modo |
+| Cabeceras de equipos | Título TMP hasta 46 y cupos hasta 43 | Degradados azul y naranja, tridente, corte diagonal y contador independiente |
+| Fila | 522 × 77 px. Retrato de 62 × 62 px y marco de 68 × 68 px. Silueta en 101 × 37 px (unos 101 × 34 px de sprite proporcionado), disponibilidad de 30 × 30 px y corona de 23 × 20 px | Nombre TMP de 19 a 30 con autoajuste. «Tú» en un área propia de 54 × 27 px. Disponibilidad TMP de 20 a 27 con icono y texto. Plaza vacía con silueta gris de 52 × 52 px |
+| Mapa y preparación | Pictograma de 150 × 113 px. Franja con icono de 49 × 45 px | Arena Naval, franja de altura estable y grupo de icono y texto centrado. Ámbar para advertencia y verde para confirmación |
+| Acciones inferiores | Listo de 472 × 120 px e inicio de 638 × 123 px. Pictogramas en 67 × 67 px | Verde para Estoy listo, cian para Cancelar listo e Iniciar partida, gris para bloqueos y espera del Client sin interacción |
+
+El retrato mide unos 44 × 44 px a 1366 × 768. El sprite naval usa azul `#3F82C5` o naranja `#F0A245`, y el retrato conserva sus colores. Los tonos de producción incluyen cian `#24E6FF` para marcadores locales, verde `#5AFD9A` para disponibilidad positiva y naranja `#FF971E` para remates. En la captura Preparado Full HD se midieron muestras puntuales de 6,34:1 y 5,92:1 para blanco sobre las bandas de A y B, 13,88:1 para Listo y 10,51:1 para el pictograma de mapa. Las mediciones restantes por estado se mantienen en los criterios de aceptación.
+
+### Ajuste fino del lobby (etapa 2.2.5)
+
+El pie conserva sus dos zonas. Las acciones y la espera miden 98 px de alto a 1920 × 1080. La franja mide 62 px y el separador central 2 × 70 px. El inicio usa un icono de reproducción delineado, corte diagonal y cheurones. «Cancelar listo» usa un cian más sobrio. La espera del Client tiene acabado mate y las acciones bloqueadas conservan el contorno gris. Los biseles y el alcance del halo se ajustan por placa.
+
+El resumen integra la etiqueta «ANFITRIÓN» junto al nombre y conserva la corona y la marca local «Tú». La vista compacta mantiene seis participantes visibles. En cada fila, la silueta ocupa una caja de 87 × 37 px con proporción conservada, dejando 15 px hasta el área del icono de disponibilidad. La etiqueta «Mapa:» queda separada del título «Arena Naval».
+
+### Cierre visual del lobby (etapa 2.2.6)
+
+El pie conserva su altura de 98 px, la geometría angular y el separador. En la previsualización, «Iniciar partida» y «Cancelar listo» recuperan el cian, «Estoy listo» disponible usa verde y las acciones bloqueadas se presentan en gris sin halo. Los contornos se aplican sobre rellenos oscuros con un halo de hasta unos 4 px a 1920 × 1080. El triángulo delineado y la espera mate se conservan. La franja de preparación mantiene sus 62 px y refuerza el ámbar y el verde en el borde.
+
+El resumen de una sala incompleta separa «Sin equipo», anfitrión con retrato y corona, y ocupación. El indicador «(Tú)» acompaña al nombre correspondiente. Con seis participantes sin equipo, la lista compacta conserva la corona junto al anfitrión y la ocupación en su propia columna. La etiqueta de rol redundante de 2.2.5 se retira.
+
+Los selectores mantienen los colores azul y naranja. Las flechas indican un equipo disponible, «ACTUAL» identifica el equipo propio aunque esté completo y «LLENO» identifica un destino sin cupo. Los estados de esta etapa se muestran con datos de previsualización.
+
+### Fidelidad visual del lobby (etapa 2.2.7)
+
+La pantalla y el prefab de fila existentes usan las siguientes cajas a 1920 × 1080 con origen arriba a la izquierda. El CanvasScaler conserva la misma referencia a 1366 × 768.
+
+| Región | X | Y | Ancho | Alto |
+| --- | ---: | ---: | ---: | ---: |
+| Sala privada | 478 | 43 | 490 | 85 |
+| Resumen izquierdo | 219 | 307 | 755 | 73 |
+| Resumen derecho | 981 | 307 | 766 | 73 |
+| Selector A | 31 | 407 | 358 | 85 |
+| Selector B | 31 | 514 | 358 | 85 |
+| Cambiar modo | 31 | 620 | 358 | 70 |
+| Copiar código | 31 | 711 | 358 | 70 |
+| Salir de la sala | 31 | 804 | 358 | 70 |
+| Equipo A | 426 | 407 | 552 | 347 |
+| Equipo B | 1000 | 407 | 552 | 347 |
+| Mapa | 1576 | 407 | 311 | 347 |
+| Franja de preparación | 546 | 789 | 994 | 76 |
+| Estoy listo y Cancelar listo | 429 | 899 | 474 | 98 |
+| Inicio y espera pasiva | 983 | 899 | 648 | 98 |
+| Separador central | 943 | 911 | 2 | 74 |
+
+En Client se oculta Cambiar modo y las acciones de copiar y salir ocupan Y=620 y Y=711. Las placas laterales, el pie y la franja tienen seis vértices y puntas centradas. Su profundidad lateral es el 32 %, 38 % y 42 % de la altura, respectivamente. El borde de 2 px y el reflejo de 1 px usan la misma geometría. El halo interpolado tiene referencias a 4 y 9 px, con un límite de 10 px en puntas. La espera pasiva y las acciones deshabilitadas carecen de halo.
+
+El lateral mantiene el borde derecho en X=400 entre Y=382 y Y=865. Sus botones terminan en X=389. En la diagonal inferior la superficie pierde opacidad desde Y=880 para conservar visibles la roca y la vegetación originales. El marco inferior parte de X=310 e integra el acento naranja de 7 px en su superficie naval escalonada. Los paneles de equipos y de Arena Naval conservan esquinas recortadas. Los equipos quedan separados por 22 px y el mapa por 24 px.
+
+La [paleta de presentación del lobby](../Assets/01_Scripts/UI/Frontend/LobbyPalette.cs) aplica la especificación de esta vista y conserva los roles de [dirección artística](ART_DIRECTION.md). Las superficies base son `#071D30` y `#0C2940`, con `#35A8F5` para el equipo A, `#13D9F8` para interacción e identidad local, y `#FFA21B` para el equipo B. Las cabeceras usan un degradado saturado, corte diagonal y reflejo superior localizado. Disponibilidad `#14EB48` y `#A6B3C2`, advertencia `#FFBA20`, peligro `#FF354A`, corona `#FFCC32`, texto `#F5F8FC` y secundario `#A9B8C8`. El estado bloqueado conserva borde `#8793A2` y relleno `#303D4D`. El Client espera sobre `#152B40`.
+
+Las filas miden 520 × 74 px, con 6 px de separación y margen lateral de 16 px. El retrato mantiene 62 × 62 px, la corona independiente 22 × 22 px y la disponibilidad una columna de 116 px con icono de 30 × 30 px y trazo de 2,75 px. La silueta habitual se presenta en 110 × 38 px. El alfa medido en el PNG ocupa un 91,57 % del ancho, unos 101 px visibles en esa caja. Los nombres y la disponibilidad usan Barlow SemiCondensed Regular con Bold de TMP. Las plazas vacías usan Italic de TMP sobre el mismo recurso. El proyecto carece de Font Assets nativos SemiBold y Medium Italic. El título y las acciones conservan Barlow Condensed ExtraBold Italic.
+
+El nombre es texto literal. «(Tú)» es una etiqueta cian independiente, colocada a 5 px en las filas y al 83 % del tamaño del nombre. El caso extremo puede usar una segunda línea y ceder hasta 30 px de la caja naval. El resumen compacto muestra seis nombres de 15 caracteres con corona e identidad local, separados del contador de ocupación. El Host de Incompleto permanece sin equipo. Client sin equipo identifica al participante local y oculta las acciones del Host. La espera pasiva aparece cuando todos están listos. Estos escenarios pertenecen a la previsualización del Editor.
+
+En una muestra de Game View, las cabeceras grandes alcanzaron 5,07:1 (A) y 3,20:1 (B) junto a los nombres. Son medidas puntuales sobre el gradiente local de lectura.
+
+**Corrección geométrica de las cabeceras.** Ambas bandas, incluidos el degradado y los reflejos, se recortan con el mismo perímetro interior que define el borde exterior de 2 px. El corte diagonal del contador conserva su inclinación. En Game View a 1920 × 1080 y 1366 × 768 se verificó que ambas mallas alcanzan los dos chaflanes izquierdos y que sus vértices quedan dentro del marco. Los recortes ampliados frente al mockup y al render previo se guardaron en la evidencia externa `AquaVexCabeceras`.
 
 ## 8. Criterios de aceptación visual y técnica
 
