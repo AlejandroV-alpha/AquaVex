@@ -95,6 +95,26 @@ namespace AquaVex.Networking
             return state != null && state.Object != null && state.Object.IsValid;
         }
 
+        /// <summary>Resolves the same authoritative lobby during an editable phase.</summary>
+        internal bool TryGetModeLobby(NetworkSessionState expected, out NetworkSessionState actual)
+        {
+            actual = null;
+            return !IsBusy && IsHost && TryGetLobby(out actual, out _) && actual == expected &&
+                actual.HasStateAuthority && actual.Host == actual.Runner.LocalPlayer &&
+                actual.TeamSize >= 1 && actual.TeamSize <= LobbyRules.MaximumPlayers / 2 &&
+                actual.Phase == 0 && !actual.Runner.IsSceneManagerBusy;
+        }
+
+        /// <summary>Applies a mode on the current host runner and returns the authority verdict.</summary>
+        internal LobbyBlock ApplyLobbyMode(NetworkSessionState expected, int size)
+        {
+            if (!TryGetModeLobby(expected, out NetworkSessionState actual))
+            {
+                return LobbyBlock.NotInLobby;
+            }
+            return actual.ApplyMode(size);
+        }
+
         /// <summary>
         /// Generates a short room code for temporary private sessions.
         /// </summary>

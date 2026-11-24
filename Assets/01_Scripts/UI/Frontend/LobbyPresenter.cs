@@ -11,6 +11,7 @@ namespace AquaVex.UI.Frontend
         private const float RequestTimeout = 2f;
 
         [SerializeField] private LobbyView view;
+        [SerializeField] private LobbyModeModalPresenter modeModal;
 
         private LobbyDisplay current = new LobbyDisplay();
         private LobbyDisplay next = new LobbyDisplay();
@@ -32,6 +33,7 @@ namespace AquaVex.UI.Frontend
             view.Ready.onClick.AddListener(ToggleReady);
             view.StartMatch.onClick.AddListener(StartMatch);
             view.Copy.onClick.AddListener(CopyRoomCode);
+            view.ChangeMode.onClick.AddListener(OpenMode);
         }
 
         /// <summary>Starts observing the supplied session and immediately hides unconfirmed data.</summary>
@@ -51,6 +53,11 @@ namespace AquaVex.UI.Frontend
             view.Ready.onClick.RemoveListener(ToggleReady);
             view.StartMatch.onClick.RemoveListener(StartMatch);
             view.Copy.onClick.RemoveListener(CopyRoomCode);
+            view.ChangeMode.onClick.RemoveListener(OpenMode);
+            if (modeModal != null)
+            {
+                modeModal.CloseModal();
+            }
             if (sessions != null)
             {
                 view.Clear();
@@ -69,6 +76,15 @@ namespace AquaVex.UI.Frontend
             if (sessions != null && Time.unscaledTime >= refreshAt)
             {
                 Refresh();
+            }
+        }
+
+        /// <summary>Opens the mode draft on the active host lobby.</summary>
+        private void OpenMode()
+        {
+            if (modeModal != null && TryGetActionState(out NetworkSessionState state, out _, out _))
+            {
+                modeModal.Open(sessions, state, view);
             }
         }
 

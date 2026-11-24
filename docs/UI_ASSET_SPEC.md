@@ -1,6 +1,6 @@
 # AquaVex — Especificación de recursos UI/UX
 
-Punto de control `b437f8a` (commit 19). Composición visual base del lobby disponible para revisión en el Editor. Diseño previo a partida aprobado. La implementación visual del menú está aprobada. Ajustes y unión pública tienen pruebas registradas, con aprobación visual de sus implementaciones pendiente. Lobby definitivo, selector de modalidad y confirmación de salida por rol pendientes.
+Punto de control `6e34a5c` (commit 21). El menú está aprobado visualmente. Ajustes y unión pública tienen pruebas registradas. El lobby definitivo y su [selector de modalidad](#selector-de-modalidad-del-lobby-etapa-24) están disponibles en desarrollo. La confirmación de salida por rol y la activación pública siguen pendientes.
 Fuentes: `AGENTS.md`, `docs/ART_DIRECTION.md`, `docs/TASKS.md` y [GDD v0.2](GDD_AquaVex_v0.2.md), especialmente §§2–3 y 10–16. Jerarquía: GDD (mecánicas y requisitos), ART_DIRECTION.md (autoridad visual absoluta), AGENTS.md (convenciones y arquitectura), TASKS.md (seguimiento y alcance), y esta especificación (aplicación). No redefine decisiones aprobadas.
 
 ## 1. Auditoría técnica actual
@@ -237,6 +237,76 @@ El presentador distingue sincronización y conexión confirmada. Actualiza la oc
 Ejecutar el Editor o una compilación de desarrollo con `-avLobbyUi` para ver el lobby real al crear o unirse a una sala desde Bootstrap. En una sesión de desarrollo, F8 alterna con el panel de depuración para probar modalidad y salida. La ruta pública conserva IMGUI. El menú **AquaVex → Lobby Preview** del Editor sigue usando muestras aisladas y comparte el renderizado de `LobbyView`. La activación pública y los disparadores de modalidad y salida dependen de los modales posteriores.
 
 En la etapa 2.3.1, Tab y Mayús+Tab recorren los controles visibles y habilitados del lobby. La confirmación de equipo o disponibilidad devuelve el foco al control que inició la solicitud si sigue disponible y el jugador no seleccionó otro. La placa de espera del Client permanece fuera del recorrido. F8 y la captura del código se verifican con el mismo Runner en el acceso de desarrollo.
+
+### Selector de modalidad del lobby (etapa 2.4)
+
+El prefab `LobbyModeModal` se instancia como hijo inactivo del lobby. Reutiliza el Canvas, EventSystem, oscurecimiento mediante uGUI, fuentes Barlow TMP, placas angulares y la silueta tintable de barco. La franja naval recorta el fondo de lobby, escalado proporcionalmente a 1240 × 698, desde Y=146 px de diseño medidos desde arriba. El logotipo existente conserva su subtítulo. La cabecera y el pie usan acentos vectoriales propios del estilo del proyecto. El marco compartido aporta chaflanes simétricos y las decoraciones recrean los acentos de la referencia.
+
+Mediciones aproximadas de [05_ModalModalidad.png](Mockups/Frontend/05_ModalModalidad.png), normalizadas del original de 1672 × 941 al lienzo de 1920 × 1080. Origen superior izquierdo. Las cajas principales coinciden con las aplicadas al prefab.
+
+| Región | X | Y | Ancho | Alto |
+| --- | ---: | ---: | ---: | ---: |
+| Marco exterior | 325 | 154 | 1286 | 736 |
+| Placa del título | 703 | 172 | 717 | 76 |
+| Logotipo | 365 | 180 | 288 | 87 |
+| X | 1507 | 182 | 65 | 64 |
+| Franja naval | 347 | 247 | 1240 | 173 |
+| Descripción | 603 | 370 | 714 | 36 |
+| 1 vs 1 | 365 | 429 | 386 | 277 |
+| 2 vs 2 | 774 | 429 | 386 | 277 |
+| 3 vs 3 | 1183 | 429 | 387 | 277 |
+| Ayuda de compatibilidad | 363 | 741 | 519 | 76 |
+| Cancelar | 942 | 738 | 303 | 81 |
+| Aplicar | 1265 | 738 | 305 | 81 |
+
+Cada tarjeta reserva 61 px para el título, 24 px para el indicador y dos columnas de siluetas de 135, 123 o 111 px de ancho según la modalidad. Las bandas restantes contienen el total y los jugadores por equipo. Los textos ACTUAL e INCOMPATIBLE ocupan la misma zona y la selección utiliza halo y relleno cian. El foco uGUI usa una modulación distinta y no altera el borrador.
+
+En desarrollo, cerrar cualquier instancia del proyecto abierta y ejecutar Unity con `-projectPath "<ruta de AquaVex>" -avLobbyUi`. Abrir `Bootstrap.unity`, entrar en Play Mode, crear una sala y pulsar Cambiar modo. F8 alterna en una sesión activa iniciada con ese argumento. En el menú, F8 abre o cierra el panel de pruebas. Cambiar de vista descarta el modal. La ruta pública conserva IMGUI y Salir sigue pendiente de confirmación.
+
+El presentador mantiene un borrador local y consulta `GetModeBlock` sobre el mismo lobby del Host. Aplicar valida y confirma sincrónicamente mediante el controlador de sesión. Tab y Mayús+Tab quedan confinados al modal. Cancelar, X y Escape descartan el borrador y devuelven el foco al botón de apertura cuando sigue disponible.
+
+### Pulido del selector de modalidad (etapa 2.4.1)
+
+Se conservan las cajas y posiciones exteriores de 2.4. El marco de 1286 × 736 usa chaflanes de 34 px, superficie
+`#061B2D`, bisel `#0B2B43`, borde cian `#13D9F8` de 2 px, reflejos `#A8F5FF` de 1 px y halo interpolado hasta 9 px.
+Los remates `#198DFA` y `#FFA21B` se recortan contra el perímetro interior. La pieza inferior derecha ocupa
+aproximadamente el 36 % del ancho y tiene seis cortes. El título y los botones inferiores usan seis vértices.
+La X conserva su caja de 65 × 64, con chaflanes de 8 px y un pictograma de 32 × 32 con trazo redondeado de 6 px.
+
+El logotipo aprobado tiene una caja de 303 × 101 a partir de (32, 14). Su región visible es de aproximadamente
+285 × 87 px, incluidos los márgenes alfa medidos. Incluye el subtítulo del recurso y queda encima de la franja.
+El encuadre naval ocupa (5, 110, 1276, 151) en el marco y conserva la proporción del PNG. El fundido utiliza
+opacidades de 0 %, 30 %, 75 % y 100 % al 55 %, 70 %, 85 % y final del recorrido inferior. Tiene solape de seguridad
+en sus cuatro bordes para que el redondeo de píxeles del Canvas no revele el límite del recorte. La descripción
+usa 32 px y ocupa (243, 230, 800, 34), sobre el tramo oscuro del fundido.
+
+Las tarjetas tienen chaflanes de 22 px y tres bandas recortadas al mismo perímetro. Las divisiones empiezan
+en Y=80 y Y=192. Los rellenos disponibles son `#082C45`, `#061E31` y `#071C2D`. Los seleccionados son
+`#075064`, `#06323F` y `#07414C`, con borde de 3 px, núcleo luminoso de 1 px y halo gradual hasta 10 px.
+El foco agrega dos reflejos interiores y se reconoce por separado. Las incompatibles conservan texto y pictogramas.
+Las siluetas visibles miden aproximadamente 128, 120 y 105 px y usan `#35B7F3` y `#FFA21B`. Los participantes
+tienen pictogramas de pareja o grupo de 44 px. Las etiquetas de modo usan 52 px, el indicador ACTUAL 16 px, el total
+27 px y el detalle 22 px.
+
+La información usa un círculo de 30 px, borde de 2,5 px y degradado `#194870` a `#102B47`. Cancelar tiene dos
+cheurones y Aplicar un check abierto. Ambos conservan 81 px de alto, puntas de 28 px y texto de 34 px. Aplicar
+bloqueado muestra un acabado gris azulado sin halo. Los pictogramas y decoraciones no reciben raycasts.
+Se conserva Barlow Condensed ExtraBold Italic para títulos y acciones. Los pesos de cuerpo se aproximan
+con el SDF instalado Barlow Semi Condensed Regular y el estilo Bold de TMP en descripción, total e información.
+No se modificaron los PNG, sus importadores ni el mockup.
+
+#### Correcciones finales del selector (etapa 2.4.2)
+
+- **Franja naval.** Se ajustó el encuadre vertical con el sprite proporcional. El fundido alcanza el fondo opaco en
+  Y=221,40 del marco. Los límites de los glifos TMP de la descripción son Y=230,98 a Y=261,00 a escala de diseño.
+  Quedan 9,58 px entre el fundido completo y el texto, y 14 px entre el texto y las tarjetas. El contraste
+  muestreado en ambas resoluciones fue 16,35:1.
+- **Selección y Aplicar disponible.** Contorno cian de 3 px y núcleo de 1 px. El halo sigue el perímetro con
+  opacidades de 45 %, 35 %, 20 %, 8 % y 0 % a distancias de 0, 2, 4, 7 y 10 px. Los estados de foco y bloqueo
+  conservan sus tratamientos.
+- **Cancelar y Aplicar.** Texto Barlow de 39,1 px, antes 34 px. Ambos rótulos miden 28,69 px de altura visible
+  en TMP. El conjunto se centra dentro de cada botón, con 17 px entre el icono y el texto y 23,16 px de
+  margen vertical respecto al interior del borde. Las cajas exteriores y los pictogramas se conservan.
 
 ## 8. Criterios de aceptación visual y técnica
 

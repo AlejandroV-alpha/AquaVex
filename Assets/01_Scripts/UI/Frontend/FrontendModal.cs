@@ -66,7 +66,12 @@ namespace AquaVex.UI.Frontend
             {
                 return;
             }
+            MoveFocusFrom(events.currentSelectedGameObject, backwards);
+        }
 
+        /// <summary>Continues traversal from a control that may have just become disabled.</summary>
+        internal void MoveFocusFrom(GameObject previous, bool backwards)
+        {
             int direction = 1;
             int index = -1;
             if (backwards)
@@ -76,7 +81,7 @@ namespace AquaVex.UI.Frontend
             }
             for (int i = 0; i < focusOrder.Length; i++)
             {
-                if (focusOrder[i].gameObject == events.currentSelectedGameObject)
+                if (focusOrder[i].gameObject == previous)
                 {
                     index = i;
                     break;

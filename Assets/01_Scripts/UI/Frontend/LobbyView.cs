@@ -24,12 +24,25 @@ namespace AquaVex.UI.Frontend
         private readonly LobbySeat[] displayed = new LobbySeat[6];
         private Button focusBeforeRequest;
         private bool previewActive;
+        private bool modeModalOpen;
 
         internal Button TeamA { get { return controls[0]; } }
         internal Button TeamB { get { return controls[1]; } }
         internal Button Copy { get { return controls[2]; } }
         internal Button Ready { get { return controls[3]; } }
         internal Button StartMatch { get { return controls[4]; } }
+        internal Button ChangeMode { get { return controls[5]; } }
+
+        /// <summary>Reserves keyboard focus for the mode modal and restores its opener on close.</summary>
+        internal void SetModeModalOpen(bool open)
+        {
+            modeModalOpen = open;
+            focusBeforeRequest = null;
+            if (!open && isActiveAndEnabled && ChangeMode.IsActive() && ChangeMode.IsInteractable())
+            {
+                ChangeMode.Select();
+            }
+        }
 
         /// <summary>Draws a complete presentation and updates only changed player rows.</summary>
         internal void Render(LobbyDisplay display, bool preview = false)
@@ -52,7 +65,7 @@ namespace AquaVex.UI.Frontend
             ShowSummary(display);
             ShowActions(display);
             ShowFooter(display);
-            if (!preview)
+            if (!preview && !modeModalOpen)
             {
                 RestoreFocus(display.LocalRequestPending);
             }
@@ -71,7 +84,7 @@ namespace AquaVex.UI.Frontend
         {
             Keyboard keyboard = Keyboard.current;
             EventSystem events = EventSystem.current;
-            if (!previewActive && events != null && keyboard != null && keyboard.tabKey.wasPressedThisFrame)
+            if (!previewActive && !modeModalOpen && events != null && keyboard != null && keyboard.tabKey.wasPressedThisFrame)
             {
                 focusBeforeRequest = null;
                 Button next = FindNextControl(GetSelectedControl(events), keyboard.shiftKey.isPressed);
@@ -263,7 +276,7 @@ namespace AquaVex.UI.Frontend
             Button modeAction = controls[5];
             Button leave = controls[6];
             modeAction.gameObject.SetActive(display.Host);
-            modeAction.interactable = false;
+            modeAction.interactable = !previewActive && display.Host && display.CanAct;
             leave.interactable = false;
             Copy.interactable = !string.IsNullOrEmpty(display.Code);
             float copyY = -304;

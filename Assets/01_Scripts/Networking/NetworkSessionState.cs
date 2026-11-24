@@ -156,12 +156,20 @@ namespace AquaVex.Networking
         /// <summary>Changes the mode only after the host checks current occupancy.</summary>
         public void SetMode(int size)
         {
-            if (GetModeBlock(size) != LobbyBlock.None)
+            ApplyMode(size);
+        }
+
+        /// <summary>Returns the authoritative outcome of the current mode request.</summary>
+        internal LobbyBlock ApplyMode(int size)
+        {
+            LobbyBlock block = GetModeBlock(size);
+            if (block != LobbyBlock.None)
             {
-                return;
+                return block;
             }
             TeamSize = size;
             ResetReady();
+            return LobbyBlock.None;
         }
 
         /// <summary>Returns the host's current reason for rejecting a mode change.</summary>

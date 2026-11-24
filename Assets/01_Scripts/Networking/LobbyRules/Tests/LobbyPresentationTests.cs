@@ -137,17 +137,89 @@ namespace AquaVex.Networking.Tests
             Assert.That(find.Invoke(view, new object[] { teamB, true }), Is.EqualTo(ready));
         }
 
+        /// <summary>Verifies that the current and draft markers remain independent.</summary>
+        [Test]
+        public void ModeCardsDistinguishCurrentDraftAndIncompatible()
+        {
+            GameObject modal = Node("LobbyModeModal").gameObject;
+            Component modeView = modal.GetComponent(GetRuntimeType("LobbyModeModalView"));
+            MethodInfo show = modeView.GetType().GetMethod("ShowCard", Members);
+            show.Invoke(modeView, new object[] { 1, true, false, true, false });
+            show.Invoke(modeView, new object[] { 2, false, true, true, false });
+            show.Invoke(modeView, new object[] { 3, false, false, false, false });
+            const string frame = "LobbyModeModal/Frame/";
+            Assert.That(Text(frame + "Mode1/Badge"), Is.EqualTo("ACTUAL"));
+            Assert.That(Interactable(frame + "Mode1"), Is.True);
+            Assert.That(Interactable(frame + "Mode2"), Is.True);
+            Assert.That(Text(frame + "Mode3/Badge"), Is.EqualTo("INCOMPATIBLE"));
+            Assert.That(Interactable(frame + "Mode3"), Is.False);
+            show.Invoke(modeView, new object[] { 2, false, true, false, false });
+            Assert.That(Interactable(frame + "Mode2"), Is.False);
+            show.Invoke(modeView, new object[] { 2, false, true, true, false });
+            Assert.That(Interactable(frame + "Mode2"), Is.True);
+        }
+
+        /// <summary>Verifies the nested modal dims the full canvas and uses the measured frame.</summary>
+        [Test]
+        public void ModeModalStretchesAcrossTheLobby()
+        {
+            var modal = (RectTransform)Node("LobbyModeModal");
+            var frame = (RectTransform)Node("LobbyModeModal/Frame");
+            Assert.That(modal.anchorMin, Is.EqualTo(Vector2.zero));
+            Assert.That(modal.anchorMax, Is.EqualTo(Vector2.one));
+            Assert.That(modal.offsetMin, Is.EqualTo(Vector2.zero));
+            Assert.That(modal.offsetMax, Is.EqualTo(Vector2.zero));
+            Assert.That(frame.anchoredPosition, Is.EqualTo(new Vector2(-635, 386)));
+            Assert.That(frame.sizeDelta, Is.EqualTo(new Vector2(1286, 736)));
+        }
+
+        /// <summary>Verifies that apply and dismissal reflect the synchronous operation gate.</summary>
+        [Test]
+        public void ModeModalLocksConfirmationAndDismissalDuringApply()
+        {
+            GameObject modal = Node("LobbyModeModal").gameObject;
+            Component modeView = modal.GetComponent(GetRuntimeType("LobbyModeModalView"));
+            MethodInfo show = modeView.GetType().GetMethod("ShowActions", Members);
+            const string frame = "LobbyModeModal/Frame/";
+            show.Invoke(modeView, new object[] { false, false, "Actual", null });
+            Assert.That(Interactable(frame + "Apply"), Is.False);
+            show.Invoke(modeView, new object[] { true, false, "Compatible", null });
+            Assert.That(Interactable(frame + "Apply"), Is.True);
+            show.Invoke(modeView, new object[] { true, true, "Aplicando", null });
+            Assert.That(Interactable(frame + "Apply"), Is.False);
+            Assert.That(Interactable(frame + "Cancel"), Is.False);
+            Assert.That(Interactable(frame + "Close"), Is.False);
+            show.Invoke(modeView, new object[] { false, false, "Rechazado", null });
+            Assert.That(Text(frame + "FeedbackPlate/Feedback"), Is.EqualTo("Rechazado"));
+            Assert.That(Interactable(frame + "Cancel"), Is.True);
+        }
+
         /// <summary>Verifies that repeated activation leaves exactly one listener on each connected action.</summary>
         [Test]
         public void PresenterRemovesListenersOnEveryDeactivation()
         {
-            string[] paths = { "RoomActions/SelectA", "RoomActions/SelectB", "RoomActions/CopyCode", "LobbyFooter/Ready", "LobbyFooter/Start" };
+            string[] paths = { "RoomActions/SelectA", "RoomActions/SelectB", "RoomActions/ChangeMode", "RoomActions/CopyCode", "LobbyFooter/Ready", "LobbyFooter/Start" };
+            AssertListenerLifecycle(instance.GetComponent(GetRuntimeType("LobbyPresenter")), paths);
+        }
+
+        /// <summary>Verifies that repeated modal openings never accumulate confirmation or dismissal listeners.</summary>
+        [Test]
+        public void ModeModalRemovesListenersOnEveryClose()
+        {
+            const string frame = "LobbyModeModal/Frame/";
+            string[] paths = { frame + "Mode1", frame + "Mode2", frame + "Mode3", frame + "Apply", frame + "Cancel", frame + "Close" };
+            Component presenter = Node("LobbyModeModal").GetComponent(GetRuntimeType("LobbyModeModalPresenter"));
+            AssertListenerLifecycle(presenter, paths);
+        }
+
+        /// <summary>Checks listener counts through two activation and deactivation cycles.</summary>
+        private void AssertListenerLifecycle(Component presenter, string[] paths)
+        {
             var clickEvents = new UnityEventBase[paths.Length];
             var baseline = new int[paths.Length];
             Type buttonType = Type.GetType("UnityEngine.UI.Button, UnityEngine.UI", true);
             MethodInfo prepare = typeof(UnityEventBase).GetMethod("PrepareInvoke", Members);
-            Type presenterType = GetRuntimeType("LobbyPresenter");
-            Component presenter = instance.GetComponent(presenterType);
+            Type presenterType = presenter.GetType();
             for (int index = 0; index < paths.Length; index++)
             {
                 clickEvents[index] = (UnityEventBase)buttonType.GetProperty("onClick").GetValue(Node(paths[index]).GetComponent(buttonType));
