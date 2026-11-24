@@ -3,7 +3,7 @@
 ## Documento de Diseño de Juego (GDD)
 
 - **Género:** combate naval táctico 3D multijugador PvP
-- **Versión:** 0.2 — consolidación de decisiones
+- **Versión:** 0.2 — consolidación de decisiones (revisión de lobby e identidad)
 - **Fecha:** 23 de noviembre de 2026
 - **Versión anterior:** [Respaldo histórico v0.1](archivo/GDD_AquaVex_v0.1.docx) (29 de octubre de 2026)
 - **Motor:** Unity 6 — proyecto en Unity 6000.5.6f1, URP
@@ -32,7 +32,7 @@
 | Concepto | Un barco y un dron por jugador; recolección, fabricación y combate PvP por equipos |
 | Jugadores | De 2 a 6, en equipos simétricos 1 vs. 1, 2 vs. 2 o 3 vs. 3 |
 | Sesiones | Privadas, creadas por el anfitrión, acceso por código generado por el juego |
-| Autoridad | Photon Fusion Host/Client; Host como autoridad central de la partida |
+| Autoridad | Photon Fusion Host/Client; Host como autoridad central de la partida; sin migración de anfitrión |
 | Presentación | UI en español, uGUI + TextMeshPro + Input System; estilo Low Poly Sci-Fi Naval |
 | Redes de voz | Photon Voice 2 como dependencia/integración del proyecto; verificar sus funciones por separado |
 | Método de trabajo | SOLID pragmático, recursos propios o generados con IA, sin assets gráficos externos |
@@ -45,10 +45,12 @@
 4. El contrato normal del código se documenta como **8 símbolos hexadecimales** (0–9, A–F). La aceptación de códigos personalizados de 4–12 caracteres alfanuméricos pertenece al entorno de pruebas y debe permanecer separada del formulario público.
 5. El anfitrión configura **modalidad**, pero **no selecciona manualmente el mapa**: la elección de mapa es aleatoria, decidida por el Host y sincronizada.
 6. El inicio de partida exige **ocupación completa de la modalidad**, composición válida de equipos y **todos los participantes marcados Listo**. Solo el Host puede iniciar.
-7. Los nombres de jugador son locales, sin cuentas, de **2 a 15 caracteres**, persistidos con `PlayerPrefs` y replicados a la sesión.
+7. Los nombres de jugador son locales, sin cuentas, de **2 a 15 caracteres**; se generan automáticamente si falta un nombre válido, se persisten con `PlayerPrefs` y se replican a la sesión.
 8. La interfaz distingue **Equipo A azul** y **Equipo B naranja**. El Host se identifica visualmente con una **corona**, no con una etiqueta redundante «Host».
-9. Existen **cinco mockups de referencia aprobados**: menú principal, lobby, ajustes, unión con código y selección de modalidad. El frontend reutiliza tres fondos base (menú, ajustes y lobby); los modales oscurecen su pantalla de origen.
-10. Se separa el progreso técnico comprobado de lo que aún falta: un flujo probado entre dos jugadores no acredita combate, victoria, resultados definitivos ni todas las variantes 3 vs. 3.
+9. Existen **diez mockups de referencia aprobados**: menú principal, cuatro estados del lobby, ajustes, unión con código, selección de modalidad y dos variantes del modal de salida. Se reutilizan tres fondos base; los modales oscurecen su pantalla de origen.
+10. Se separa el progreso técnico comprobado de lo que aún falta: las pruebas de identidad y conexión no acreditan combate, victoria, resultados definitivos ni todas las variantes 3 vs. 3.
+11. El lobby aplica capacidad efectiva según modalidad (2/4/6), selección manual de equipo, disponibilidad individual y permisos exclusivos del anfitrión; no expulsa ni reasigna jugadores al cambiar modalidad.
+12. **No habrá migración de Host.** Su salida cierra la sala para todos; la salida del Client solo afecta su participación.
 
 > **Regla de cambio:** daño, vida, cadencia, tiempos de vuelo, reaparición, recetas y costos del GDD 0.1 siguen siendo hipótesis iniciales, salvo decisión posterior expresa. Registrar hipótesis, prueba, resultado y ajuste antes de convertirlos en parámetros definitivos.
 
@@ -107,15 +109,21 @@ La decisión esencial es **combatir y maniobrar con el barco o dejar de pilotarl
 
 ### 03.2 Identidad del jugador
 
-**Acordado:** no habrá cuentas, registro, perfiles en línea ni autenticación de usuario. Al arrancar se recupera el nombre visible guardado en `PlayerPrefs`. Si falta o es inválido, se genera y guarda un nombre con el formato `Jugador-4821`. El jugador puede cambiarlo desde **Ajustes**. El nombre visible debe tener de **2 a 15 caracteres**, según la [decisión aprobada](DECISIONES.md#nombre-visible). La sincronización de ese nombre en la sesión Fusion se incorporará por separado.
+**Acordado:** no habrá cuentas, registro, perfiles en línea ni autenticación de usuario. Desde `Bootstrap` se recupera el nombre válido guardado en `PlayerPrefs`. Si falta o es inválido, se genera una vez y persiste un nombre como `Jugador-4821`. No se exige personalizarlo para jugar. El nombre visible tiene **2 a 15 caracteres**, según la [decisión aprobada](DECISIONES.md#nombre-visible).
+
+- Ajustes muestra el nombre confirmado como texto editable, no como placeholder; el contador `actual/15` se actualiza al escribir. Guardar confirma el nombre; salir sin guardar descarta el borrador. Se bloquea el carácter 16 y se rechaza íntegramente un pegado excesivo, conservando el valor anterior.
+- En la sesión, `LobbyMember.DisplayName` se replica asociado al `PlayerRef` de cada participante. Los nombres duplicados están permitidos; el nombre no es un identificador único. El Host registra su identidad y valida los nombres enviados por los clientes mediante RPC fiable y `RpcInfo.Source`. Se muestra un nombre provisional válido mientras se confirma el dato.
+- Ajustes solo se abre fuera de la sesión; el nombre confirmado se usa en la siguiente incorporación. El mismo nombre se mostrará en el lobby definitivo y sobre el barco correspondiente durante el combate; la etiqueta del barco sigue pendiente.
+
+**Evidencia reportada:** persistencia, edición, límites y navegación probados en Windows x64; replicación comprobada en tres procesos, incluyendo incorporación tardía, duplicados, rechazo de nombres inválidos, desconexión y reconexión. No equivale a tener el lobby visual ni las etiquetas de barcos implementados.
 
 ### 03.3 Creación normal de sala
 
 1. En el menú, seleccionar **Crear sala privada**.
 2. El sistema genera automáticamente un código legible de **8 caracteres hexadecimales** (`0–9` y `A–F`) para la sesión. Ejemplo de formato real: `FC966CCF`.
-3. El sistema crea la sesión privada por medio de Photon Fusion, bajo autoridad Host, con capacidad técnica máxima de **6 participantes** y sin aparecer en listados públicos (`IsVisible = false`).
+3. El sistema crea la sesión privada por medio de Photon Fusion, bajo autoridad Host, con capacidad técnica máxima de **6 participantes**, admisión efectiva según modalidad (2/4/6, incluido el Host) y sin aparecer en listados públicos (`IsVisible = false`).
 4. Una vez confirmada la creación, mostrar el código para que el anfitrión lo comparta y acceder al lobby.
-5. Si el código ya estuviera ocupado, el sistema debe evitar una sala ambigua: reintentar generación o informar un fallo. **Este manejo es requisito de diseño, no prueba de que el caso de colisión ya esté implementado**.
+5. Si el código ya estuviera ocupado, el sistema debe evitar una sala ambigua: reintentar generación o informar un fallo. La prueba controlada de colisión, reintento y agotamiento está registrada en [TASKS.md](TASKS.md#experiencia-de-usuario--frontend-profesional).
 
 **No se ofrece al jugador un campo para elegir un código propio.** Compartir un código permite buscar la sesión, pero no constituye una contraseña fuerte ni reemplaza controles de red.
 
@@ -128,9 +136,9 @@ La decisión esencial es **combatir y maniobrar con el barco o dejar de pilotarl
 5. Si el formato es correcto, intentar la unión y distinguir **sala inexistente**, **sala llena/inaccesible** y **error de conexión** cuando exista información suficiente para hacerlo.
 6. Evitar intentos simultáneos, permitir corregir el campo y mantener navegación por teclado/ratón, foco y mensajes sin mover los botones.
 
-**Antecedente de implementación:** se informó que el servicio acepta **4–12 caracteres alfanuméricos** y se probó la unión usando `NAVAL7` (Host desde panel de pruebas, Client desde ejecutable). Esa compatibilidad demuestra funcionamiento de la infraestructura, **no cambia el contrato público aprobado**. El formulario normal y las rutas de depuración deben distinguirse para que el panel técnico no dicte reglas del producto. Cualquier cierre de este ajuste debe documentarse en `TASKS.md`.
+**Antecedente de implementación:** se informó que el servicio acepta **4–12 caracteres alfanuméricos** y se probó la unión usando `NAVAL7` (Host desde panel de pruebas, Client desde ejecutable). Esa compatibilidad demuestra funcionamiento de la infraestructura, **no cambia el contrato público aprobado**. El formulario normal y las rutas de depuración deben distinguirse para que el panel técnico no dicte reglas del producto. La validación pública y la prueba posterior de `NAVAL7` como código exclusivo del panel técnico están documentadas en [TASKS.md](TASKS.md#experiencia-de-usuario--frontend-profesional).
 
-**Nota sobre los mockups:** `7F3K9D` es una cadena ilustrativa de interfaz, **no válida** como código autogenerado de 8 caracteres hexadecimales. No usarla como prueba de aceptación del formato público. Usar códigos válidos en pruebas funcionales; conservar el diseño gráfico de los mockups sin reinterpretar sus muestras como reglas.
+**Nota sobre los mockups:** los códigos de muestra no sustituyen el contrato público. `FC966CCF` ilustra un formato válido de ocho hexadecimales; `7F3K9D`, presente en referencias anteriores, no es válido. Usar códigos reales en pruebas funcionales.
 
 ### 03.5 Herramientas internas de desarrollo
 
@@ -138,22 +146,41 @@ El panel de pruebas puede permitir al Host crear una sesión con código persona
 
 ### 03.6 Lobby, modalidad, equipos e inicio
 
-- **Un solo lobby adaptable** a 1 vs. 1, 2 vs. 2 y 3 vs. 3; no construir tres lobbies diferentes.
-- El lobby enseña el código, los participantes, sus nombres, equipos, disponibilidad, modalidad y mapa cuando corresponda.
-- **Equipo A: azul. Equipo B: naranja**; diferenciación adicional por letras/formas, no solo por color.
-- El anfitrión se identifica con **corona** sobre su silueta o tarjeta; evitar etiqueta «Host» redundante cuando el diseño ya lo expresa.
-- Todos los participantes pueden alternar **Listo/No listo**.
-- Solo el Host puede abrir la selección de modalidad y **iniciar la partida**.
-- El modal de modalidad ofrece 1 vs. 1, 2 vs. 2 y 3 vs. 3; las opciones incompatibles con el estado actual se muestran deshabilitadas. Tiene **Aplicar** y **Cancelar** y no expulsa jugadores para forzar un modo.
-- Para iniciar deben estar **completos los cupos de la modalidad**, haber equipos válidos y estar **todos Listo**. Indicar visualmente por qué no se puede iniciar.
-- El mapa **se elige aleatoriamente por el Host y se sincroniza**, en lugar de ofrecer selección manual al jugador. Quedan por verificar el momento exacto de elección y el catálogo efectivo de mapas de la versión jugable.
-- Durante la carga se bloquean cambios incompatibles de modalidad y estado; el Host dirige la transición de red.
-- Al terminar una partida se reinician estados temporales pertinentes para preparar otra en el mismo lobby.
+**Reglas de diseño vigentes; consolidación técnica y UI definitiva pendientes de verificación.** Un único lobby adaptable a modalidad y rol, sin prefabs independientes por estado.
+
+| Modalidad | Capacidad total (incluye Host) | Equipo A | Equipo B |
+| --- | ---: | ---: | ---: |
+| 1 vs. 1 | 2 | 1 | 1 |
+| 2 vs. 2 | 4 | 2 | 2 |
+| 3 vs. 3 | 6 | 3 | 3 |
+
+**Admisión y modalidad**
+
+- El Host valida la capacidad efectiva, incluidas incorporaciones admitidas todavía pendientes de membresía; impedir sobreocupación por solicitudes simultáneas.
+- Solo el Host puede cambiar la modalidad durante el lobby. Puede ampliarla; no puede reducirla si el total de jugadores o la ocupación de algún equipo excede la nueva capacidad, considerando conexiones pendientes.
+- Las opciones incompatibles se deshabilitan y explican en el modal; el Host valida de nuevo al aplicar. Cancelar, cerrar o seleccionar el modo actual no altera el estado. Un cambio efectivo reinicia Listo para todos. No expulsar ni reasignar automáticamente.
+
+**Equipos y disponibilidad**
+
+- La selección de equipo es manual, también para el Host. Quien aún no seleccionó permanece Sin equipo (`Team == 0`). La vista permite identificar a todos los participantes sin equipo, hasta seis, sin solapamientos.
+- Cada jugador solo solicita cambios sobre su propia entrada. El Host comprueba remitente, fase y capacidad. Cambiar efectivamente de equipo reinicia el estado Listo del jugador; solicitar su equipo actual o una opción inválida no altera su estado.
+- Todos, incluido el Host, pueden alternar «Estoy listo» y «Cancelar listo». Sin equipo no se puede marcar Listo; el botón se deshabilita. El estado individual es Listo/No listo.
+
+**Inicio y transición**
+
+- Solo el Host puede iniciar, con fase de lobby válida, cupos exactos de la modalidad, todos los participantes activos representados, sin incorporaciones pendientes incompatibles, equipos completos y todos Listo. Revalidar en el Host al iniciar y evitar dobles transiciones.
+- El Client no dispone de «Cambiar modo» ni «Iniciar partida». Cuando todos estén listos, muestra «Esperando al anfitrión» como información, no como botón.
+- El Host elige el mapa aleatoriamente entre los mapas jugables y sincroniza el resultado antes de cargar. Mientras solo exista `NavalArena`, mostrar «Mapa: Arena Naval»; al disponer de más mapas, usar «Mapa: Aleatorio». No hay selector manual.
+- Durante la carga y la partida se bloquean cambios incompatibles de modalidad, equipo y disponibilidad. Tras el resultado se vuelve al lobby de la misma sala, con disponibilidad reiniciada.
+
+**Presentación:** código de sala real, modalidad, ocupación, nombres, equipo, disponibilidad y mapa. Equipo A azul y B naranja, diferenciados además por letras y formas. Corona exclusiva del Host, indicador «Tú» para el jugador local, retrato genérico y silueta naval estándar tintada por equipo. Mostrar cupos disponibles según la modalidad, y una franja de preparación con motivo real del bloqueo o confirmación de sala lista.
 
 ### 03.7 Salida, desconexiones y resultados
 
-- Si sale voluntariamente un **Client**, su salida afecta su participación; la sesión continúa con el Host mientras las reglas de la sesión lo permitan.
-- Si sale el **Host**, la sesión finaliza y los clientes regresan al menú con mensaje comprensible; no prometer migración automática de anfitrión.
+- **Client:** antes de salir del lobby, abrir confirmación «¿Seguro que quieres salir de la sala?» con descripción «Salirás de esta sala y volverás al menú principal.» y acciones Cancelar/Salir. Al confirmar, desconectar únicamente al cliente, liberar su cupo y regresar al menú. La sesión continúa con el Host.
+- **Host:** antes de salir, abrir confirmación «¿Seguro que quieres cerrar la sala?» con descripción «Eres el anfitrión. Si sales, la sala se cerrará para todos los jugadores.» y acciones Cancelar/Cerrar sala. Al confirmar, finalizar la sesión y devolver a los clientes al menú con un mensaje comprensible.
+- **No existe migración de Host**, ni voluntaria ni automática. Ante pérdida inesperada del anfitrión, finalizar la sesión y comunicar el motivo; no ofrecer continuidad ficticia.
+- Cancelar, X y Escape cierran la confirmación sin desconectar, con restauración de foco. El foco inicial favorece Cancelar; prevenir confirmaciones repetidas. Los dos mockups usan un único modal reutilizable, con textos y acción adaptados al rol.
 - Reingreso a una sala existente puede probarse, pero **reconexión a una partida activa** no se declara recuperación garantizada.
 - Desempate, abandono durante el combate, desconexión simultánea y continuidad de resultados requieren especificación/pruebas.
 - Los resultados de depuración actuales **no acreditan todavía** una pantalla de victoria real basada en destrucción de barcos (tarea reportada pendiente: `AV-06-08`).
@@ -309,7 +336,7 @@ Dos mapas previstos que comparten reglas, barco, dron, arsenal y economía; no d
 - Cobertura, línea de visión y distancias compatibles con barco/dron sin choques involuntarios excesivos.
 - Radar enemigo breve cada **60 s** como hipótesis inicial.
 - **Selección de mapa:** aleatoria y centralizada en el **Host**, replicada antes de cargar la partida. El jugador no elige mapa manualmente.
-- La escena `NavalArena` existe dentro del flujo técnico actual; el segundo mapa sigue sujeto al avance del roadmap. No asumir que ambos escenarios están terminados.
+- La escena `NavalArena` existe dentro del flujo técnico actual; el segundo mapa sigue sujeto al avance del roadmap. Mientras sea el único mapa jugable, informar «Mapa: Arena Naval» en el lobby. Mostrar «Mapa: Aleatorio» cuando exista un catálogo de varias opciones realmente jugables. No asumir que ambos escenarios están terminados.
 
 Verificar equidad de tiempo hasta recursos, aparición por bando, tamaño/rendimiento, visibilidad y hasta seis barcos con sus drones potenciales.
 
@@ -321,7 +348,7 @@ Verificar equidad de tiempo hasta recursos, aparición por bando, tamaño/rendim
 
 Interfaz de videojuego naval táctico, no panel administrativo. Priorizar acciones visibles, jerarquía clara, lectura a distancia, navegación consistente, español y feedback fiable. La identidad ya definida no debe rediseñarse cada vez que se construye una nueva pantalla.
 
-**Base técnica acordada:** uGUI + TextMeshPro; Input System y `InputSystemUIInputModule`, `CanvasScaler`, un `EventSystem` por instancia; navegación con ratón, Tab, Enter y Escape donde corresponda. No UI Toolkit, contenedores DI ni frameworks adicionales sin necesidad.
+**Base técnica acordada:** uGUI + TextMeshPro; Input System y `InputSystemUIInputModule`, `CanvasScaler`, un `EventSystem` por instancia; navegación con ratón, Tab, Shift+Tab, Enter y Escape donde corresponda. No UI Toolkit, contenedores DI ni frameworks adicionales sin necesidad.
 
 ### 11.2 Pantallas, modales y estados
 
@@ -330,9 +357,10 @@ Interfaz de videojuego naval táctico, no panel administrativo. Priorizar accion
 | **Menú principal** | AquaVex, **Crear sala privada**, **Unirse con código**, **Ajustes** y **Salir**. Su diseño visual fue aprobado. |
 | **Crear sala** | Progreso, código generado, confirmación o error; sin entrada pública de código personalizado. |
 | **Unirse con código** | Título, descripción, campo, error reutilizable, **Cancelar** y **Unirse**; foco y teclado funcionales. |
-| **Lobby** | Código, participantes y nombres, corona del Host, equipos azul/naranja, modalidad, disponibilidad y comienzo. |
-| **Selección de modalidad** | Solo Host; 1 vs. 1 / 2 vs. 2 / 3 vs. 3, inválidas deshabilitadas, **Aplicar/Cancelar**. |
-| **Ajustes** | Nombre local de **2 a 15 caracteres**, volumen y controles realmente existentes. |
+| **Lobby** | Una pantalla dinámica por modalidad y rol; código real, ocupación, Sin equipo, nombres, corona, Tú, equipos, disponibilidad y estado de inicio. |
+| **Selección de modalidad** | Solo Host; 1 vs. 1 / 2 vs. 2 / 3 vs. 3, incompatibles deshabilitadas, Aplicar/Cancelar/X; selección provisional hasta aplicar. |
+| **Salida de sala** | Un modal con dos variantes según rol: Host cierra sala; Client sale. Cancelar/X/Escape sin desconectar. |
+| **Ajustes** | Nombre confirmado editable (2–15 caracteres), contador dinámico, Guardar, volumen general y consulta de controles realmente existentes. |
 | **Conexión / espera** | Mensajes claros, prevenir solicitudes repetidas, causas específicas; sin progreso inventado. |
 | **Carga** | «Cargando mapa» / «Esperando participantes», indicador indeterminado. |
 | **HUD barco** | Vida, arma, municiones, recarga, defensas, radar y objetivo. |
@@ -341,7 +369,24 @@ Interfaz de videojuego naval táctico, no panel administrativo. Priorizar accion
 | **Espectador** | Aliado observado, cambio de objetivo y estado de partida. |
 | **Resultados** | Ganador real y datos básicos; retorno al mismo lobby. |
 
-**Cinco mockups aprobados como referencias de composición:** menú, lobby, ajustes, unión por código y selección de modalidad. Son patrones de experiencia visual; los textos de ejemplo y los estados ficticios del mockup **no sustituyen reglas del juego**. Usar tres fondos reutilizables (menú, ajustes y lobby), con oscurecimiento contextual detrás de modales.
+**Diez mockups vigentes**, bajo `docs/Mockups/Frontend/`. Son referencias de composición, no pantallas independientes ni sustitutos de las reglas funcionales.
+
+| Referencia | Escenario |
+| --- | --- |
+| [01_MenuPrincipal.png](Mockups/Frontend/01_MenuPrincipal.png) | Menú principal |
+| [02_LobbyIncompleto.png](Mockups/Frontend/02_LobbyIncompleto.png) | Sala incompleta, sin equipo y disponibilidad mixta |
+| [02.1_LobbyInicial.png](Mockups/Frontend/02.1_LobbyInicial.png) | Host solo, sin equipo |
+| [02.2_LobbyPreparado.png](Mockups/Frontend/02.2_LobbyPreparado.png) | Host, sala completa y todos Listo |
+| [02.3_LobbyCliente.png](Mockups/Frontend/02.3_LobbyCliente.png) | Client, sala preparada y espera del anfitrión |
+| [03_Ajustes.png](Mockups/Frontend/03_Ajustes.png) | Ajustes |
+| [04_ModalUnirse.png](Mockups/Frontend/04_ModalUnirse.png) | Unión con código |
+| [05_ModalModalidad.png](Mockups/Frontend/05_ModalModalidad.png) | Selector de modalidad sobre lobby |
+| [06_ModalSalirSalaHost.png](Mockups/Frontend/06_ModalSalirSalaHost.png) | Confirmación de cierre de sala por Host |
+| [06.1_ModalSalirSalaCliente.png](Mockups/Frontend/06.1_ModalSalirSalaCliente.png) | Confirmación de salida por Client |
+
+El mockup general anterior fue sustituido por los cuatro estados del lobby. Usar tres fondos reutilizables (menú, ajustes y lobby), con oscurecimiento contextual detrás de los modales.
+
+**Criterios funcionales por encima de muestras gráficas:** «Estoy listo» deshabilitado sin equipo y sustituido por «Cancelar listo» cuando corresponda; corona solo para el Host; Tú solo para el jugador local; controles exclusivos del Host ocultos al Client; Aplicar deshabilitado para la modalidad vigente o incompatible. La etiqueta «Conexión: Estable» es ilustrativa: usar «Conectado», «Sincronizando…» o «Desconectado» según datos reales; no simular medición de calidad. El mapa y el código deben corresponder al estado real. No corregir estas diferencias duplicando pantallas ni reinterpretando reglas.
 
 ### 11.3 Modal «Unirse con código»
 
@@ -360,7 +405,8 @@ El modal conserva su marco angular, biseles, paleta, tipografía, X y logotipo i
 - «Ingresa un código de sala»; «El código no tiene el formato esperado»; «La sala no existe o el código es incorrecto»; mensaje separado para conexión fallida. Texto exacto adaptable sin cambiar la distinción semántica.
 - «Material militar avanzado disponible»; «Dron destruido / desplegable en X s»; «Fabricación completada».
 - «Objetivo fijado» / «Fijación interrumpida»; «Barco destruido»; victoria/derrota.
-- Describir bloqueos de inicio («Faltan jugadores», «No todos están listos», etc.) sin depender solo de color.
+- Describir bloqueos de inicio («Esperando jugadores», «Selecciona un equipo», «Hay jugadores sin equipo», «No todos están listos») y el estado «Todos los jugadores están listos» sin depender solo de color. Confirmar la copia del código real sin desplazar la interfaz.
+- Ante cierre o pérdida del Host, informar a los clientes al regresar al menú; distinguirlo de la salida voluntaria propia y de un error de red cuando sea posible.
 
 ### 11.5 Entrada y accesibilidad
 
@@ -426,16 +472,19 @@ Los nombres de ejemplo indican responsabilidades lógicas; **no son una orden de
 - `AppRoot`, servicios y Runner persisten según diseño; el Canvas de `Frontend` no conserva referencias a objetos de escena destruidos.
 - Cargas conectadas, regreso de partida y autoridad no deben depender de pulsaciones directas en vistas.
 - El panel de depuración IMGUI/`OnGUI` queda separado de la experiencia final; puede existir solo para pruebas.
+- El lobby definitivo reutiliza Canvas, EventSystem, recursos y navegación del frontend. Una pantalla y tarjetas de participante reutilizables para ambos equipos; un modal de modalidad y uno de salida adaptable al rol. Los presentadores leen el estado replicado existente (`NetworkSessionState.Members`, `LobbyMember`, `Host`, `TeamSize`); las acciones se validan en la autoridad, no en la vista. Representar los nombres como texto plano en TMP.
 
 ### 13.4 Autoridad multijugador
 
-El Host valida **creación/estado de sala**, equipos, reglas de inicio, cambios de modalidad, mapa elegido, daños, inventarios, recursos, fabricación, eliminaciones y victoria. Los clientes **solicitan** acciones; no establecen resultados definitivos.
+El Host valida **creación/estado de sala**, admisión por modalidad, identidad del remitente y nombre, equipos, disponibilidad, reglas de inicio, cambios de modalidad, mapa elegido, daños, inventarios, recursos, fabricación, eliminaciones y victoria. Los clientes **solicitan** acciones; no establecen resultados definitivos.
 
 Usar `NetworkObject`/`NetworkBehaviour` y propiedades replicadas donde correspondan; RPC para eventos puntuales; temporizadores ligados a ticks para recargas, respawn y cooldown. Diferenciar configuración inmutable (ScriptableObjects) de estado vivo de red. Mantener un barco de red por jugador con la autoridad que corresponda al flujo Host/Client.
 
 ### 13.5 Integración comprobada / limitaciones
 
-Se reportó prueba real de Host en Editor y Client en compilación Windows, con dos participantes e ingreso mediante código normalizado. También se informó compilación Windows satisfactoria y verificación `git diff --check`. **MPPM Player 2** continúa fallando por carga de `NetworkProjectConfigAsset`; registrar incidencia sin afirmar que invalida la prueba real Host/Client. El fallo de MPPM no autoriza a omitir las pruebas posteriores de seis jugadores ni de gameplay.
+Se reportó prueba real de creación/unión pública con Host y Client, y pruebas de identidad local en tres ejecuciones Windows x64 desde Bootstrap. La sincronización de nombres fue probada en tres procesos Windows separados: nombre automático y personalizado, incorporación tardía, duplicados con distintos `PlayerRef`, validación autoritativa, salida y reconexión. Compilación, registros y `git diff --check` satisfactorios según los informes. El lobby profesional no fue objeto de esas pruebas visuales.
+
+**MPPM Player 2:** existe antecedente de fallo de carga de `NetworkProjectConfigAsset`; su estado actual debe volver a comprobarse. No invalida las pruebas reales en procesos separados ni sustituye las futuras pruebas de seis jugadores y gameplay.
 
 ---
 
@@ -445,7 +494,7 @@ Se reportó prueba real de Host en Editor y Client en compilación Windows, con 
 
 | Orden | Entrega verificable | Situación documental |
 | --- | --- | --- |
-| 01 | Salas privadas, Host/Client y conexión de 2 jugadores; un barco por jugador | Base de red reportada probada; contrato público de códigos a alinear |
+| 01 | Salas privadas, Host/Client y conexión de 2 jugadores; un barco por jugador | Base de red y contrato público reportados probados; reglas completas de admisión y lobby pendientes |
 | 02 | Navegación, cámara, cañón, vida sincronizada, eliminación y resultado real 1 vs. 1 | No dar por completado con una sala funcional |
 | 03 | Dron, cambio de control, radio, recolección y entrega | Pendiente de evidencia de integración completa |
 | 04 | Tablet, inventario y cola de fabricación | Pendiente de evidencia de integración completa |
@@ -455,16 +504,17 @@ Se reportó prueba real de Host en Editor y Client en compilación Windows, con 
 
 ### Estado del frontend al 23-11-2026 (según evidencias reportadas)
 
-- **Menú principal:** composición visual aprobada.
-- **Modal «Unirse con código»:** composición visual aprobada; placeholder, foco, mensajes y validaciones probadas en Play Mode según el informe de Codex, a **1920 × 1080** y **1366 × 768**.
-- **Sesión con dos participantes:** probada entre Editor/Windows; el test con `NAVAL7` usó un **código técnico personalizado**, no demuestra que el contrato público de 8 hex ya esté aplicado.
-- **`AV-01-13`:** permanece **pendiente** hasta que el equipo cierre explícitamente sus criterios en `docs/TASKS.md`.
-- **Lobby, ajustes y selección de modalidad:** diseños de referencia aprobados, no equivalentes por sí mismos a implementaciones funcionales terminadas.
-- **Resultados reales/condición de victoria y mapas restantes:** no declarados completados.
+- **Menú principal y modal «Unirse con código»:** implementados y refinados; creación/unión pública con código de ocho hexadecimales reportada probada. La ruta técnica `NAVAL7` sigue siendo un antecedente separado.
+- **Ajustes e identidad local:** implementados y validados en Windows x64 a 1920 × 1080 y 1366 × 768; nombre automático, persistencia, edición, contador, navegación y volumen.
+- **Identidad de sesión:** replicación de nombres mediante `LobbyMember` verificada en tres procesos Windows separados. Etiquetas sobre barcos pendientes.
+- **Lobby definitivo y modales:** diez referencias visuales vigentes; reglas adicionales de admisión, modalidad y disponibilidad identificadas para consolidar; UI profesional, modal de modalidad y modal de salida pendientes de implementación y pruebas propias.
+- **`AV-01-13`:** permanece abierta hasta cierre explícito de criterios en `docs/TASKS.md`. No cerrar tareas por actualizar el documento.
+- **Resultados reales, victoria y mapas restantes:** no declarados completados.
+- **Trazabilidad Git:** commit 17 `ad74601` — `17 feat: implement player settings and multiplayer identity sync`, confirmado en rama `dev` según el registro aportado; publicación remota no confirmada. El siguiente commit previsto es 18, sujeto a revisión y autorización.
 
 ### Fuera de alcance inicial
 
-Submarinos y combate subacuático; drones armados; intercambio de recursos; barcos de distintas clases; ventajas permanentes, cuentas, clasificación pública y matchmaking automático; daño modular avanzado; reanudar control de un dron abandonado; sistemas sofisticados de migración de Host no prometidos.
+Submarinos y combate subacuático; drones armados; intercambio de recursos; barcos de distintas clases; ventajas permanentes, cuentas, clasificación pública y matchmaking automático; daño modular avanzado; reanudar control de un dron abandonado; migración de Host (explícitamente descartada), avatares personalizables y selección de barcos.
 
 ---
 
@@ -475,13 +525,15 @@ Submarinos y combate subacuático; drones armados; intercambio de recursos; barc
 1. Crear sala desde interfaz pública y comprobar que el código se **autogenera** con **8 hex**.
 2. Verificar que los participantes pueden compartir/introducir el código válido, también en minúsculas o con espacios en extremos sin modificar visualmente el texto.
 3. Rechazar vacío, longitud incorrecta, caracteres fuera de `0–9/A–F` y códigos inexistentes con mensajes apropiados, sin iniciar conexión para errores de formato.
-4. Confirmar Host en Editor y Client en Windows con dos jugadores; repetir al salir/regresar sin estado fantasma.
-5. Verificar límites de 2/4/6 participantes, elección de modalidad y distribución válida de equipos.
-6. Probar Listo/No listo para todos; Inicio exclusivo del Host, solo con cupos completos y todos listos.
-7. Comprobar mapa decidido aleatoriamente por el Host, replicado y carga consistente.
-8. Probar pérdida de Host, salida de Client, error de red y retorno al frontend sin promesas falsas de reconexión.
-9. Aislar los códigos personalizados de pruebas de la creación pública, sin eliminar las herramientas útiles para depuración.
-10. Verificar layout, navegación, foco, errores, 1920 × 1080 y 1366 × 768; consola y referencias de componentes.
+4. Repetir Host/Client en procesos Windows separados; verificar identidad automática/personalizada, duplicados, incorporación tardía, rechazo de nombre inválido y limpieza al desconectar/reconectar.
+5. Verificar límites de 2/4/6 participantes, admisiones simultáneas, conexiones pendientes, recuperación de cupos y equipos llenos.
+6. Probar ampliación/reducción compatible e incompatible de modalidad, reinicio de Listo, selección manual, cambio de equipo y ausencia de reasignación o expulsión automática.
+7. Probar Listo/No listo para todos, rechazo sin equipo, inicio exclusivo del Host, condiciones exactas de inicio y ausencia de dobles transiciones.
+8. Comprobar mapa real elegido por el Host, replicación y carga consistente; aleatoriedad cuando exista más de un mapa jugable.
+9. Probar Cancelar/X/Escape, salida de Client, cierre/pérdida de Host sin migración, error de red y retorno al menú con información clara.
+10. Aislar los códigos personalizados de pruebas de la creación pública, sin eliminar las herramientas útiles para depuración.
+11. Verificar los cuatro estados del lobby y los dos roles a 1920 × 1080 y 1366 × 768: nombres de 15 caracteres, hasta seis sin equipo, cupos, estados deshabilitados, modales, copia de código, foco, Tab/Shift+Tab/Enter/Escape y ratón. Probar regreso al lobby y segunda partida sin duplicar Runner.
+12. Distinguir pruebas automatizadas de pruebas reales de red y de revisión visual; conservar consola, registros y `git diff --check` limpios. No declarar 2v2/3v3 o UI definitiva validados sin evidencia específica.
 
 ### 15.2 Pruebas mínimas de juego
 
@@ -514,14 +566,14 @@ El registro de balance debe incluir **hipótesis → evidencia → cambio → nu
 
 | Prioridad | Tema | Estado / acción requerida |
 | --- | --- | --- |
-| Alta | Contrato de códigos | Alinear el formulario público a 8 hex autogenerados, preservando panel de pruebas aislado; verificar colisiones. |
-| Alta | Inicio del lobby | Comprobar ocupación exacta, todos Listo, equipos válidos y Host único para iniciar. |
+| Alta | Contrato de códigos | Contrato público reportado probado; conservar separación del panel técnico y verificar regresiones/colisiones. |
+| Alta | Inicio del lobby | Consolidar admisión efectiva, conexiones simultáneas, modalidad, equipos, disponibilidad e inicio autoritativo; verificar 1v1/2v2/3v3. |
 | Alta | Resultado real y regreso | Implementar/verificar victoria por eliminación y retorno correcto a la misma sala. |
 | Alta | Autoridad de recursos y crafting | Evitar recolección duplicada, doble consumo y fabricación inconsistente. |
-| Alta | Salida del anfitrión | Cerrar sesión y devolver clientes con mensajes; definir resultados si sucede durante partida. |
+| Alta | Salida del anfitrión | Sin migración: implementar/verificar cierre y notificación a clientes; definir consecuencias en combate. |
 | Alta | Combate sin tiempo límite | Medir evasión, duración y riesgo de estrategias interminables. |
 | Media | Balance dron/cañón | Validar impactos, tamaño, visibilidad y enfriamiento. |
-| Media | Mapa aleatorio | Confirmar catálogo elegible, momento de selección y sincronización entre clientes. |
+| Media | Mapa aleatorio | Mostrar mapa real disponible; verificar selección aleatoria y sincronización al ampliar catálogo. |
 | Media | Economía/recetas | Confirmar costos, tiempos de creación, cola máxima y cancelación/reembolso. |
 | Media | Drone autopiloto / vuelo | Cerrar detalles de estado inicial, radio, retorno normal, altura y choque. |
 | Media | Defensas | Efectividad de humo/señuelo y límites de reparación. |
@@ -552,8 +604,9 @@ El registro de balance debe incluir **hipótesis → evidencia → cambio → nu
 | Reparación | 25 % vida, máximo 2 usos | Balance inicial |
 | Fabricación del kit | 10 s | Balance inicial |
 | Participantes | Hasta 6, modalidades exactas 2/4/6 | Regla acordada |
-| Código público de sala | 8 caracteres hexadecimales | Regla acordada; contrato UI por alinear |
-| Nombre local | 2–15 caracteres | [Decisión aprobada](DECISIONES.md#nombre-visible) |
+| Código público de sala | 8 caracteres hexadecimales | Regla acordada; contrato público reportado probado |
+| Nombre local | 2–15 caracteres, automático y persistente si falta | Implementado y probado según informes |
+| Migración de Host | No | Regla acordada; salida del lobby por verificar |
 
 ---
 
@@ -585,7 +638,7 @@ El registro de balance debe incluir **hipótesis → evidencia → cambio → nu
 - `docs/DECISIONES.md`: acuerdos y cambios de producto.
 - `docs/ART_DIRECTION.md`: reglas de arte y dirección visual.
 - `docs/UI_ASSET_SPEC.md`: contrato visual, recursos y arquitectura de frontend.
-- `docs/Mockups/Frontend/`: mockups aprobados; `04_ModalUnirse.png` para unión con código.
+- `docs/Mockups/Frontend/`: diez referencias vigentes enumeradas en §11.2; actualizar enlaces a los cuatro estados de lobby en los documentos relacionados.
 - `Assets/01_Scripts/Networking/PrivateSessionController.cs`: implementación actual de sesión, a verificar en repositorio.
 - `Assets/01_Scripts/UI/Frontend/`: vistas, presentación y navegación de interfaz.
 - `Assets/02_Prefabs/UI/Frontend/JoinRoomModal.prefab`: prefab del modal.
@@ -598,7 +651,7 @@ El registro de balance debe incluir **hipótesis → evidencia → cambio → nu
 - Photon Fusion — [TickTimer](https://doc.photonengine.com/fusion/2-shared/manual/advanced/ticktimer).
 - Unity 6 — [ScriptableObject](https://docs.unity3d.com/6000.1/Documentation/Manual/class-ScriptableObject.html).
 
-La versión 0.2 se basa en el GDD 0.1 aportado y en decisiones de producto y reportes de pruebas compartidos hasta el **23 de noviembre de 2026**. Las rutas locales de Windows y el estado exacto del último commit deben confirmarse en el repositorio; no se han inspeccionado desde esta entrega.
+La versión 0.2 se basa en el GDD 0.1 aportado y en decisiones de producto y reportes de pruebas compartidos hasta el **23 de noviembre de 2026**. La revisión de lobby e identidad incorpora las decisiones, mockups y evidencias reportadas hasta el commit 17 (`ad74601`). No se ha inspeccionado directamente el repositorio local en esta revisión documental.
 
 ---
 
@@ -608,10 +661,11 @@ La versión 0.2 se basa en el GDD 0.1 aportado y en decisiones de producto y rep
 | --- | --- | --- | --- |
 | 0.1 | 2026-10-29 | Diseño inicial de combate naval táctico | Documento original conservado |
 | 0.2 | 2026-11-23 | Nombre AquaVex, producto multijugador definido, UI y mockups aprobados, códigos autogenerados, lobby/mapa, arquitectura y estado de pruebas | Consolidación de decisiones sin declarar cerrados pendientes |
+| 0.2 (revisión) | 2026-11-23 | Identidad validada, reglas de lobby, roles, capacidad, disponibilidad, salida sin migración y diez mockups | Sincronización Markdown/Word; lobby definitivo aún pendiente |
 
 ### Criterios de sincronización tras incorporar esta versión
 
-- Registrar en `docs/DECISIONES.md` la regla pública de **8 hex autogenerados** y la excepción del panel técnico.
-- Mantener en `docs/TASKS.md` la diferencia entre validación actual de **4–12 alfanuméricos** y contrato final público. No cerrar `AV-01-13` solo por actualizar documentación.
+- Sincronizar `docs/DECISIONES.md`, `docs/UI_ASSET_SPEC.md`, `docs/TASKS.md` y, si corresponde, `docs/ART_DIRECTION.md` con las reglas y diez referencias de esta revisión; actualizar enlaces obsoletos al mockup general del lobby y conservar la configuración de Obsidian.
+- Mantener en `docs/TASKS.md` la separación entre contrato público de 8 hex y códigos técnicos de 4–12 alfanuméricos, además de la evidencia real de identidad y los pendientes del lobby. No cerrar `AV-01-13` solo por actualizar documentación.
 - No cambiar código, prefabs, escenas o Fusion por el simple hecho de colocar el GDD; la implementación debe planificarse y verificarse aparte.
 - Conservar el GDD original v0.1 como antecedente histórico; usar **v0.2** como referencia de diseño más reciente.

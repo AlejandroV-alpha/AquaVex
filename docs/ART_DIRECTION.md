@@ -4,7 +4,7 @@
 
 **Style:** Low Poly Sci-Fi Naval / Futuristic tactical naval combat.
 
-The [five approved Frontend mockups](DECISIONES.md) define the pre-match presentation. Use dark angular panels, restrained luminous borders, cyan and orange details, and bold, slanted, legible display typography. Use the [approved full logo](../Assets/03_Art/UI/Logos/AquaVexLogo.png) for the main menu identity and the [approved Frontend typefaces](DECISIONES.md#tipografía-del-frontend).
+The [ten approved Frontend references](GDD_AquaVex_v0.2.md#112-pantallas-modales-y-estados) define the pre-match presentation. Use dark angular panels, restrained luminous borders, cyan and orange details, and bold, slanted, legible display typography. Use the [approved full logo](../Assets/03_Art/UI/Logos/AquaVexLogo.png) for the main menu identity and the [approved Frontend typefaces](DECISIONES.md#tipografía-del-frontend).
 
 Every visual element must belong to one coherent 3D low-poly sci-fi naval
 world. The direction supports readable PvP action, tactical risk, and the
@@ -42,9 +42,9 @@ individual development scope defined by the [current GDD](GDD_AquaVex_v0.2.md), 
 | Team A | `#3F82C5` |
 | Team B / contextual warning | `#F0A245` |
 | Error / danger / destructive action | `#E65D60` |
-| Success / stable connection / ready / confirmation | Green. Exact production hex pending. |
+| Success / connected / ready / confirmation | Green. Exact production hex pending. |
 
-Existing swatches remain the working base. The mockups use gradients and glow. Their pixel colors do not establish exact production tokens. Team B uses orange in all team identifiers. Pair team and status colors with text or distinct symbols.
+Existing swatches remain the working base. The mockups use gradients and glow. Their pixel colors do not establish exact production tokens. Team B uses orange in all team identifiers. Pair team and status colors with text or distinct symbols. Use connection styling for the real state and omit quality indicators until measured. The four lobby references share one composition, and the two exit references share one modal adapted by role. Follow the GDD when an illustrative label, icon, or button state conflicts with a functional rule.
 
 Use the palette consistently across models, materials, environments, UI,
 lighting, and VFX. Team and interactive states must also use shape, icon,

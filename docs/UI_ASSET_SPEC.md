@@ -1,19 +1,19 @@
 # AquaVex — Especificación de recursos UI/UX
 
-Fecha: 12-11-2026. Estado: diseño previo a partida aprobado. Producción de recursos e implementación pendientes.
+Estado al commit 17 (`ad74601`). Diseño previo a partida aprobado. La implementación visual del menú está aprobada. Ajustes y unión pública tienen pruebas registradas, con aprobación visual de sus implementaciones pendiente. Lobby definitivo, selector de modalidad y confirmación de salida por rol pendientes.
 Fuentes: `AGENTS.md`, `docs/ART_DIRECTION.md`, `docs/TASKS.md` y [GDD v0.2](GDD_AquaVex_v0.2.md), especialmente §§2–3 y 10–16. Jerarquía: GDD (mecánicas y requisitos), ART_DIRECTION.md (autoridad visual absoluta), AGENTS.md (convenciones y arquitectura), TASKS.md (seguimiento y alcance), y esta especificación (aplicación). No redefine decisiones aprobadas.
 
 ## 1. Auditoría técnica actual
 
-Inspección estática de archivos y revisión visual del PNG. No se ejecutaron Unity, Play Mode ni pruebas de interacción en esta auditoría. La existencia de código no acredita su funcionamiento actual.
+Base técnica contrastada con el repositorio. La evidencia de ejecuciones anteriores está en [TASKS.md](TASKS.md).
 
 | Área | Evidencia local | Consecuencia |
 | --- | --- | --- |
 | Motor y paquetes | Unity 6000.5.6f1; URP 17.5.0; uGUI 2.5.0; Input System 1.20.0 en configuración del proyecto | Base elegida: uGUI + TextMeshPro, sin paquetes nuevos |
-| TextMeshPro | `TMP_Text.cs`, `TextMeshProUGUI.cs`, `TMP_Settings.cs` y paquete de recursos esenciales presentes dentro de uGUI en PackageCache | API disponible; no se encontraron configuración TMP ni fuentes TMP propias en Assets. No afirmar que esté listo para producción |
-| Entrada | `activeInputHandler: 1`; `Assets/InputSystem_Actions.inputactions` contiene UI/Navigate/Submit/Cancel/Point/Click | Preparar un EventSystem con InputSystemUIInputModule; bindings y foco pendientes de prueba real |
+| TextMeshPro | Recursos esenciales y dos Barlow TMP SDF en `Assets/03_Art/Fonts/Frontend/` | Reutilizar las fuentes existentes y verificar glifos al integrar el lobby |
+| Entrada | `activeInputHandler: 1`; EventSystem en Frontend y acciones UI en `Assets/InputSystem_Actions.inputactions` | Reutilizar el módulo y los recorridos de foco existentes; probar los controles nuevos |
 | Escenas | Build Settings: Bootstrap, Frontend, NavalArena y SampleScene, en ese orden; Bootstrap primera | Mantener escenas independientes; menú, formularios y lobby pertenecen a Frontend |
-| UI serializada | Frontend contiene MainCanvas con CanvasScaler, FrontendRoot y EventSystem. MainMenuScreen instancia cuatro AngularMenuButton | Implementación visual aprobada. Las acciones y la navegación definitiva siguen pendientes |
+| UI serializada | MainCanvas, CanvasScaler, FrontendRoot, EventSystem y prefabs para menú, unión y Ajustes | Reutilizar FrontendNavigator y los componentes de presentación; el lobby sigue en IMGUI |
 | Presentación actual | `PrivateSessionDebugPanel.OnGUI`, área fija 440 × 650, textos en inglés, búsquedas globales y llamadas RPC directas | Reemplazar presentación; no trasladar este acoplamiento a las nuevas vistas |
 | Arranque | AppRoot crea servicio y panel temporal persistentes; abre Frontend | Conservar servicios, componer vistas con ciclo de vida de Frontend; separar depuración |
 | Sesión | PrivateSessionController crea Runner raíz con NetworkSceneManagerDefault, SessionMatchManager y PrivateSessionShips | Reutilizar operaciones de conexión y cierre; no duplicar Runner |
@@ -37,18 +37,19 @@ Organización: prefabs en `Assets/02_Prefabs/UI/Frontend/`, sprites en `Assets/0
 | Pantalla/estado | Información y acciones en español | Composición principal |
 | --- | --- | --- |
 | Menú | AquaVex, «Combate naval táctico», Crear sala privada, Unirse con código, Ajustes, Salir | Panel izquierdo, acción principal cian y barco protagonista a la derecha |
-| Crear sala | Acción de crear, progreso, código confirmado o error | Formulario y aviso reutilizables |
+| Crear sala | Progreso, código confirmado o error tras pulsar Crear sala privada | Acción directa del menú; código autogenerado |
 | Modal de unión | Código, Unirse, Cancelar y cerrar. Mostrar error dentro del modal y mantenerlo abierto | Fondo atenuado, campo TMP y aviso rojo con texto e icono |
-| Modal de modalidad | 1 vs 1, 2 vs 2 y 3 vs 3. Solo anfitrión. Aplicar confirma, Cancelar y cerrar conservan el valor anterior | Tres tarjetas con distribución, barcos por equipo y 2/4/6 jugadores totales |
-| Lobby | Código, participantes, Anfitrión, Equipo A/B, modalidad, mapa, Listo/No listo e Iniciar partida | Equipos A azul y B naranja, contadores según modalidad, corona del anfitrión, nombre y representación del barco por tarjeta. Estado de conexión, Copiar código, Seleccionar equipo, Cambiar modalidad y Salir de la sala. Mostrar «Mapa: Aleatorio» antes del inicio |
+| Modal de modalidad | Solo Host. Aplicar confirma un modo distinto y compatible con jugadores, equipos e incorporaciones pendientes. Cancelar o cerrar conserva el modo anterior | Tres tarjetas de 2/4/6 jugadores, con opciones incompatibles deshabilitadas y motivo visible |
+| Lobby | Código y modo reales, conexión, cupos, Sin equipo, Equipo A/B, nombres, disponibilidad, mapa, cambiar de equipo, copiar código y salir | Una pantalla dinámica. Resumen superior, acciones laterales, equipos azul/naranja con contadores y cupos libres, mapa y franja inferior de preparación. Cada tarjeta muestra retrato genérico, silueta naval por equipo, nombre replicado y disponibilidad; corona solo para Host y «Tú» para el jugador local |
+| Confirmación de salida | Host: «¿Seguro que quieres cerrar la sala?», Cancelar/Cerrar sala. Client: «¿Seguro que quieres salir de la sala?», Cancelar/Salir | Un modal con mensaje según el rol, fondo de lobby atenuado y foco en Cancelar. Cancelar/X/Escape restauran el foco. Evitar solicitudes de salida duplicadas |
 | Espera | Esperando jugadores; motivo concreto por el que no puede iniciarse | Estado textual e indicador discreto |
-| Conexión | Conectando; evitar envíos duplicados | Overlay; no prometer cancelación sin soporte real |
+| Conexión | Mostrar «Conectando», «Conectado», «Sincronizando…» o «Desconectado» según el estado real aplicable | Indicador textual con apoyo de forma o icono. «Conexión: Estable» y las barras de señal del mockup son ilustrativas; mostrar calidad solo si se mide |
 | Carga | Cargando mapa; Esperando participantes | Indicador indeterminado, nunca porcentaje inventado |
 | Error/cierre | No se pudo conectar / Sesión cerrada y causa comprensible; Reintentar o Volver al menú | Modal accesible; detalles técnicos fuera de la vista normal |
 | Ajustes | Identidad, audio y controles según el [mockup vigente](Mockups/Frontend/03_Ajustes.png). Nombre visible ([2 a 15 caracteres](DECISIONES.md#nombre-visible)), Guardar, volumen general con porcentaje, Consultar controles y Volver al menú | Campo TMP, slider y vista de consulta de solo lectura. Nombre y volumen se guardan mediante PlayerPrefs |
 | Retorno | Estado actual de sala; disponibilidad reiniciada | Reconstrucción del lobby sin cerrar sesión |
 
-La salida voluntaria de Client afecta solo a ese participante; salida de Host termina la sesión y devuelve clientes al menú. No presentar reconexión como recuperación garantizada de partida. Resultados actuales siguen siendo herramienta de prueba, sin ganador real (AV-06-08 pendiente).
+Aplicar la [política de salida del GDD](GDD_AquaVex_v0.2.md#037-salida-desconexiones-y-resultados). El Client vuelve al menú y libera su cupo; el cierre o la pérdida del Host termina la sesión sin migración y los clientes vuelven con un mensaje. El cierre voluntario cuenta con evidencia del prototipo. Los modales definitivos y la pérdida abrupta requieren validación propia. Resultados reales pendientes en AV-06-08.
 
 ## 3. Identidad visual y restricciones
 
@@ -60,7 +61,7 @@ Todo texto funcional en español correcto y mediante TMP: Anfitrión, Unirse, Cr
 
 ## 4. Inventario mínimo y decisión sobre el emblema
 
-El menú usa el logotipo oficial y un fondo naval ya producidos. Los fondos existentes de ajustes y lobby se reservan para sus pantallas. Los modales reutilizan el fondo de la pantalla que los abre.
+El menú usa el logotipo oficial y un fondo naval ya producidos. Ajustes usa su fondo aprobado. El fondo de lobby queda reservado para la implementación definitiva. Los modales reutilizan el fondo de la pantalla que los abre.
 
 **UI-ART-001 — AquaVexEmblem.png**
 
@@ -81,7 +82,7 @@ Dimensiones propuestas son tamaños fuente; no tamaños obligatorios de pantalla
 | UI-ICON-001 `CreateRoomIcon.png` | Menú/crear; identificar acción | Símbolo geométrico de sala con signo más | 128 × 128, PNG RGBA; sí | Perfil Icono, Single | P0, dibujado propio; ImageGen no necesario |
 | UI-ICON-002 `JoinRoomIcon.png` | Menú/ingreso | Eslabones geométricos, sin letras rasterizadas | 128 × 128, PNG RGBA; sí | Perfil Icono, Single | P0, dibujado propio; no generar variantes de color |
 | UI-ICON-003 `SettingsIcon.png` | Menú/ajustes | Engranaje geométrico sencillo, contorno uniforme | 128 × 128, PNG RGBA; sí | Perfil Icono, Single | P0, dibujado propio |
-| UI-ICON-004 `Host.png` | Tarjetas lobby | Corona angular del anfitrión | 128 × 128, PNG RGBA; sí | Perfil Icono, Single | P0, dibujado propio; siempre junto a “Anfitrión” |
+| UI-ICON-004 `Host.png` | Tarjetas lobby | Corona angular del anfitrión | 128 × 128, PNG RGBA; sí | Perfil Icono, Single | P0, dibujado propio; exclusiva del anfitrión; dar al rol un nombre comprensible para accesibilidad sin duplicar la marca visual |
 | UI-ICON-005 `Ready.png` | Lobby | Marca geométrica de confirmación | 128 × 128, PNG RGBA; sí | Perfil Icono, Single | P0, dibujado propio; No listo usa contenedor vacío y texto, sin segundo archivo |
 | UI-ICON-006 `Warning.png` | Error/advertencia | Triángulo y signo simple, sin textura | 128 × 128, PNG RGBA; sí | Perfil Icono, Single | P0, dibujado propio; error con etiqueta, no depender solo del símbolo |
 
@@ -97,7 +98,7 @@ No se requiere decoración raster adicional: separadores, esquinas, bandas y se�
 | --- | --- | --- |
 | Paneles/contenedores | Image y layouts; formas angulares propias si son necesarias; bordes escalables | No rasterizar pantallas completas |
 | Botones | Button, Image, TMP y foco; normal, hover, seleccionado, pulsado, deshabilitado y ocupado | Sin texto incrustado ni imagen distinta por estado |
-| Tarjeta de jugador | Prefab con nombre/identificador, corona de Anfitrión, representación del barco, marca del participante local, equipo y disponibilidad | Sin avatar ni tarjeta pintada completa |
+| Tarjeta de jugador | Prefab con nombre/identificador, corona exclusiva del Host, representación del barco, marca del participante local, equipo y disponibilidad | Sin avatar ni tarjeta pintada completa |
 | Equipos A/B | Formas distintas, letras TMP y selección contextual | No generar badges con letras integradas |
 | Código de sala | Campo TMP, ayuda, validación y selección de texto | No imagen del código ni teclado personalizado |
 | Modalidad/mapa | Modal de modalidad y estado de mapa aleatorio; estado bloqueado durante carga | Sin ilustración por modalidad |
@@ -108,15 +109,15 @@ No se requiere decoración raster adicional: separadores, esquinas, bandas y se�
 
 Tipografía: aplicar los dos estilos [aprobados para el Frontend](DECISIONES.md#tipografía-del-frontend) mediante recursos TMP SDF independientes. Usar las variantes originales de Barlow y evitar aplicar negrita o cursiva sintéticas al estilo de títulos. Verificar tildes, ñ, ü, ¿¡, números y puntuación al probar las vistas.
 
-Preparación TMP: generar un atlas SDF de 1024 × 1024 por estilo desde Font Asset Creator. Usar el conjunto hexadecimal `0020-007E,00A1,00AB,00B0,00BB,00BF,00C1,00C9,00CD,00D1,00D3,00DA,00DC,00E1,00E9,00ED,00F1,00F3,00FA,00FC,2013-2014,2026`. Guardar ambos recursos junto a los TTF. Comprobar que el generador muestre cero caracteres faltantes y revisar una muestra en español al integrar el menú.
+Preparación TMP: reutilizar los dos atlas SDF existentes junto a los TTF. Para comprobar la cobertura en nuevas vistas, revisar el conjunto hexadecimal `0020-007E,00A1,00AB,00B0,00BB,00BF,00C1,00C9,00CD,00D1,00D3,00DA,00DC,00E1,00E9,00ED,00F1,00F3,00FA,00FC,2013-2014,2026` y probar nombres de 15 caracteres.
 
-Equipos manuales, sin asignación automática. Todos, incluido el anfitrión, alternan Listo/No listo. Solo el anfitrión inicia con 2/4/6 cupos ocupados, 1/2/3 jugadores por equipo y todos listos. Indicar qué condición falta. Usar nombre visible local guardado con PlayerPrefs y marca «Tú», sin perfiles ni cuentas. PlayerRef identifica la conexión, no el nombre.
+Los cuatro mockups de lobby representan estados de una sola vista. La franja inferior refleja la preparación real de la sala. La acción personal alterna «Estoy listo» y «Cancelar listo», con «Estoy listo» deshabilitado si falta equipo. Solo el Host ve Cambiar modo e Iniciar partida. Si la sala está lista, la vista Client muestra «Esperando al anfitrión» como texto. El adaptador expone estado confirmado de la sesión: ocupación, equipos, nombres replicados por PlayerRef, roles, disponibilidad y causas de bloqueo. Las vistas presentan y solicitan acciones. La autoridad y las reglas de admisión, modalidad e inicio siguen el [GDD §3.6](GDD_AquaVex_v0.2.md#036-lobby-modalidad-equipos-e-inicio).
 
-El contrato público del [GDD v0.2](GDD_AquaVex_v0.2.md) exige ocho hexadecimales tras normalizar. La muestra de seis caracteres del mockup es ilustrativa. El menú genera el código automáticamente. El formulario público aplica el formato del GDD y conserva el texto introducido. La ruta técnica conserva los códigos manuales de 4 a 12 letras o números. El Host sorteará y sincronizará el mapa antes de la carga. El prototipo carga NavalArena fija.
+El contrato público del [GDD v0.2](GDD_AquaVex_v0.2.md) exige ocho hexadecimales tras normalizar. La muestra de seis caracteres del mockup es ilustrativa. El menú genera el código automáticamente. El formulario público aplica el formato del GDD y conserva el texto introducido. La ruta técnica conserva los códigos manuales de 4 a 12 letras o números. El Host sorteará el mapa del catálogo jugable y lo sincronizará antes de cargar. Mostrar «Mapa: Arena Naval» si es la única opción, o «Mapa: Aleatorio» si hay varias y aún no se eligió. El prototipo carga NavalArena fija.
 
 Ventana PC: `resizableWindow: 0` describe el estado actual. Decidir si la versión final permitirá redimensionado, en coordinación con AV-07-09 pendiente. No está aprobado cambiar ProjectSettings; probar diferentes resoluciones sigue siendo necesario aunque la ventana no sea redimensionable.
 
-Referencias visuales: [cinco mockups aprobados](DECISIONES.md). Reutilizar composición y semántica, con controles nativos y texto TMP. Los PNG son referencias, no fondos de producción.
+Consultar las [diez referencias vigentes](GDD_AquaVex_v0.2.md#112-pantallas-modales-y-estados) y su [registro de aprobación](DECISIONES.md). Reutilizar composición y semántica mediante controles nativos y TMP. Los estados ilustrativos, incluida la corona de la vista Client, se ajustan a las reglas del GDD.
 
 ## 7. Orden recomendado de producción
 
@@ -125,8 +126,8 @@ Referencias visuales: [cinco mockups aprobados](DECISIONES.md). Reutilizar compo
 3. Menú visual implementado con logotipo oficial, textos españoles y controles uGUI reutilizables (AV-01-13).
 4. **Aprobación visual registrada:** se contrastó el menú con el mockup. La [decisión](DECISIONES.md#aprobación-visual-del-menú-principal) y las pruebas en TASKS.md delimitan el alcance aprobado.
 5. El fondo y los pictogramas del menú ya están integrados. Producir nuevos recursos únicamente para necesidades de las próximas pantallas.
-6. Implementar formularios, ajustes y estados restantes del Frontend usando el lenguaje aprobado (AV-01-13/15).
-7. Construir el lobby profesional con equipos manuales, tarjetas, modalidad, mapa y disponibilidad (AV-01-14).
+6. Conservar la implementación verificada de Ajustes y del flujo público de salas. Cerrar sus revisiones pendientes y completar los estados restantes (AV-01-13/15).
+7. Construir el lobby profesional con tarjetas reutilizables, selector de modalidad y confirmación de salida adaptada al rol (AV-01-14).
 8. Integrar con Photon Fusion exclusivamente mediante el adaptador de presentación, reutilizando servicios y validaciones existentes; sustituir datos de prueba sin cambiar autoridad ni ciclo de sesión.
 9. Separar definitivamente IMGUI y las herramientas de prueba de la experiencia normal, conservando capacidad de diagnóstico (AV-01-16).
 10. Validar funcionalidad, aspecto y resoluciones con Host/Client y partidas consecutivas (AV-01-17). Ninguna tarea se completa mediante esta especificación.
@@ -154,8 +155,8 @@ Contraste calculado para colores sRGB sólidos y opacos, mediante luminancia rel
 2. Revisión visual: capturas de menú, ingreso, lobby, espera, carga, error, cierre y ajustes; contrastes y consistencia con ART_DIRECTION. Aprobar el emblema por separado.
 3. Entrada: mouse/teclado, foco, Tab/Enter/Escape, pegado de código, código inválido, doble clic y error de conexión. No declarar compatible gamepad sin probarlo y aprobar su alcance.
 4. MPPM real: crear/unir, equipos A/B manuales, Ready y bloqueo/habilitación de inicio; ambos cargan NavalArena, retornan a misma sala, Ready reiniciado y segunda partida con mismo Runner.
-5. Salidas: Client voluntario conserva sala del Host; Host voluntario cierra Client y vuelve al menú con mensaje español. Pérdida abrupta, timeout de carga y 2vs2/3vs3 requieren pruebas específicas adicionales, no inferirlas del caso 1vs1.
-6. Resoluciones: matriz indicada, textos españoles largos, seis tarjetas y escalado; seis tarjetas simuladas prueban layout, no seis peers reales.
+5. Salidas: probar ambos contenidos del mismo modal, foco inicial en Cancelar, Cancelar/X/Escape sin desconexión, confirmación única y efectos distintos por rol. Probar pérdida abrupta del Host sin migración y notificación al Client.
+6. Resoluciones: verificar los cuatro estados de lobby y ambos roles a 1920 × 1080 y 1366 × 768, además de la matriz indicada. Probar nombres largos, hasta seis participantes sin equipo, causa de bloqueo y opciones deshabilitadas. Usar procesos reales para validar cupos y replicación.
 7. Rendimiento: observar CPU UI, reconstrucciones, memoria de texturas y legibilidad durante carga; registrar mediciones de la ejecución real, sin presupuestos inventados.
 
-Estado verificado: el menú y su acceso al panel temporal se revisaron en Play Mode desde Bootstrap. El botón reutilizable usa capas 9-slice y transiciones de color uGUI. Las pantallas restantes, la navegación definitiva y la cobertura completa de accesibilidad y resoluciones siguen pendientes.
+Evidencia registrada al commit 17: menú aprobado, salas públicas y Ajustes probados, identidad replicada validada con procesos Windows separados y flujo de partida de prueba 1v1 con IMGUI. Pendientes la implementación y validación del lobby profesional, su salida por rol, estados definitivos, separación de IMGUI y pruebas finales 2v2/3v3. Consultar [TASKS.md](TASKS.md) para el seguimiento.
