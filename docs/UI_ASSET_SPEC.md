@@ -45,7 +45,7 @@ Organización: prefabs en `Assets/02_Prefabs/UI/Frontend/`, sprites en `Assets/0
 | Conexión | Conectando; evitar envíos duplicados | Overlay; no prometer cancelación sin soporte real |
 | Carga | Cargando mapa; Esperando participantes | Indicador indeterminado, nunca porcentaje inventado |
 | Error/cierre | No se pudo conectar / Sesión cerrada y causa comprensible; Reintentar o Volver al menú | Modal accesible; detalles técnicos fuera de la vista normal |
-| Ajustes | Nombre visible ([2 a 15 caracteres](DECISIONES.md#nombre-visible)), Guardar con PlayerPrefs, volumen general y porcentaje, Consultar controles, avance recto automático o estacionario al desplegar dron, Volver al menú | Campo TMP, slider y selector. Sin cuentas ni teclas inventadas |
+| Ajustes | Identidad, audio y controles según el [mockup vigente](Mockups/Frontend/03_Ajustes.png). Nombre visible ([2 a 15 caracteres](DECISIONES.md#nombre-visible)), Guardar, volumen general con porcentaje, Consultar controles y Volver al menú | Campo TMP, slider y vista de consulta de solo lectura. Nombre y volumen se guardan mediante PlayerPrefs |
 | Retorno | Estado actual de sala; disponibilidad reiniciada | Reconstrucción del lobby sin cerrar sesión |
 
 La salida voluntaria de Client afecta solo a ese participante; salida de Host termina la sesión y devuelve clientes al menú. No presentar reconexión como recuperación garantizada de partida. Resultados actuales siguen siendo herramienta de prueba, sin ganador real (AV-06-08 pendiente).
@@ -103,7 +103,7 @@ No se requiere decoración raster adicional: separadores, esquinas, bandas y se�
 | Modalidad/mapa | Modal de modalidad y estado de mapa aleatorio; estado bloqueado durante carga | Sin ilustración por modalidad |
 | Loader/espera | Forma radial o segmentos propios, animación mínima y texto | Sin GIF, video ni spritesheet de loader |
 | Modales | Panel compartido, mensaje TMP y acciones explícitas | Sin ilustración de error por cada causa |
-| Ajustes | Slider/Toggle y etiquetas; volumen local inicialmente | No controles de funciones inexistentes |
+| Ajustes | Slider de volumen general y etiquetas; preferencia local compartida con el panel de pruebas | Consultar controles muestra las asignaciones en uso |
 | Identidad AquaVex | `AquaVexLogo.png` en Image uGUI con Preserve Aspect | Incluye emblema y subtítulo. Los textos funcionales usan TMP |
 
 Tipografía: aplicar los dos estilos [aprobados para el Frontend](DECISIONES.md#tipografía-del-frontend) mediante recursos TMP SDF independientes. Usar las variantes originales de Barlow y evitar aplicar negrita o cursiva sintéticas al estilo de títulos. Verificar tildes, ñ, ü, ¿¡, números y puntuación al probar las vistas.

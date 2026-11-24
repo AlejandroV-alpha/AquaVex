@@ -15,6 +15,8 @@ namespace AquaVex.Networking
                 return;
             }
             DontDestroyOnLoad(gameObject);
+            AquaVex.UI.Frontend.LocalPlayerPreferences.GetPlayerName();
+            AquaVex.UI.Frontend.LocalPlayerPreferences.ApplySavedVolume();
             gameObject.AddComponent<PrivateSessionController>();
             gameObject.AddComponent<PrivateSessionDebugPanel>();
             SceneManager.LoadScene(1);

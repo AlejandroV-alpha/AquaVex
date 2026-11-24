@@ -2,6 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 namespace AquaVex.UI.Frontend
@@ -17,6 +18,27 @@ namespace AquaVex.UI.Frontend
         private bool previousInteractable;
         private bool previousBlocksRaycasts;
         private int handledKeyFrame = -1;
+
+        /// <summary>Switches between the menu and its sibling settings screen.</summary>
+        public void SetSettingsVisible(GameObject settingsScreen, Selectable focus, bool visible)
+        {
+            if (visible && (activeModal != null || !gameObject.activeSelf))
+            {
+                return;
+            }
+            if (visible)
+            {
+                var sessionPreview = GetComponentInParent<SessionDebugMenuPreview>();
+                if (sessionPreview != null && !sessionPreview.CanOpenSettings())
+                {
+                    return;
+                }
+            }
+
+            gameObject.SetActive(!visible);
+            settingsScreen.SetActive(visible);
+            focus.Select();
+        }
 
         public event Action ModalOpened;
 
@@ -96,40 +118,80 @@ namespace AquaVex.UI.Frontend
             }
         }
 
-        /// <summary>Handles keyboard events delivered to the editor Game view.</summary>
+        /// <summary>Handles frontend keys delivered through the GUI event stream.</summary>
         private void OnGUI()
         {
             Event input = Event.current;
-            if (activeModal == null && input != null && input.type == EventType.KeyDown
-                && (input.keyCode == KeyCode.Return || input.keyCode == KeyCode.KeypadEnter))
+            if (input == null || input.type != EventType.KeyDown)
             {
-                SubmitFocusedOpener(input);
                 return;
             }
-            if (activeModal != null && input != null && input.type == EventType.KeyDown)
+            if (activeModal == null)
             {
-                if (input.keyCode == KeyCode.Escape || input.keyCode == KeyCode.Tab)
-                {
-                    HandleKey(input.keyCode, input.shift);
-                    input.Use();
-                }
+                HandleMenuKey(input);
+                return;
+            }
+            if (input.keyCode == KeyCode.Escape || input.keyCode == KeyCode.Tab)
+            {
+                HandleKey(input.keyCode, input.shift);
+                input.Use();
             }
         }
 
-        /// <summary>Routes Game View submit events that bypass the Input System.</summary>
-        private void SubmitFocusedOpener(Event input)
+        /// <summary>Routes menu keys to the selected button when the UI action missed them.</summary>
+        private void HandleMenuKey(Event input)
         {
-            EventSystem events = EventSystem.current;
-            Keyboard keyboard = Keyboard.current;
-            if (keyboard != null && (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame))
+            bool submit = input.keyCode == KeyCode.Return || input.keyCode == KeyCode.KeypadEnter;
+            bool up = input.keyCode == KeyCode.UpArrow;
+            if (!submit && !up && input.keyCode != KeyCode.DownArrow)
             {
                 return;
             }
-            if (initialFocus != null && events != null && events.currentSelectedGameObject == initialFocus.gameObject)
+            EventSystem events = EventSystem.current;
+            if (events == null || events.currentSelectedGameObject == null)
             {
-                ExecuteEvents.Execute(initialFocus.gameObject, new BaseEventData(events), ExecuteEvents.submitHandler);
-                input.Use();
+                return;
             }
+            var module = events.currentInputModule as InputSystemUIInputModule;
+            if (!events.currentSelectedGameObject.TryGetComponent(out Button button)
+                || !button.isActiveAndEnabled || !button.IsInteractable()
+                || !button.transform.IsChildOf(screenControls.transform))
+            {
+                return;
+            }
+
+            if (module != null)
+            {
+                if (submit && module.submit != null && module.submit.action != null && module.submit.action.WasPerformedThisFrame())
+                {
+                    return;
+                }
+                if (!submit && module.move != null && module.move.action != null)
+                {
+                    float vertical = module.move.action.ReadValue<Vector2>().y;
+                    if ((up && vertical > 0f) || (!up && vertical < 0f))
+                    {
+                        return;
+                    }
+                }
+            }
+
+            input.Use();
+            if (submit)
+            {
+                ExecuteEvents.Execute(button.gameObject, new BaseEventData(events), ExecuteEvents.submitHandler);
+                return;
+            }
+
+            var movement = new AxisEventData(events);
+            movement.moveDir = MoveDirection.Down;
+            movement.moveVector = Vector2.down;
+            if (up)
+            {
+                movement.moveDir = MoveDirection.Up;
+                movement.moveVector = Vector2.up;
+            }
+            ExecuteEvents.Execute(button.gameObject, movement, ExecuteEvents.moveHandler);
         }
 
         /// <summary>Closes the dialog if TMP consumed Escape while editing.</summary>

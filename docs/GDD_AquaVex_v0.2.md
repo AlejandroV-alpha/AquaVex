@@ -107,7 +107,7 @@ La decisión esencial es **combatir y maniobrar con el barco o dejar de pilotarl
 
 ### 03.2 Identidad del jugador
 
-**Acordado:** no habrá cuentas, registro, perfiles en línea ni autenticación de usuario. El jugador tiene un nombre visible configurable desde **Ajustes**, guardado localmente en `PlayerPrefs` y sincronizado en la sesión Fusion. No confundir identificador de red con cuenta de usuario. El nombre visible debe tener de **2 a 15 caracteres**, según la [decisión aprobada](DECISIONES.md#nombre-visible).
+**Acordado:** no habrá cuentas, registro, perfiles en línea ni autenticación de usuario. Al arrancar se recupera el nombre visible guardado en `PlayerPrefs`. Si falta o es inválido, se genera y guarda un nombre con el formato `Jugador-4821`. El jugador puede cambiarlo desde **Ajustes**. El nombre visible debe tener de **2 a 15 caracteres**, según la [decisión aprobada](DECISIONES.md#nombre-visible). La sincronización de ese nombre en la sesión Fusion se incorporará por separado.
 
 ### 03.3 Creación normal de sala
 

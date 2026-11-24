@@ -13,6 +13,12 @@ namespace AquaVex.UI.Frontend
         private bool restoreDebugPanel;
         private bool showingPublicSession;
 
+        /// <summary>Checks whether a session operation can take over the frontend.</summary>
+        public bool CanOpenSettings()
+        {
+            return debugPanel == null || (!debugPanel.IsSessionBusy && !debugPanel.HasActiveSession);
+        }
+
         /// <summary>Opens the visual menu after Bootstrap has created the debug panel.</summary>
         private void Start()
         {
@@ -37,7 +43,7 @@ namespace AquaVex.UI.Frontend
                 SetSessionPanelVisible(false);
             }
             Keyboard keyboard = Keyboard.current;
-            if (Debug.isDebugBuild && keyboard != null && keyboard.f8Key.wasPressedThisFrame)
+            if (Debug.isDebugBuild && keyboard != null && keyboard.f8Key.wasPressedThisFrame && CanTogglePreview())
             {
                 TogglePreview();
             }
@@ -46,7 +52,7 @@ namespace AquaVex.UI.Frontend
         /// <summary>Offers a clickable debug toggle in editor and development builds.</summary>
         private void OnGUI()
         {
-            if (!Debug.isDebugBuild || !restoreDebugPanel || debugPanel == null)
+            if (!Debug.isDebugBuild || !CanTogglePreview())
             {
                 return;
             }
@@ -61,6 +67,12 @@ namespace AquaVex.UI.Frontend
             {
                 TogglePreview();
             }
+        }
+
+        /// <summary>Keeps the debug toggle off sibling frontend screens.</summary>
+        private bool CanTogglePreview()
+        {
+            return restoreDebugPanel && debugPanel != null && (menu.activeSelf || debugPanel.enabled);
         }
 
         /// <summary>Shows only one of the two presentations at a time.</summary>

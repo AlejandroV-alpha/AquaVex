@@ -1,3 +1,4 @@
+using AquaVex.UI.Frontend;
 using Fusion;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -10,6 +11,7 @@ namespace AquaVex.Networking
         private NetworkRunner runner;
         private int acknowledgedRound;
         private float resultsUntil;
+        private bool sentLocalName;
 
         /// <summary>Finds the runner owned by this session.</summary>
         private void Awake()
@@ -36,13 +38,24 @@ namespace AquaVex.Networking
             }
             if (!runner.IsServer)
             {
+                // Wait for the host membership snapshot before sending a reliable RPC.
+                if (!sentLocalName && state.Members.ContainsKey(runner.LocalPlayer))
+                {
+                    sentLocalName = true;
+                    state.RPC_RegisterDisplayName(LocalPlayerPreferences.GetPlayerName());
+                }
                 return;
             }
             foreach (PlayerRef player in runner.ActivePlayers)
             {
                 if (!state.Members.ContainsKey(player) && state.Phase == 0)
                 {
-                    state.Members.Add(player, default);
+                    string confirmedName = string.Empty;
+                    if (player == runner.LocalPlayer)
+                    {
+                        confirmedName = LocalPlayerPreferences.GetPlayerName();
+                    }
+                    state.AddLobbyMember(player, confirmedName);
                 }
             }
             if (state.Phase == 1 && !runner.IsSceneManagerBusy)

@@ -1,3 +1,5 @@
+using System.Globalization;
+using AquaVex.UI.Frontend;
 using Fusion;
 
 namespace AquaVex.Networking
@@ -7,6 +9,7 @@ namespace AquaVex.Networking
         public int Team;
         public NetworkBool Ready;
         public int LoadedRound;
+        public NetworkString<_32> DisplayName;
     }
 
     /// <summary>Stores authoritative room state independently of ships and maps.</summary>
@@ -27,6 +30,52 @@ namespace AquaVex.Networking
                 TeamSize = 1;
                 Host = Runner.LocalPlayer;
             }
+        }
+
+        /// <summary>Adds a lobby participant with a visible name before replication.</summary>
+        public void AddLobbyMember(PlayerRef player, string confirmedName)
+        {
+            if (!HasStateAuthority || Phase != 0 || Members.ContainsKey(player))
+            {
+                return;
+            }
+
+            string displayName = confirmedName;
+            if (!IsVisibleName(displayName))
+            {
+                displayName = "Jugador-" + (player.AsIndex % 10000).ToString("D4", CultureInfo.InvariantCulture);
+            }
+            Members.Add(player, new LobbyMember { DisplayName = displayName });
+        }
+
+        /// <summary>Registers the confirmed name only for the actual sender.</summary>
+        [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
+        public void RPC_RegisterDisplayName(string displayName, RpcInfo info = default)
+        {
+            if (!HasStateAuthority || !Members.TryGet(info.Source, out LobbyMember member) || !IsVisibleName(displayName))
+            {
+                return;
+            }
+
+            member.DisplayName = displayName;
+            Members.Set(info.Source, member);
+        }
+
+        /// <summary>Checks that a name fits the local contract and can be displayed on one line.</summary>
+        private static bool IsVisibleName(string name)
+        {
+            if (!LocalPlayerPreferences.IsValidName(name) || string.IsNullOrWhiteSpace(name))
+            {
+                return false;
+            }
+            foreach (char character in name)
+            {
+                if (char.IsControl(character))
+                {
+                    return false;
+                }
+            }
+            return true;
         }
 
         /// <summary>Validates lobby requests using the authenticated RPC sender.</summary>

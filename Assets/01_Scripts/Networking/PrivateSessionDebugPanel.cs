@@ -19,6 +19,14 @@ namespace AquaVex.Networking
             }
         }
 
+        public bool IsSessionBusy
+        {
+            get
+            {
+                return service != null && service.IsBusy;
+            }
+        }
+
         /// <summary>Connects the presenter to the local session service.</summary>
         private void Awake()
         {
@@ -54,7 +62,11 @@ namespace AquaVex.Networking
             if (settings)
             {
                 GUILayout.Label("Local audio volume");
-                AudioListener.volume = GUILayout.HorizontalSlider(AudioListener.volume, 0, 1);
+                float volume = GUILayout.HorizontalSlider(AudioListener.volume, 0, 1);
+                if (!Mathf.Approximately(volume, AudioListener.volume))
+                {
+                    AquaVex.UI.Frontend.LocalPlayerPreferences.SetVolume(volume);
+                }
             }
             GUILayout.EndArea();
         }
@@ -78,7 +90,7 @@ namespace AquaVex.Networking
                 {
                     role = "Host";
                 }
-                GUILayout.Label(entry.Key + " | " + role + " | Team " + entry.Value.Team + " | Ready: " + entry.Value.Ready);
+                GUILayout.Label(entry.Value.DisplayName.Value + " | " + entry.Key + " | " + role + " | Team " + entry.Value.Team + " | Ready: " + entry.Value.Ready);
             }
             NetworkRunner runner = Object.FindAnyObjectByType<NetworkRunner>();
             if (state.Phase == 0)
