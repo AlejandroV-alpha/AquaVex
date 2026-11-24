@@ -83,6 +83,7 @@ namespace AquaVex.Networking
             }
             GUILayout.Label("Phase: " + GetPhaseName(state.Phase) + " | Round: " + state.Round);
             GUILayout.Label("Map: NavalArena | Mode: " + state.TeamSize + " vs " + state.TeamSize);
+            GUILayout.Label("Players: " + state.Members.Count + "/" + LobbyRules.GetCapacity(state.TeamSize));
             foreach (var entry in state.Members)
             {
                 string role = "Client";
@@ -92,13 +93,19 @@ namespace AquaVex.Networking
                 }
                 GUILayout.Label(entry.Value.DisplayName.Value + " | " + entry.Key + " | " + role + " | Team " + entry.Value.Team + " | Ready: " + entry.Value.Ready);
             }
-            NetworkRunner runner = Object.FindAnyObjectByType<NetworkRunner>();
+            NetworkRunner runner = state.Runner;
             if (state.Phase == 0)
             {
-                GUI.enabled = service.IsHost;
                 for (int size = 1; size <= 3; size++)
                 {
-                    if (GUILayout.Button(size + " vs " + size))
+                    LobbyBlock modeBlock = state.GetModeBlock(size);
+                    GUI.enabled = modeBlock == LobbyBlock.None;
+                    string modeLabel = size + " vs " + size;
+                    if (modeBlock != LobbyBlock.None)
+                    {
+                        modeLabel += " - " + modeBlock;
+                    }
+                    if (GUILayout.Button(modeLabel))
                     {
                         state.SetMode(size);
                     }
@@ -106,22 +113,27 @@ namespace AquaVex.Networking
                 GUI.enabled = true;
                 if (GUILayout.Button("Select Team A"))
                 {
-                    state.RPC_Select(1, false);
+                    state.RPC_SelectTeam(1);
                 }
                 if (GUILayout.Button("Select Team B"))
                 {
-                    state.RPC_Select(2, false);
+                    state.RPC_SelectTeam(2);
                 }
                 LobbyMember member;
                 if (state.Members.TryGet(runner.LocalPlayer, out member))
                 {
-                    GUI.enabled = member.Team != 0;
+                    GUI.enabled = LobbyRules.CanSetReady(member.Team);
                     if (GUILayout.Button("Toggle ready"))
                     {
-                        state.RPC_Select(member.Team, !member.Ready);
+                        state.RPC_SetReady(!member.Ready);
                     }
                 }
-                GUI.enabled = service.IsHost && state.CanStart();
+                LobbyBlock startBlock = state.GetStartBlock();
+                if (service.IsHost && startBlock != LobbyBlock.None)
+                {
+                    GUILayout.Label("Start blocked: " + startBlock);
+                }
+                GUI.enabled = startBlock == LobbyBlock.None;
                 if (GUILayout.Button("Start match"))
                 {
                     runner.GetComponent<SessionMatchManager>().StartMatch();

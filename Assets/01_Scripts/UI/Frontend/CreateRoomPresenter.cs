@@ -30,6 +30,20 @@ namespace AquaVex.UI.Frontend
             createButton.onClick.AddListener(CreateRoom);
         }
 
+        /// <summary>Shows a session closure when the main menu becomes active.</summary>
+        private void Update()
+        {
+            if (sessions == null || navigator == null || navigator.HasOpenModal || !createButton.isActiveAndEnabled)
+            {
+                return;
+            }
+            string notice = sessions.ConsumeSessionClosureNotice();
+            if (!string.IsNullOrEmpty(notice))
+            {
+                ShowError(notice);
+            }
+        }
+
         /// <summary>Releases the button listener.</summary>
         private void OnDestroy()
         {

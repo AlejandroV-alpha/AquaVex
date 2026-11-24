@@ -15,8 +15,8 @@ namespace AquaVex.Networking
     /// <summary>Stores authoritative room state independently of ships and maps.</summary>
     public sealed class NetworkSessionState : NetworkBehaviour
     {
-        [Networked, Capacity(6)] public NetworkDictionary<PlayerRef, LobbyMember> Members { get; }
-        [Networked] public int TeamSize { get; set; }
+        [Networked, Capacity(LobbyRules.MaximumPlayers)] public NetworkDictionary<PlayerRef, LobbyMember> Members { get; }
+        [Networked] public int TeamSize { get; private set; }
         [Networked] public int Phase { get; set; }
         [Networked] public int Round { get; set; }
         [Networked] public PlayerRef Host { get; set; }
@@ -35,7 +35,7 @@ namespace AquaVex.Networking
         /// <summary>Adds a lobby participant with a visible name before replication.</summary>
         public void AddLobbyMember(PlayerRef player, string confirmedName)
         {
-            if (!HasStateAuthority || Phase != 0 || Members.ContainsKey(player))
+            if (!HasStateAuthority || Phase != 0 || Members.ContainsKey(player) || Members.Count >= LobbyRules.GetCapacity(TeamSize))
             {
                 return;
             }
@@ -78,30 +78,48 @@ namespace AquaVex.Networking
             return true;
         }
 
-        /// <summary>Validates lobby requests using the authenticated RPC sender.</summary>
+        /// <summary>Changes only the sender's team and clears their readiness on success.</summary>
         [Rpc(RpcSources.All, RpcTargets.StateAuthority, HostMode = RpcHostMode.SourceIsHostPlayer)]
-        public void RPC_Select(int team, bool ready, RpcInfo info = default)
+        public void RPC_SelectTeam(int team, RpcInfo info = default)
         {
-            LobbyMember member;
-            if (Phase != 0 || team < 1 || team > 2 || !Members.TryGet(info.Source, out member))
+            if (!HasStateAuthority || Phase != 0 || !Members.TryGet(info.Source, out LobbyMember member))
             {
                 return;
             }
-            int count = 0;
-            foreach (var entry in Members)
-            {
-                if (entry.Key != info.Source && entry.Value.Team == team)
-                {
-                    count++;
-                }
-            }
-            if (count >= TeamSize)
+            if (LobbyRules.GetTeamBlock(member.Team, team, GetTeamCount(team), TeamSize) != LobbyBlock.None)
             {
                 return;
             }
             member.Team = team;
+            member.Ready = false;
+            Members.Set(info.Source, member);
+        }
+
+        /// <summary>Changes readiness only for the sender and their confirmed team.</summary>
+        [Rpc(RpcSources.All, RpcTargets.StateAuthority, HostMode = RpcHostMode.SourceIsHostPlayer)]
+        public void RPC_SetReady(bool ready, RpcInfo info = default)
+        {
+            if (!HasStateAuthority || Phase != 0 || !Members.TryGet(info.Source, out LobbyMember member)
+                || !LobbyRules.CanSetReady(member.Team) || member.Ready == ready)
+            {
+                return;
+            }
             member.Ready = ready;
             Members.Set(info.Source, member);
+        }
+
+        /// <summary>Counts members assigned to the requested team.</summary>
+        public int GetTeamCount(int team)
+        {
+            int count = 0;
+            foreach (var entry in Members)
+            {
+                if (entry.Value.Team == team)
+                {
+                    count++;
+                }
+            }
+            return count;
         }
 
         /// <summary>Records that a participant has completed the current map load.</summary>
@@ -117,10 +135,10 @@ namespace AquaVex.Networking
             Members.Set(info.Source, member);
         }
 
-        /// <summary>Changes the mode and invalidates all readiness confirmations.</summary>
+        /// <summary>Changes the mode only after the host checks current occupancy.</summary>
         public void SetMode(int size)
         {
-            if (!HasStateAuthority || Phase != 0 || size < 1 || size > 3)
+            if (GetModeBlock(size) != LobbyBlock.None)
             {
                 return;
             }
@@ -128,9 +146,32 @@ namespace AquaVex.Networking
             ResetReady();
         }
 
+        /// <summary>Returns the host's current reason for rejecting a mode change.</summary>
+        public LobbyBlock GetModeBlock(int size)
+        {
+            if (!HasStateAuthority || !Runner.IsServer)
+            {
+                return LobbyBlock.NotHost;
+            }
+            if (Phase != 0 || Runner.IsSceneManagerBusy)
+            {
+                return LobbyBlock.NotInLobby;
+            }
+            if (!Runner.TryGetComponent(out SessionMatchManager match))
+            {
+                return LobbyBlock.SynchronizingPlayers;
+            }
+            int occupied = match.GetOccupiedSeatCount();
+            return LobbyRules.GetModeBlock(TeamSize, size, occupied, GetTeamCount(1), GetTeamCount(2));
+        }
+
         /// <summary>Clears readiness before another match.</summary>
         public void ResetReady()
         {
+            if (!HasStateAuthority)
+            {
+                return;
+            }
             foreach (var entry in Members)
             {
                 LobbyMember member = entry.Value;
@@ -140,31 +181,41 @@ namespace AquaVex.Networking
             }
         }
 
-        /// <summary>Checks exact player counts, balanced manual teams and readiness.</summary>
-        public bool CanStart()
+        /// <summary>Returns the host's current reason for blocking match start.</summary>
+        public LobbyBlock GetStartBlock()
         {
-            if (Phase != 0 || Members.Count != TeamSize * 2)
+            if (!HasStateAuthority || !Runner.IsServer)
             {
-                return false;
+                return LobbyBlock.NotHost;
             }
-            int first = 0;
-            int second = 0;
+            if (Phase != 0 || Runner.IsSceneManagerBusy)
+            {
+                return LobbyBlock.NotInLobby;
+            }
+            if (!Runner.TryGetComponent(out SessionMatchManager match))
+            {
+                return LobbyBlock.SynchronizingPlayers;
+            }
+
+            int committed = 0;
+            foreach (PlayerRef player in Runner.CommittedPlayers)
+            {
+                if (!Members.ContainsKey(player))
+                {
+                    return LobbyBlock.SynchronizingPlayers;
+                }
+                committed++;
+            }
+            int ready = 0;
             foreach (var entry in Members)
             {
-                if (!entry.Value.Ready)
+                if (entry.Value.Ready)
                 {
-                    return false;
-                }
-                if (entry.Value.Team == 1)
-                {
-                    first++;
-                }
-                if (entry.Value.Team == 2)
-                {
-                    second++;
+                    ready++;
                 }
             }
-            return first == TeamSize && second == TeamSize;
+            bool synchronized = committed == Members.Count && match.GetOccupiedSeatCount() == committed;
+            return LobbyRules.GetStartBlock(TeamSize, Members.Count, GetTeamCount(1), GetTeamCount(2), ready, synchronized);
         }
     }
 }

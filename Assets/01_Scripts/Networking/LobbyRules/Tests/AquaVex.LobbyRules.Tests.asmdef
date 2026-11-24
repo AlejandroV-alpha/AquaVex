@@ -1,0 +1,13 @@
+{
+    "name": "AquaVex.LobbyRules.Tests",
+    "references": [
+        "AquaVex.LobbyRules"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ],
+    "autoReferenced": false
+}

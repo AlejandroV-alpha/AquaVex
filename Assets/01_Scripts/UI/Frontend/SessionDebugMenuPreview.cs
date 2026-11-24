@@ -11,7 +11,7 @@ namespace AquaVex.UI.Frontend
 
         private PrivateSessionDebugPanel debugPanel;
         private bool restoreDebugPanel;
-        private bool showingPublicSession;
+        private bool showedSession;
 
         /// <summary>Checks whether a session operation can take over the frontend.</summary>
         public bool CanOpenSettings()
@@ -29,6 +29,11 @@ namespace AquaVex.UI.Frontend
             }
 
             restoreDebugPanel = debugPanel.enabled;
+            if (debugPanel.HasActiveSession)
+            {
+                ShowSessionPanel();
+                return;
+            }
             if (restoreDebugPanel)
             {
                 debugPanel.enabled = false;
@@ -38,7 +43,11 @@ namespace AquaVex.UI.Frontend
         /// <summary>Toggles the debug panel and menu when F8 is pressed.</summary>
         private void Update()
         {
-            if (showingPublicSession && debugPanel != null && !debugPanel.HasActiveSession)
+            if (debugPanel != null && debugPanel.HasActiveSession)
+            {
+                showedSession = true;
+            }
+            if (showedSession && debugPanel != null && !debugPanel.HasActiveSession)
             {
                 SetSessionPanelVisible(false);
             }
@@ -90,14 +99,14 @@ namespace AquaVex.UI.Frontend
             if (restoreDebugPanel && debugPanel != null && menu != null)
             {
                 SetSessionPanelVisible(true);
-                showingPublicSession = true;
+                showedSession = true;
             }
         }
 
         /// <summary>Switches between the two frontend presentations.</summary>
         private void SetSessionPanelVisible(bool visible)
         {
-            showingPublicSession = false;
+            showedSession = false;
             debugPanel.enabled = visible;
             menu.SetActive(!visible);
         }

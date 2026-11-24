@@ -9,6 +9,7 @@ namespace AquaVex.Networking
     public sealed class SessionMatchManager : MonoBehaviour
     {
         private NetworkRunner runner;
+        private PrivateSessionController session;
         private int acknowledgedRound;
         private float resultsUntil;
         private bool sentLocalName;
@@ -19,7 +20,19 @@ namespace AquaVex.Networking
             runner = GetComponent<NetworkRunner>();
         }
 
-        /// <summary>Synchronizes membership and waits for explicit load confirmations.</summary>
+        /// <summary>Connects this match to the controller that owns the runner.</summary>
+        public void Initialize(PrivateSessionController controller)
+        {
+            session = controller;
+        }
+
+        /// <summary>Counts registered participants and pending seats for lobby validation.</summary>
+        public int GetOccupiedSeatCount()
+        {
+            return session.GetOccupiedSeatCount();
+        }
+
+        /// <summary>Synchronizes identity and waits for explicit load confirmations.</summary>
         private void Update()
         {
             if (!runner.IsRunning)
@@ -45,18 +58,6 @@ namespace AquaVex.Networking
                     state.RPC_RegisterDisplayName(LocalPlayerPreferences.GetPlayerName());
                 }
                 return;
-            }
-            foreach (PlayerRef player in runner.ActivePlayers)
-            {
-                if (!state.Members.ContainsKey(player) && state.Phase == 0)
-                {
-                    string confirmedName = string.Empty;
-                    if (player == runner.LocalPlayer)
-                    {
-                        confirmedName = LocalPlayerPreferences.GetPlayerName();
-                    }
-                    state.AddLobbyMember(player, confirmedName);
-                }
             }
             if (state.Phase == 1 && !runner.IsSceneManagerBusy)
             {
@@ -87,7 +88,7 @@ namespace AquaVex.Networking
         public void StartMatch()
         {
             NetworkSessionState state = Object.FindAnyObjectByType<NetworkSessionState>();
-            if (!runner.IsServer || state == null || !state.CanStart())
+            if (!runner.IsServer || state == null || state.Runner != runner || !state.Object.IsValid || state.GetStartBlock() != LobbyBlock.None)
             {
                 return;
             }

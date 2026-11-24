@@ -13,7 +13,6 @@ namespace AquaVex.Networking
     /// </summary>
     public sealed class PrivateSessionController : MonoBehaviour, INetworkRunnerCallbacks
     {
-        private const int MaximumPlayerCount = 6;
         private const int MinimumRoomCodeLength = 4;
         private const int MaximumRoomCodeLength = 12;
         private const int PublicRoomCodeLength = 8;
@@ -35,7 +34,12 @@ namespace AquaVex.Networking
             ConnectionFailed
         }
 
+        private readonly LobbyAdmission admission = new LobbyAdmission();
         private NetworkRunner networkRunner;
+        private NetworkSessionState hostLobby;
+        private bool joinedAsClient;
+        private bool leavingVoluntarily;
+        private string sessionClosureNotice = string.Empty;
         private string activeRoomCode = string.Empty;
         private string statusMessage = "Ready.";
 
@@ -131,7 +135,13 @@ namespace AquaVex.Networking
         /// <summary>
         /// Disconnects the active Fusion runner.
         /// </summary>
-        public async Task DisconnectAsync()
+        public Task DisconnectAsync()
+        {
+            return StopSessionAsync(true);
+        }
+
+        /// <summary>Stops the runner while preserving whether the player chose to leave.</summary>
+        private async Task StopSessionAsync(bool voluntary)
         {
             if (IsBusy)
             {
@@ -145,6 +155,7 @@ namespace AquaVex.Networking
             }
 
             IsBusy = true;
+            leavingVoluntarily = voluntary;
             statusMessage = "Disconnecting...";
             NetworkRunner runnerToStop = networkRunner;
 
@@ -216,6 +227,7 @@ namespace AquaVex.Networking
             sceneInfo.AddSceneRef(SceneRef.FromIndex(sceneIndex), LoadSceneMode.Additive);
             DestroyRunner();
             CreateRunner();
+            sessionClosureNotice = string.Empty;
             IsBusy = true;
             statusMessage = "Connecting...";
 
@@ -227,21 +239,29 @@ namespace AquaVex.Networking
                 sessionProperties = new Dictionary<string, SessionProperty> { { CreationTokenKey, creationToken } };
             }
 
+            byte[] connectionToken = null;
+            if (gameMode == GameMode.Client)
+            {
+                connectionToken = Guid.NewGuid().ToByteArray();
+            }
+
+            NetworkRunner startingRunner = networkRunner;
             StartGameResult result;
 
             try
             {
-                result = await networkRunner.StartGame(new StartGameArgs
+                result = await startingRunner.StartGame(new StartGameArgs
                 {
                     GameMode = gameMode,
                     SessionName = normalizedRoomCode,
                     SessionProperties = sessionProperties,
                     EnableClientSessionCreation = false,
-                    PlayerCount = MaximumPlayerCount,
+                    ConnectionToken = connectionToken,
+                    PlayerCount = LobbyRules.MaximumPlayers,
                     Scene = sceneInfo,
                     SceneManager = networkRunner.GetComponent<NetworkSceneManagerDefault>(),
                     IsVisible = false,
-                    IsOpen = true
+                    IsOpen = gameMode != GameMode.Host
                 });
             }
             catch (Exception exception)
@@ -252,7 +272,7 @@ namespace AquaVex.Networking
                 return SessionStartResult.ConnectionFailed;
             }
 
-            if (!result.Ok)
+            if (!result.Ok || networkRunner != startingRunner || !startingRunner.IsRunning)
             {
                 statusMessage = "Connection failed: " + result.ShutdownReason + ". " + result.ErrorMessage;
                 DestroyRunner();
@@ -274,7 +294,10 @@ namespace AquaVex.Networking
                         await networkRunner.Shutdown();
                         return SessionStartResult.RoomCodeInUse;
                     }
-                    networkRunner.Spawn(Resources.Load<NetworkObject>("NetworkSessionState"));
+                    NetworkObject lobbyObject = startingRunner.Spawn(Resources.Load<NetworkObject>("NetworkSessionState"));
+                    hostLobby = lobbyObject.GetComponent<NetworkSessionState>();
+                    hostLobby.AddLobbyMember(startingRunner.LocalPlayer, UI.Frontend.LocalPlayerPreferences.GetPlayerName());
+                    startingRunner.SessionInfo.IsOpen = true;
                 }
                 catch (Exception exception)
                 {
@@ -291,6 +314,7 @@ namespace AquaVex.Networking
                 }
             }
             IsBusy = false;
+            joinedAsClient = gameMode == GameMode.Client;
             activeRoomCode = normalizedRoomCode;
             UpdateConnectedPlayerCount(networkRunner);
 
@@ -340,26 +364,51 @@ namespace AquaVex.Networking
             networkRunner = runnerObject.AddComponent<NetworkRunner>();
             runnerObject.AddComponent<NetworkSceneManagerDefault>();
             runnerObject.AddComponent<PrivateSessionShips>();
-            runnerObject.AddComponent<SessionMatchManager>();
+            runnerObject.AddComponent<SessionMatchManager>().Initialize(this);
             networkRunner.ProvideInput = false;
             networkRunner.AddCallbacks(this);
         }
 
-        /// <summary>
-        /// Removes the current network runner object.
-        /// </summary>
+        /// <summary>Removes the current runner and releases its local session state.</summary>
         private void DestroyRunner()
         {
-            if (networkRunner == null)
+            if (networkRunner != null)
             {
-                return;
+                networkRunner.RemoveCallbacks(this);
+                Destroy(networkRunner.gameObject);
             }
-
-            networkRunner.RemoveCallbacks(this);
-            Destroy(networkRunner.gameObject);
             networkRunner = null;
+            hostLobby = null;
+            joinedAsClient = false;
+            leavingVoluntarily = false;
+            admission.Clear();
             activeRoomCode = string.Empty;
             ConnectedPlayerCount = 0;
+        }
+
+        /// <summary>Returns a closure message once to the active frontend.</summary>
+        public string ConsumeSessionClosureNotice()
+        {
+            string notice = sessionClosureNotice;
+            sessionClosureNotice = string.Empty;
+            return notice;
+        }
+
+        /// <summary>Counts registered members and attempts that have not registered yet.</summary>
+        public int GetOccupiedSeatCount()
+        {
+            return hostLobby.Members.Count + admission.GetPendingCount(Time.realtimeSinceStartupAsDouble);
+        }
+
+        /// <summary>Counts peers that are still part of the session.</summary>
+        private static int CountCommittedPlayers(NetworkRunner runner)
+        {
+            int count = 0;
+            foreach (PlayerRef player in runner.CommittedPlayers)
+            {
+                count++;
+            }
+            return count;
         }
 
         /// <summary>
@@ -414,40 +463,49 @@ namespace AquaVex.Networking
             return SessionStartResult.Success;
         }
 
-        /// <summary>
-        /// Counts the players currently exposed by the runner.
-        /// </summary>
+        /// <summary>Updates the connected participant count from Fusion.</summary>
         private void UpdateConnectedPlayerCount(NetworkRunner runner)
         {
-            int playerCount = 0;
-
-            foreach (PlayerRef player in runner.ActivePlayers)
-            {
-                playerCount++;
-            }
-
-            ConnectedPlayerCount = playerCount;
+            ConnectedPlayerCount = CountCommittedPlayers(runner);
         }
 
-        /// <summary>
-        /// Updates the temporary status when a player joins.
-        /// </summary>
+        /// <summary>Registers a remote player only after consuming their live reservation.</summary>
         public void OnPlayerJoined(NetworkRunner runner, PlayerRef player)
         {
+            if (runner != networkRunner)
+            {
+                return;
+            }
+            if (runner.IsServer && player != runner.LocalPlayer)
+            {
+                if (!TryGetAdmissionToken(runner.GetPlayerConnectionToken(player), out Guid token)
+                    || !admission.TryConsume(token, Time.realtimeSinceStartupAsDouble)
+                    || hostLobby == null || !hostLobby.Object.IsValid || hostLobby.Phase != 0
+                    || hostLobby.Members.Count >= LobbyRules.GetCapacity(hostLobby.TeamSize))
+                {
+                    runner.Disconnect(player);
+                    return;
+                }
+                hostLobby.AddLobbyMember(player, string.Empty);
+            }
             UpdateConnectedPlayerCount(runner);
             statusMessage = "Player joined. Connected players: " + ConnectedPlayerCount + ".";
         }
 
-        /// <summary>
-        /// Updates the temporary status when a player leaves.
-        /// </summary>
+        /// <summary>Removes a departing participant and their ship from the active session.</summary>
         public void OnPlayerLeft(NetworkRunner runner, PlayerRef player)
         {
-            runner.GetComponent<PrivateSessionShips>().RemovePlayer(player);
-            NetworkSessionState state = UnityEngine.Object.FindAnyObjectByType<NetworkSessionState>();
-            if (runner.IsServer && state != null)
+            if (runner != networkRunner)
             {
-                state.Members.Remove(player);
+                return;
+            }
+            if (runner.IsServer)
+            {
+                runner.GetComponent<PrivateSessionShips>().RemovePlayer(player);
+                if (hostLobby != null && hostLobby.Object.IsValid)
+                {
+                    hostLobby.Members.Remove(player);
+                }
             }
             UpdateConnectedPlayerCount(runner);
             statusMessage = "Player left. Connected players: " + ConnectedPlayerCount + ".";
@@ -461,12 +519,28 @@ namespace AquaVex.Networking
             statusMessage = "Connected to session.";
         }
 
-        /// <summary>
-        /// Records a server or host disconnection.
-        /// </summary>
+        /// <summary>Schedules local shutdown when an established client loses the host.</summary>
         public void OnDisconnectedFromServer(NetworkRunner runner, NetDisconnectReason reason)
         {
+            if (networkRunner != runner)
+            {
+                return;
+            }
             statusMessage = "Disconnected: " + reason + ".";
+            if (joinedAsClient && !leavingVoluntarily)
+            {
+                StartCoroutine(CloseAfterHostLoss(runner));
+            }
+        }
+
+        /// <summary>Waits for Fusion to finish dispatching disconnection callbacks before closing.</summary>
+        private System.Collections.IEnumerator CloseAfterHostLoss(NetworkRunner runner)
+        {
+            yield return null;
+            if (networkRunner == runner && joinedAsClient && !IsBusy)
+            {
+                _ = StopSessionAsync(false);
+            }
         }
 
         /// <summary>
@@ -477,36 +551,53 @@ namespace AquaVex.Networking
             statusMessage = "Connection failed: " + reason + ".";
         }
 
-        /// <summary>
-        /// Accepts connection requests while the private session has capacity.
-        /// </summary>
+        /// <summary>Reserves a seat before accepting a remote connection in the lobby.</summary>
         public void OnConnectRequest(NetworkRunner runner, NetworkRunnerCallbackArgs.ConnectRequest request, byte[] token)
         {
-            if (runner.IsServer && ConnectedPlayerCount < MaximumPlayerCount && runner.SessionInfo.IsOpen)
+            if (runner == networkRunner && runner.IsServer && hostLobby != null && hostLobby.Object.IsValid
+                && hostLobby.Phase == 0 && !runner.IsSceneManagerBusy && runner.SessionInfo.IsOpen
+                && TryGetAdmissionToken(token, out Guid attempt))
             {
-                request.Accept();
-                return;
+                int registered = hostLobby.Members.Count;
+                int capacity = LobbyRules.GetCapacity(hostLobby.TeamSize);
+                NetworkConfiguration config = runner.Config.Network;
+                double lifetime = config.ConnectionTimeout + config.ConnectAttempts * config.ConnectInterval;
+                if (admission.TryReserve(attempt, request.RemoteAddress.ToString(), registered, capacity,
+                    Time.realtimeSinceStartupAsDouble, lifetime))
+                {
+                    request.Accept();
+                    return;
+                }
             }
-
             request.Refuse();
         }
 
-        /// <summary>
-        /// Clears local session state after runner shutdown.
-        /// </summary>
+        /// <summary>Reads the attempt identifier carried by Fusion's connection token.</summary>
+        private static bool TryGetAdmissionToken(byte[] token, out Guid attempt)
+        {
+            attempt = Guid.Empty;
+            if (token == null || token.Length != 16)
+            {
+                return false;
+            }
+            attempt = new Guid(token);
+            return attempt != Guid.Empty;
+        }
+
+        /// <summary>Clears the stopped runner and reports an involuntary session closure.</summary>
         public void OnShutdown(NetworkRunner runner, ShutdownReason shutdownReason)
         {
-            statusMessage = "Session closed. The host left or the connection ended: " + shutdownReason + ".";
-            StartCoroutine(ReturnToMenu());
-            ConnectedPlayerCount = 0;
-            activeRoomCode = string.Empty;
-
-            if (networkRunner == runner)
+            if (networkRunner != runner)
             {
-                networkRunner.RemoveCallbacks(this);
-                Destroy(networkRunner.gameObject);
-                networkRunner = null;
+                return;
             }
+            if (joinedAsClient && !leavingVoluntarily)
+            {
+                sessionClosureNotice = "Se cerr\u00f3 la sala o se perdi\u00f3 la conexi\u00f3n con el anfitri\u00f3n.";
+            }
+            statusMessage = "Session closed: " + shutdownReason + ".";
+            DestroyRunner();
+            StartCoroutine(ReturnToMenu());
         }
 
         /// <summary>Returns locally only after the network session has shut down.</summary>
@@ -548,7 +639,7 @@ namespace AquaVex.Networking
         }
 
         /// <summary>
-        /// Leaves host migration unresolved for the dedicated follow-up task.
+        /// Leaves the closed session without transferring host authority.
         /// </summary>
         public void OnHostMigration(NetworkRunner runner, HostMigrationToken hostMigrationToken)
         {
