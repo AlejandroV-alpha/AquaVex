@@ -13,6 +13,7 @@ namespace AquaVex.Networking
         private int acknowledgedRound;
         private float resultsUntil;
         private bool sentLocalName;
+        internal NetworkSessionState Lobby { get; set; }
 
         /// <summary>Finds the runner owned by this session.</summary>
         private void Awake()
@@ -39,7 +40,7 @@ namespace AquaVex.Networking
             {
                 return;
             }
-            NetworkSessionState state = Object.FindAnyObjectByType<NetworkSessionState>();
+            NetworkSessionState state = Lobby;
             if (state == null || !state.Object.IsValid)
             {
                 return;
@@ -57,6 +58,11 @@ namespace AquaVex.Networking
                     sentLocalName = true;
                     state.RPC_RegisterDisplayName(LocalPlayerPreferences.GetPlayerName());
                 }
+                return;
+            }
+            if (state.Phase == 0 && runner.HasGivenUpReconnecting)
+            {
+                session.CloseUnavailableLobby();
                 return;
             }
             if (state.Phase == 1 && !runner.IsSceneManagerBusy)
@@ -82,12 +88,13 @@ namespace AquaVex.Networking
                 state.Phase = 0;
                 runner.SessionInfo.IsOpen = true;
             }
+            state.PublishStartBlock();
         }
 
         /// <summary>Starts a valid lobby through Fusion scene synchronization.</summary>
         public void StartMatch()
         {
-            NetworkSessionState state = Object.FindAnyObjectByType<NetworkSessionState>();
+            NetworkSessionState state = Lobby;
             if (!runner.IsServer || state == null || state.Runner != runner || !state.Object.IsValid || state.GetStartBlock() != LobbyBlock.None)
             {
                 return;
@@ -101,7 +108,7 @@ namespace AquaVex.Networking
         /// <summary>Ends the test match without declaring a gameplay winner.</summary>
         public void FinishTestMatch()
         {
-            NetworkSessionState state = Object.FindAnyObjectByType<NetworkSessionState>();
+            NetworkSessionState state = Lobby;
             if (!runner.IsServer || state == null || state.Phase != 2)
             {
                 return;

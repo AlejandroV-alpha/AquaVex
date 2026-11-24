@@ -491,6 +491,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   menu: {fileID: 1736746867}
+  lobby: {fileID: 2002128763}
 --- !u!114 &1736746869 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 15359, guid: 737040b037a85759bf493dfa536500c0, type: 3}
@@ -604,6 +605,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 4159654600676141523, guid: 3c6e905f15d680d4d90d63accd6217d5, type: 3}
   m_PrefabInstance: {fileID: 2002128761}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &2002128763 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1138199785417730278, guid: 3c6e905f15d680d4d90d63accd6217d5, type: 3}
+  m_PrefabInstance: {fileID: 2002128761}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b77394d21e48c749a4d56766560856f, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::AquaVex.UI.Frontend.LobbyPresenter
 --- !u!1 &2037124908
 GameObject:
   m_ObjectHideFlags: 0

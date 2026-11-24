@@ -2674,6 +2674,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4159654600676141523}
+  - component: {fileID: 8364364889675659054}
+  - component: {fileID: 1138199785417730278}
   m_Layer: 0
   m_Name: LobbyScreen
   m_TagString: Untagged
@@ -2714,6 +2716,56 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 1}
+--- !u!114 &8364364889675659054
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2016554588811941265}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9f51ab1bc5fc4741925c5cf081f7741, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::AquaVex.UI.Frontend.LobbyView
+  summary: {fileID: 2567489825898179967}
+  actions: {fileID: 7915592643885043265}
+  footer: {fileID: 141926653809102780}
+  roomCode: {fileID: 1706798800525410773}
+  mode: {fileID: 1038209040447962465}
+  connection: {fileID: 598323467331111992}
+  previewLabel: {fileID: 8514859229346510137}
+  seatLabels:
+  - {fileID: 1468679334625249067}
+  - {fileID: 7198271689821737094}
+  rows:
+  - {fileID: 833702257001354660}
+  - {fileID: 3794279058669371504}
+  - {fileID: 5386573966833464465}
+  - {fileID: 4607626144159785326}
+  - {fileID: 6982183076783281397}
+  - {fileID: 4730879263184443265}
+  controls:
+  - {fileID: 1232319536153185086}
+  - {fileID: 8637068652563154578}
+  - {fileID: 6173500912246564335}
+  - {fileID: 4305570215825081779}
+  - {fileID: 5402468411649194674}
+  - {fileID: 451700549944097024}
+  - {fileID: 4538120809503210959}
+--- !u!114 &1138199785417730278
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2016554588811941265}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b77394d21e48c749a4d56766560856f, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::AquaVex.UI.Frontend.LobbyPresenter
+  view: {fileID: 8364364889675659054}
 --- !u!1 &2229280069334615564
 GameObject:
   m_ObjectHideFlags: 0
@@ -9857,6 +9909,17 @@ PrefabInstance:
       addedObject: {fileID: 6148384741260158740}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f8dbed5911655cef929893c23dfa2229, type: 3}
+--- !u!114 &451700549944097024 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 104, guid: f8dbed5911655cef929893c23dfa2229, type: 3}
+  m_PrefabInstance: {fileID: 451700549944097128}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!224 &451700549944097037 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 101, guid: f8dbed5911655cef929893c23dfa2229, type: 3}
@@ -9976,6 +10039,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 2750822461580352488, guid: 0e0214de7180e4d47b7b66ccc49d6d01, type: 3}
   m_PrefabInstance: {fileID: 642132555186458731}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &6982183076783281397 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7497616707003024542, guid: 0e0214de7180e4d47b7b66ccc49d6d01, type: 3}
+  m_PrefabInstance: {fileID: 642132555186458731}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6145220e775cfbc41bb4ddc2f439ea29, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::AquaVex.UI.Frontend.LobbyPlayerRow
 --- !u!1001 &1232319536153185110
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -10415,6 +10489,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 101, guid: f8dbed5911655cef929893c23dfa2229, type: 3}
   m_PrefabInstance: {fileID: 1232319536153185110}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1232319536153185086 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 104, guid: f8dbed5911655cef929893c23dfa2229, type: 3}
+  m_PrefabInstance: {fileID: 1232319536153185110}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!1001 &2507404175341170703
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -10517,6 +10602,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 2750822461580352488, guid: 0e0214de7180e4d47b7b66ccc49d6d01, type: 3}
   m_PrefabInstance: {fileID: 2507404175341170703}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &5386573966833464465 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7497616707003024542, guid: 0e0214de7180e4d47b7b66ccc49d6d01, type: 3}
+  m_PrefabInstance: {fileID: 2507404175341170703}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6145220e775cfbc41bb4ddc2f439ea29, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::AquaVex.UI.Frontend.LobbyPlayerRow
 --- !u!1001 &3002659826832364319
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -10631,6 +10727,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 2750822461580352488, guid: 0e0214de7180e4d47b7b66ccc49d6d01, type: 3}
   m_PrefabInstance: {fileID: 3002659826832364319}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &4730879263184443265 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7497616707003024542, guid: 0e0214de7180e4d47b7b66ccc49d6d01, type: 3}
+  m_PrefabInstance: {fileID: 3002659826832364319}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6145220e775cfbc41bb4ddc2f439ea29, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::AquaVex.UI.Frontend.LobbyPlayerRow
 --- !u!1001 &4305570215825081819
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -11065,6 +11172,17 @@ PrefabInstance:
       addedObject: {fileID: 3090392953400748295}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f8dbed5911655cef929893c23dfa2229, type: 3}
+--- !u!114 &4305570215825081779 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 104, guid: f8dbed5911655cef929893c23dfa2229, type: 3}
+  m_PrefabInstance: {fileID: 4305570215825081819}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!224 &4305570215825081790 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 101, guid: f8dbed5911655cef929893c23dfa2229, type: 3}
@@ -11501,6 +11619,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 101, guid: f8dbed5911655cef929893c23dfa2229, type: 3}
   m_PrefabInstance: {fileID: 4538120809503210919}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &4538120809503210959 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 104, guid: f8dbed5911655cef929893c23dfa2229, type: 3}
+  m_PrefabInstance: {fileID: 4538120809503210919}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!1001 &5402468411649194714
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -11941,6 +12070,17 @@ PrefabInstance:
       addedObject: {fileID: 4371922239755844609}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f8dbed5911655cef929893c23dfa2229, type: 3}
+--- !u!114 &5402468411649194674 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 104, guid: f8dbed5911655cef929893c23dfa2229, type: 3}
+  m_PrefabInstance: {fileID: 5402468411649194714}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!224 &5402468411649194687 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 101, guid: f8dbed5911655cef929893c23dfa2229, type: 3}
@@ -12377,6 +12517,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 101, guid: f8dbed5911655cef929893c23dfa2229, type: 3}
   m_PrefabInstance: {fileID: 6173500912246564231}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &6173500912246564335 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 104, guid: f8dbed5911655cef929893c23dfa2229, type: 3}
+  m_PrefabInstance: {fileID: 6173500912246564231}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!1001 &6340348349136332272
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -12486,6 +12637,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 0e0214de7180e4d47b7b66ccc49d6d01, type: 3}
+--- !u!114 &4607626144159785326 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7497616707003024542, guid: 0e0214de7180e4d47b7b66ccc49d6d01, type: 3}
+  m_PrefabInstance: {fileID: 6340348349136332272}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6145220e775cfbc41bb4ddc2f439ea29, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::AquaVex.UI.Frontend.LobbyPlayerRow
 --- !u!224 &8201498365274947096 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 2750822461580352488, guid: 0e0214de7180e4d47b7b66ccc49d6d01, type: 3}
@@ -12588,6 +12750,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 0e0214de7180e4d47b7b66ccc49d6d01, type: 3}
+--- !u!114 &3794279058669371504 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7497616707003024542, guid: 0e0214de7180e4d47b7b66ccc49d6d01, type: 3}
+  m_PrefabInstance: {fileID: 6677463963824948462}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6145220e775cfbc41bb4ddc2f439ea29, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::AquaVex.UI.Frontend.LobbyPlayerRow
 --- !u!224 &8829303139076906758 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 2750822461580352488, guid: 0e0214de7180e4d47b7b66ccc49d6d01, type: 3}
@@ -12690,6 +12863,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 0e0214de7180e4d47b7b66ccc49d6d01, type: 3}
+--- !u!114 &833702257001354660 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7497616707003024542, guid: 0e0214de7180e4d47b7b66ccc49d6d01, type: 3}
+  m_PrefabInstance: {fileID: 7177899303320604986}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6145220e775cfbc41bb4ddc2f439ea29, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::AquaVex.UI.Frontend.LobbyPlayerRow
 --- !u!224 &5022049143608789714 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 2750822461580352488, guid: 0e0214de7180e4d47b7b66ccc49d6d01, type: 3}
@@ -13129,6 +13313,17 @@ PrefabInstance:
       addedObject: {fileID: 8103092607789552529}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f8dbed5911655cef929893c23dfa2229, type: 3}
+--- !u!114 &8637068652563154578 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 104, guid: f8dbed5911655cef929893c23dfa2229, type: 3}
+  m_PrefabInstance: {fileID: 8637068652563154682}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!224 &8637068652563154591 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 101, guid: f8dbed5911655cef929893c23dfa2229, type: 3}

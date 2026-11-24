@@ -20,16 +20,34 @@ namespace AquaVex.Networking
         [Networked] public int Phase { get; set; }
         [Networked] public int Round { get; set; }
         [Networked] public PlayerRef Host { get; set; }
+        [Networked] public LobbyBlock ReplicatedStartBlock { get; private set; }
 
         /// <summary>Preserves the room object across Fusion scene changes.</summary>
         public override void Spawned()
         {
+            Runner.GetComponent<SessionMatchManager>().Lobby = this;
             Runner.MakeDontDestroyOnLoad(gameObject);
             if (HasStateAuthority)
             {
                 TeamSize = 1;
                 Host = Runner.LocalPlayer;
+                ReplicatedStartBlock = LobbyBlock.SynchronizingPlayers;
             }
+        }
+
+        /// <summary>Clears the runner's lobby reference when the state despawns.</summary>
+        public override void Despawned(NetworkRunner runner, bool hasState)
+        {
+            if (runner.TryGetComponent(out SessionMatchManager match) && match.Lobby == this)
+            {
+                match.Lobby = null;
+            }
+        }
+
+        /// <summary>Publishes the existing host verdict for clients to display.</summary>
+        internal void PublishStartBlock()
+        {
+            ReplicatedStartBlock = GetStartBlock();
         }
 
         /// <summary>Adds a lobby participant with a visible name before replication.</summary>

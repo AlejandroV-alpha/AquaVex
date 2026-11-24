@@ -228,6 +228,16 @@ En una muestra de Game View, las cabeceras grandes alcanzaron 5,07:1 (A) y 3,20:
 
 **Corrección geométrica de las cabeceras.** Ambas bandas, incluidos el degradado y los reflejos, se recortan con el mismo perímetro interior que define el borde exterior de 2 px. El corte diagonal del contador conserva su inclinación. En Game View a 1920 × 1080 y 1366 × 768 se verificó que ambas mallas alcanzan los dos chaflanes izquierdos y que sus vértices quedan dentro del marco. Los recortes ampliados frente al mockup y al render previo se guardaron en la evidencia externa `AquaVexCabeceras`.
 
+### Integración funcional del lobby en desarrollo (etapa 2.3)
+
+`LobbyView` mantiene las referencias de la pantalla aprobada. El prefab vincula el resumen, las acciones, el pie, las etiquetas de sala y los seis `LobbyPlayerRow` existentes. En `Frontend.unity`, el navegador de sesión vincula el presentador al controlador de la sesión privada activa. La vista recibe datos proyectados y emite las acciones de equipo, disponibilidad, copia e inicio. Conserva la distribución, los PNG, la geometría y la tipografía del commit 20.
+
+El presentador distingue sincronización y conexión confirmada. Actualiza la ocupación, las filas visibles, los permisos y la franja a partir del estado replicado. Cada fila reutilizada recibe la identidad y disponibilidad de su ocupante, o recupera el estado de plaza vacía. El resumen y las filas identifican al anfitrión y al jugador local mediante `PlayerRef`. El cliente usa la placa pasiva de espera cuando se cumplen las condiciones de inicio.
+
+Ejecutar el Editor o una compilación de desarrollo con `-avLobbyUi` para ver el lobby real al crear o unirse a una sala desde Bootstrap. En una sesión de desarrollo, F8 alterna con el panel de depuración para probar modalidad y salida. La ruta pública conserva IMGUI. El menú **AquaVex → Lobby Preview** del Editor sigue usando muestras aisladas y comparte el renderizado de `LobbyView`. La activación pública y los disparadores de modalidad y salida dependen de los modales posteriores.
+
+En la etapa 2.3.1, Tab y Mayús+Tab recorren los controles visibles y habilitados del lobby. La confirmación de equipo o disponibilidad devuelve el foco al control que inició la solicitud si sigue disponible y el jugador no seleccionó otro. La placa de espera del Client permanece fuera del recorrido. F8 y la captura del código se verifican con el mismo Runner en el acceso de desarrollo.
+
 ## 8. Criterios de aceptación visual y técnica
 
 - Identidad Low Poly Sci-Fi Naval coherente; no fotorealismo, cyberpunk genérico, texturas metálicas realistas ni plantilla administrativa. Arte original o IA, sin assets prefabricados externos.

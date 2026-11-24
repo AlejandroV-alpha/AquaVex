@@ -36,6 +36,7 @@ namespace AquaVex.Networking
 
         private readonly LobbyAdmission admission = new LobbyAdmission();
         private NetworkRunner networkRunner;
+        private NetworkRunner stoppingRunner;
         private NetworkSessionState hostLobby;
         private bool joinedAsClient;
         private bool leavingVoluntarily;
@@ -77,6 +78,21 @@ namespace AquaVex.Networking
             {
                 return IsConnected && networkRunner.IsServer;
             }
+        }
+
+        /// <summary>
+        /// Exposes the lobby bound to the current local runner when it is valid.
+        /// </summary>
+        internal bool TryGetLobby(out NetworkSessionState state, out SessionMatchManager match)
+        {
+            state = null;
+            match = null;
+            if (!IsConnected || !networkRunner.TryGetComponent(out match))
+            {
+                return false;
+            }
+            state = match.Lobby;
+            return state != null && state.Object != null && state.Object.IsValid;
         }
 
         /// <summary>
@@ -140,6 +156,16 @@ namespace AquaVex.Networking
             return StopSessionAsync(true);
         }
 
+        /// <summary>Closes a host lobby whose original Photon room can no longer be reached.</summary>
+        internal void CloseUnavailableLobby()
+        {
+            if (!IsBusy)
+            {
+                sessionClosureNotice = "Se perdi\u00f3 la conexi\u00f3n de la sala. Crea otra sala para compartir un nuevo c\u00f3digo.";
+                _ = StopSessionAsync(false);
+            }
+        }
+
         /// <summary>Stops the runner while preserving whether the player chose to leave.</summary>
         private async Task StopSessionAsync(bool voluntary)
         {
@@ -158,10 +184,11 @@ namespace AquaVex.Networking
             leavingVoluntarily = voluntary;
             statusMessage = "Disconnecting...";
             NetworkRunner runnerToStop = networkRunner;
+            stoppingRunner = runnerToStop;
 
             try
             {
-                await runnerToStop.Shutdown();
+                await runnerToStop.Shutdown(destroyGameObject: false);
             }
             catch (Exception exception)
             {
@@ -169,11 +196,13 @@ namespace AquaVex.Networking
             }
             finally
             {
+                stoppingRunner = null;
                 IsBusy = false;
 
                 if (networkRunner == runnerToStop)
                 {
                     DestroyRunner();
+                    StartCoroutine(ReturnToMenu());
                 }
             }
         }
@@ -361,6 +390,7 @@ namespace AquaVex.Networking
         private void CreateRunner()
         {
             GameObject runnerObject = new GameObject("AquaVex NetworkRunner");
+            NetworkRunner.CloudConnectionLostCurrentMode = NetworkRunner.CloudConnectionLostMode.QuickRejoin;
             networkRunner = runnerObject.AddComponent<NetworkRunner>();
             runnerObject.AddComponent<NetworkSceneManagerDefault>();
             runnerObject.AddComponent<PrivateSessionShips>();
@@ -596,6 +626,10 @@ namespace AquaVex.Networking
                 sessionClosureNotice = "Se cerr\u00f3 la sala o se perdi\u00f3 la conexi\u00f3n con el anfitri\u00f3n.";
             }
             statusMessage = "Session closed: " + shutdownReason + ".";
+            if (stoppingRunner == runner)
+            {
+                return;
+            }
             DestroyRunner();
             StartCoroutine(ReturnToMenu());
         }

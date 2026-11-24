@@ -1,0 +1,222 @@
+using System;
+using System.Collections;
+using System.Reflection;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Events;
+
+namespace AquaVex.Networking.Tests
+{
+    public sealed class LobbyPresentationTests
+    {
+        private const BindingFlags Members = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
+        private GameObject instance;
+        private Component view;
+        private object display;
+
+        /// <summary>Loads the authored lobby and prepares a presentation snapshot.</summary>
+        [SetUp]
+        public void LoadLobby()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/02_Prefabs/UI/Frontend/LobbyScreen.prefab");
+            instance = UnityEngine.Object.Instantiate(prefab);
+            view = instance.GetComponent(GetRuntimeType("LobbyView"));
+            display = Activator.CreateInstance(GetRuntimeType("LobbyDisplay"), true);
+        }
+
+        /// <summary>Releases the instantiated lobby.</summary>
+        [TearDown]
+        public void UnloadLobby()
+        {
+            UnityEngine.Object.DestroyImmediate(instance);
+        }
+
+        /// <summary>Verifies authored slots against each supported mode.</summary>
+        [TestCase(1)]
+        [TestCase(2)]
+        [TestCase(3)]
+        public void CapacityShowsOnlyValidSlots(int capacity)
+        {
+            Set(display, "TeamSize", capacity);
+            Draw();
+            for (int team = 0; team < 2; team++)
+            {
+                string panel = "Teams/TeamA";
+                if (team == 1)
+                {
+                    panel = "Teams/TeamB";
+                }
+                for (int slot = 0; slot < 3; slot++)
+                {
+                    Assert.That(Node(panel + "/Player" + slot).gameObject.activeSelf, Is.EqualTo(slot < capacity));
+                }
+            }
+        }
+
+        /// <summary>Verifies that repeated names preserve distinct role and local markers.</summary>
+        [Test]
+        public void DuplicateNamesUseIdentityAndClearReusedRows()
+        {
+            Set(display, "TeamSize", 1);
+            Seat(10, 1, "Duplicado", true, false, true);
+            Seat(20, 2, "Duplicado", false, true, true);
+            Draw();
+            Assert.That(Node("Teams/TeamA/Player0/HostCrown").gameObject.activeSelf, Is.True);
+            Assert.That(Node("Teams/TeamA/Player0/LocalMarker").gameObject.activeSelf, Is.False);
+            Assert.That(Node("Teams/TeamB/Player0/HostCrown").gameObject.activeSelf, Is.False);
+            Assert.That(Node("Teams/TeamB/Player0/LocalMarker").gameObject.activeSelf, Is.True);
+            Assert.That(Text("Teams/TeamA/Player0/PlayerName"), Is.EqualTo("Duplicado"));
+            Assert.That(Text("Teams/TeamB/Player0/PlayerName"), Is.EqualTo("Duplicado"));
+            display.GetType().GetMethod("Reset", Members).Invoke(display, null);
+            Set(display, "TeamSize", 1);
+            Draw();
+            Assert.That(Text("Teams/TeamA/Player0/PlayerName"), Is.EqualTo("Espacio libre"));
+            Assert.That(Node("Teams/TeamA/Player0/HostCrown").gameObject.activeSelf, Is.False);
+            Assert.That(Node("Teams/TeamB/Player0/LocalMarker").gameObject.activeSelf, Is.False);
+            Assert.That(Node("Teams/TeamA/Player0/Availability").gameObject.activeSelf, Is.False);
+        }
+
+        /// <summary>Verifies the empty synchronization state and role-based action visibility.</summary>
+        [Test]
+        public void SynchronizationAndRoleVisibility()
+        {
+            Draw();
+            Assert.That(Text("RoomSummary/CodeValue"), Is.Empty);
+            Assert.That(Text("RoomSummary/ModeValue"), Is.Empty);
+            Assert.That(Interactable("LobbyFooter/Ready"), Is.False);
+            Assert.That(Node("LobbyFooter/Start").gameObject.activeSelf, Is.False);
+            Set(display, "Host", true);
+            Set(display, "TeamSize", 1);
+            Draw();
+            Assert.That(Node("LobbyFooter/Start").gameObject.activeSelf, Is.True);
+            Assert.That(Interactable("LobbyFooter/Start"), Is.False);
+            Assert.That(Interactable("RoomActions/ChangeMode"), Is.False);
+            Assert.That(Interactable("RoomActions/Leave"), Is.False);
+        }
+
+        /// <summary>Verifies that the current team remains available while the other is full.</summary>
+        [Test]
+        public void TeamStatesAndClientWait()
+        {
+            Set(display, "TeamSize", 1);
+            Set(display, "CanAct", true);
+            Set(display, "LocalTeam", 2);
+            Set(display, "TeamAFull", true);
+            Set(display, "CanStart", true);
+            Draw();
+            Assert.That(Text("RoomActions/SelectA/TeamState"), Is.EqualTo("LLENO"));
+            Assert.That(Text("RoomActions/SelectB/TeamState"), Is.EqualTo("ACTUAL"));
+            Assert.That(Interactable("RoomActions/SelectA"), Is.False);
+            Assert.That(Interactable("RoomActions/SelectB"), Is.True);
+            Assert.That(Node("LobbyFooter/ClientWait").gameObject.activeSelf, Is.True);
+            Assert.That(Node("LobbyFooter/Start").gameObject.activeSelf, Is.False);
+        }
+
+        /// <summary>Verifies forward and reverse traversal exclude hidden and disabled actions.</summary>
+        [Test]
+        public void ClientTabOrderSkipsUnavailableActions()
+        {
+            instance.SetActive(true);
+            Set(display, "TeamSize", 1);
+            Set(display, "CanAct", true);
+            Set(display, "LocalTeam", 2);
+            Set(display, "TeamAFull", true);
+            Set(display, "Code", "001122AA");
+            Set(display, "CanReady", true);
+            Set(display, "CanStart", true);
+            Draw();
+            Type type = Type.GetType("UnityEngine.UI.Button, UnityEngine.UI", true);
+            Component teamB = Node("RoomActions/SelectB").GetComponent(type);
+            Component copy = Node("RoomActions/CopyCode").GetComponent(type);
+            Component ready = Node("LobbyFooter/Ready").GetComponent(type);
+            MethodInfo find = view.GetType().GetMethod("FindNextControl", Members);
+            Assert.That(find.Invoke(view, new object[] { teamB, false }), Is.EqualTo(copy));
+            Assert.That(find.Invoke(view, new object[] { copy, false }), Is.EqualTo(ready));
+            Assert.That(find.Invoke(view, new object[] { ready, false }), Is.EqualTo(teamB));
+            Assert.That(find.Invoke(view, new object[] { teamB, true }), Is.EqualTo(ready));
+        }
+
+        /// <summary>Verifies that repeated activation leaves exactly one listener on each connected action.</summary>
+        [Test]
+        public void PresenterRemovesListenersOnEveryDeactivation()
+        {
+            string[] paths = { "RoomActions/SelectA", "RoomActions/SelectB", "RoomActions/CopyCode", "LobbyFooter/Ready", "LobbyFooter/Start" };
+            var clickEvents = new UnityEventBase[paths.Length];
+            var baseline = new int[paths.Length];
+            Type buttonType = Type.GetType("UnityEngine.UI.Button, UnityEngine.UI", true);
+            MethodInfo prepare = typeof(UnityEventBase).GetMethod("PrepareInvoke", Members);
+            Type presenterType = GetRuntimeType("LobbyPresenter");
+            Component presenter = instance.GetComponent(presenterType);
+            for (int index = 0; index < paths.Length; index++)
+            {
+                clickEvents[index] = (UnityEventBase)buttonType.GetProperty("onClick").GetValue(Node(paths[index]).GetComponent(buttonType));
+                baseline[index] = ((IList)prepare.Invoke(clickEvents[index], null)).Count;
+            }
+            for (int pass = 0; pass < 2; pass++)
+            {
+                presenterType.GetMethod("OnEnable", Members).Invoke(presenter, null);
+                for (int index = 0; index < paths.Length; index++)
+                {
+                    Assert.That(((IList)prepare.Invoke(clickEvents[index], null)).Count, Is.EqualTo(baseline[index] + 1), paths[index]);
+                }
+                presenterType.GetMethod("OnDisable", Members).Invoke(presenter, null);
+                for (int index = 0; index < paths.Length; index++)
+                {
+                    Assert.That(((IList)prepare.Invoke(clickEvents[index], null)).Count, Is.EqualTo(baseline[index]), paths[index]);
+                }
+            }
+        }
+
+        /// <summary>Assembles one seat with independently assigned identity flags.</summary>
+        private void Seat(int id, int team, string name, bool host, bool local, bool ready)
+        {
+            object seat = Activator.CreateInstance(GetRuntimeType("LobbySeat"));
+            Set(seat, "Id", id);
+            Set(seat, "Team", team);
+            Set(seat, "Name", name);
+            Set(seat, "Host", host);
+            Set(seat, "Local", local);
+            Set(seat, "Ready", ready);
+            display.GetType().GetMethod("AddSeat", Members).Invoke(display, new[] { seat });
+        }
+
+        /// <summary>Runs the same rendering method used in the runtime lobby.</summary>
+        private void Draw()
+        {
+            view.GetType().GetMethod("Render", Members).Invoke(view, new[] { display, true });
+        }
+
+        /// <summary>Returns an authored node by its prefab path.</summary>
+        private Transform Node(string path)
+        {
+            return instance.transform.Find(path);
+        }
+
+        /// <summary>Reads the label through the registered TMP type.</summary>
+        private string Text(string path)
+        {
+            Type type = Type.GetType("TMPro.TMP_Text, Unity.TextMeshPro", true);
+            return (string)type.GetProperty("text").GetValue(Node(path).GetComponent(type));
+        }
+
+        /// <summary>Reads whether the authored button can be interacted with.</summary>
+        private bool Interactable(string path)
+        {
+            Type type = Type.GetType("UnityEngine.UI.Button, UnityEngine.UI", true);
+            return (bool)type.GetProperty("interactable").GetValue(Node(path).GetComponent(type));
+        }
+
+        /// <summary>Resolves the runtime assembly without a dependency on the default assembly at compile time.</summary>
+        private static Type GetRuntimeType(string name)
+        {
+            return Type.GetType("AquaVex.UI.Frontend." + name + ", Assembly-CSharp", true);
+        }
+
+        /// <summary>Sets one field in a presentation sample.</summary>
+        private static void Set(object target, string field, object value)
+        {
+            target.GetType().GetField(field, Members).SetValue(target, value);
+        }
+    }
+}
