@@ -379,6 +379,10 @@ El [registro por recurso y estado](Auditorias/UI_UX_Global/02_AUDITORIA_ICONOGRA
 
 En 2.6.1.2 las cajas internas se ajustaron según los límites alfa de los sprites y los glifos visibles de TMP en Game View. El mapa centra el ancla y ambos textos sobre un solo eje, con 24 px entre elementos. Los iconos principales del pie del lobby comparten 40 px visibles de altura y los títulos de Ajustes y Controles comparten 39 px. INTERFAZ utiliza las franjas de sección con 12 px de separación visible. Las medidas corresponden al lienzo de 1920 × 1080 y se validó su escalado a 1366 × 768. [Perfiles y excepciones](Auditorias/UI_UX_Global/07_SISTEMA_VISUAL_PROPUESTO.md#perfiles-ópticos-del-frontend).
 
+### Botones de frontend (etapa 2.6.2.1)
+
+Cancelar de Modalidad y Salida comparte el acabado secundario de LobbyModePlate sobre sus cajas existentes. En 2.6.2.1.1 Guardar, Consultar controles y ambos retornos recuperan el acabado biselado de AngularPanel, con borde de 2 px, bisel interior hasta los 5 px, reflejo superior, degradado vertical y halo de hasta 7,5 px de diseño. Ambos retornos comparten un separador cian de 3 × 39 px inclinado 15°. Se conservan las capas PNG de AngularMenuButton para Menú y Unirse, así como la X de Unirse con su bisel integrado. Las dimensiones de hitbox, el tintado interactivo y el perfil óptico de los pictogramas se conservan. [Perfiles de composición](Auditorias/UI_UX_Global/07_SISTEMA_VISUAL_PROPUESTO.md#perfiles-de-botón).
+
 ## 8. Criterios de aceptación visual y técnica
 
 - Identidad Low Poly Sci-Fi Naval coherente; no fotorealismo, cyberpunk genérico, texturas metálicas realistas ni plantilla administrativa. Arte original o IA, sin assets prefabricados externos.

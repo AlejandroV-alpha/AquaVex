@@ -107,8 +107,7 @@ namespace AquaVex.UI.Frontend
                         new Color32(30, 94, 146, 255), 1f, 0f, 0f, 0f, false);
                     break;
                 case Part.Cancel:
-                    DrawPlate(mesh, new Color32(23, 67, 105, 255), new Color32(12, 37, 62, 255),
-                        CardEdge, 2f, 4f, 0.18f, 0.07f, false);
+                    DrawSecondaryAction(mesh);
                     break;
                 case Part.Apply:
                     DrawApply(mesh);
@@ -120,17 +119,25 @@ namespace AquaVex.UI.Frontend
                     DrawPlate(mesh, Steel, Navy, LobbyPalette.Cyan, 2f, 6f, 0.18f, 0.07f, false);
                     break;
                 case Part.ExitCancel:
-                    DrawPlate(mesh, new Color32(25, 69, 103, 255), new Color32(12, 41, 65, 255),
-                        new Color32(164, 216, 255, 255), 2f, 5f, 0.18f, 0.07f, false);
-                    Reflect(mesh, 43f, bounds.width - 43f, 2f, new Color32(208, 233, 250, 255));
-                    if (focused && !blocked)
-                    {
-                        Reflect(mesh, 36f, bounds.width - 36f, 5f, Core);
-                    }
+                    DrawSecondaryAction(mesh);
                     break;
                 case Part.ExitConfirm:
                     DrawExitConfirm(mesh);
                     break;
+            }
+        }
+
+        /// <summary>Draws the shared secondary action finish inside the authored silhouette.</summary>
+        private void DrawSecondaryAction(VertexHelper mesh)
+        {
+            DrawPlate(mesh, new Color32(25, 69, 103, 255), new Color32(12, 41, 65, 255),
+                new Color32(164, 216, 255, 255), 2f, 5f, 0.18f, 0.07f, false);
+            float reflectionInset = outline[0].x + 13f;
+            Reflect(mesh, reflectionInset, bounds.width - reflectionInset, 2f, new Color32(208, 233, 250, 255));
+            if (focused && !blocked)
+            {
+                float focusInset = outline[0].x + 6f;
+                Reflect(mesh, focusInset, bounds.width - focusInset, 5f, Core);
             }
         }
 

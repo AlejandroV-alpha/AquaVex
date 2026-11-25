@@ -25,3 +25,16 @@ Medidas de diseño a 1920 × 1080. Para Sprite Simple con Preserve Aspect, proye
 | Decoraciones | Franjas de 16,16 px y chevrón de Crear de 31 px | Mantener el tintado local y los márgenes del perfil. Los remates de las placas aprobadas de Unirse siguen formando parte de sus sprites. |
 
 En 1366 × 768 el CanvasScaler proyecta estas medidas al 71 % aproximadamente. La [auditoría iconográfica](02_AUDITORIA_ICONOGRAFIA.md#normalización-óptica-2612) contiene los valores antes y después y las evidencias de la etapa.
+
+## Perfiles de botón
+
+| Perfil reutilizable | Geometría y acabado | Estados y aplicación |
+| --- | --- | --- |
+| Confirmación modal | LobbyModePlate, hexágono con corte de 28 px, borde cian de 3 px, núcleo de 1 px y halo continuo hasta 10 px. Aplicar mide 305 × 81 px en su modal. | Reservar la iluminación activa para la confirmación disponible. La versión bloqueada usa borde de 2 px y superficie mate. |
+| Acción secundaria modal | LobbyModePlate, borde de 2 px, halo de 5 px y reflejo superior de 1 px. El reflejo parte a 13 px del vértice superior. | El foco añade un reflejo interior independiente. Las dimensiones se eligen según el contexto. |
+| Acción positiva y navegación | AngularPanel con acabado biselado en Ajustes y Controles. Borde de 2 px, bisel interior hasta los 5 px, reflejo superior, degradado vertical y halo de hasta 7,5 px. El recorte ocupa aproximadamente el 45 % de la altura. | El verde de Guardar conserva su jerarquía. El retorno utiliza cian y un separador de 3 × 39 px inclinado 15°. El separador es decorativo. |
+| Equipos y acciones laterales | AngularPanel, corte del 32 % de la altura. Equipo 358 × 85 px, acciones laterales 358 × 70 px. | Mantener el contraste contextual y los rótulos ACTUAL y LLENO. Menú y Unirse conservan el prefab AngularMenuButton con sus PNG asimétricos. |
+| Inicio, disponibilidad y espera | Inicio y Listo usan AngularPanel con corte del 38 % y una altura común de 98 px. Destructiva conserva su perfil de confirmación en Salida. | Borde mate en bloqueo y espera pasiva sin Button. La composición de Inicio reserva icono, texto y cheurón. |
+| Opciones y cierre | Tarjetas con corte de 22 px. X de Modalidad y Salida con corte de 8 px, borde de 2 px y halo de 5 px. | Diferenciar foco de borrador y selección confirmada. La X de Unirse conserva su bisel integrado. |
+
+Para HUD, inventario y fabricación se pueden reutilizar los roles, el contraste de estados y la relación entre superficie y borde. La geometría y la escala se eligen según la caja y el uso de cada futura vista. [Auditoría y excepciones](03_AUDITORIA_BOTONES_Y_PANELES.md#estandarización-de-botones-2621).
