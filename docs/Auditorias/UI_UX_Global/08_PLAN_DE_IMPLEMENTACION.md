@@ -10,3 +10,5 @@
 | 6. Regresión | Bootstrap, frontend, 1v1/2v2/3v3, Host y Client, errores y foco | 2–5 | Medio | Medio | Ambas resoluciones, evidencia natural y de sesión real, pruebas EditMode y build Windows |
 
 Indispensable para esta propuesta: resolver Copiar código y preservar la lectura de los estados. Ajustes de halos, puerta de salida, rediseño de ancla y convergencia total de botones son opcionales. No iniciar una migración masiva de widgets. Desplegar cada cambio por pantalla y cotejar el resto antes de compartirlo.
+
+La [validación 2.6.4](05_AUDITORIA_INTERACCION.md#validación-de-interacción-264) registra los casos reproducidos de movimiento y envío procesados por dos rutas y la diferenciación visual de foco. Las rutas especializadas se conservan. La validación integral con cuatro y seis participantes se sigue en AV-06-14.

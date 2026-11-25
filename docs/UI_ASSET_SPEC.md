@@ -419,3 +419,7 @@ Contraste calculado para colores sRGB sólidos y opacos, mediante luminancia rel
 7. Rendimiento: observar CPU UI, reconstrucciones, memoria de texturas y legibilidad durante carga; registrar mediciones de la ejecución real, sin presupuestos inventados.
 
 Evidencia registrada al commit 17: menú aprobado, salas públicas y Ajustes probados, identidad replicada validada con procesos Windows separados y flujo de partida de prueba 1v1 con IMGUI. Pendientes la implementación y validación del lobby profesional, su salida por rol, estados definitivos, separación de IMGUI y pruebas finales 2v2/3v3. Consultar [TASKS.md](TASKS.md) para el seguimiento.
+
+### Interacción y foco de menú (etapa 2.6.4)
+
+Crear sala privada muestra un reflejo interior de foco cian claro de 3 px en la referencia 1920 × 1080. Su eje se sitúa 27 px bajo el borde superior y cubre el 64 % central de la caja. Se renderiza también cuando coinciden foco y hover. La capa visual carece de raycasts y respeta el contorno, los sprites y la hitbox aprobados. Su contraste local renderizado es 9,0:1 en ambas resoluciones. Véase la [auditoría de interacción](Auditorias/UI_UX_Global/05_AUDITORIA_INTERACCION.md#validación-de-interacción-264).

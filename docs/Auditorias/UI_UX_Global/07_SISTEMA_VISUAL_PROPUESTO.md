@@ -51,3 +51,9 @@ Reutilizar la relación superficie, bisel y borde en HUD, inventario y fabricaci
 ## Tipografía, color e iluminación
 
 Consultar los [perfiles medidos](04_TIPOGRAFIA_COLOR_E_ILUMINACION.md#perfiles-verificados-en-263) para reutilizar semántica, jerarquía y contraste. El tamaño nominal depende de la caja y se verifica con glifos reales. La fuente SemiCondensed de las descripciones de salida conserva sus dos ajustes ópticos. El navy del marco y fundido de Modalidad comparte token y el halo de advertencia hereda el color de su rol conservando su caída. La curva de 10 px se comparte únicamente entre las confirmaciones activas, la tarjeta seleccionada y el tratamiento activo compatible del modal. Los controles mate, los biseles de Ajustes y los brillos incluidos en PNG mantienen sus perfiles.
+
+## Interacción de menú verificada en 2.6.4
+
+Crear sala privada añade un reflejo interior de foco de 3 px de alto y color `#B9F0FF`, centrado en el 64 % de la anchura y situado 27 px por debajo del borde superior de la caja. La marca solo depende del foco de uGUI y aparece también si coincide con hover. Es un detalle exclusivo de la instancia y no recibe raycasts. El contraste local medido en capturas Windows es 9,0:1 a 1920 × 1080 y 1366 × 768.
+
+Hover conserva el tratamiento exterior. La modalidad vigente conserva ACTUAL y el borrador conserva su iluminación de selección persistente. La espera del Client conserva su función informativa. [Estados y resultados](05_AUDITORIA_INTERACCION.md#validación-de-interacción-264).

@@ -110,7 +110,7 @@ namespace AquaVex.UI.Frontend
             }
         }
 
-        /// <summary>Submits a focused button when the UI input action missed the key.</summary>
+        /// <summary>Submits a focused button for Enter keys outside the active submit binding.</summary>
         private void SubmitFocusedButton(Event input)
         {
             EventSystem events = EventSystem.current;
@@ -119,9 +119,24 @@ namespace AquaVex.UI.Frontend
                 return;
             }
             var module = events.currentInputModule as InputSystemUIInputModule;
-            if (module != null && module.submit != null && module.submit.action.WasPressedThisFrame())
+            if (module != null && module.submit != null && module.submit.action != null && module.submit.action.enabled)
             {
-                return;
+                Keyboard keyboard = Keyboard.current;
+                if (keyboard != null)
+                {
+                    InputControl key = keyboard.enterKey;
+                    if (input.keyCode == KeyCode.KeypadEnter)
+                    {
+                        key = keyboard.numpadEnterKey;
+                    }
+                    foreach (InputControl control in module.submit.action.controls)
+                    {
+                        if (control == key)
+                        {
+                            return;
+                        }
+                    }
+                }
             }
             Button button = events.currentSelectedGameObject.GetComponent<Button>();
             if (button != null && button.transform.IsChildOf(transform))

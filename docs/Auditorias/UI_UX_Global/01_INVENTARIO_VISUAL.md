@@ -134,3 +134,7 @@ Algunas geometrías con trazos diagonales del lobby se ven escalonadas en recort
 | [AU_SesionHost_1920](<C:/Users/aleja/.codex/visualizations/2026/11/05/01a1aa36-5800-7b63-886d-50047978f67e/AquaVexLobby251/AuditoriaGlobal/AU_SesionHost_1920.png>) | 1920 × 1080 |
 | [AU_Unirse_1366](<C:/Users/aleja/.codex/visualizations/2026/11/05/01a1aa36-5800-7b63-886d-50047978f67e/AquaVexLobby251/AuditoriaGlobal/AU_Unirse_1366.png>) | 1366 × 768 |
 | [AU_Unirse_1920](<C:/Users/aleja/.codex/visualizations/2026/11/05/01a1aa36-5800-7b63-886d-50047978f67e/AquaVexLobby251/AuditoriaGlobal/AU_Unirse_1920.png>) | 1920 × 1080 |
+
+## Evidencias de interacción 2.6.4
+
+La [revisión 2.6.4](<C:/Users/aleja/OneDrive/Desktop/AquaVex_Revision_2.6.4/>) contiene nueve capturas de Game View por resolución, a 1920 × 1080 y 1366 × 768. Las ocupaciones completas del lobby y sus modales proceden de previsualización. La [lámina de interacción](<C:/Users/aleja/OneDrive/Desktop/AquaVex_Revision_2.6.4/Interaccion.png>) compara el botón Crear sala privada con la base 770340d mediante entrada de Windows. El estado bloqueado se indujo en QA y el clic se envió mediante Windows. La selección de modalidad corresponde a una previsualización uGUI. Los registros de dos procesos con Photon Fusion se describen en la [auditoría de interacción](05_AUDITORIA_INTERACCION.md#validación-de-interacción-264).

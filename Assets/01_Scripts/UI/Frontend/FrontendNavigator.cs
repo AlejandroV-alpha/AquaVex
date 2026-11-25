@@ -138,7 +138,7 @@ namespace AquaVex.UI.Frontend
             }
         }
 
-        /// <summary>Routes menu keys to the selected button when the UI action missed them.</summary>
+        /// <summary>Submits fallback keys and moves only when there is no active move action.</summary>
         private void HandleMenuKey(Event input)
         {
             bool submit = input.keyCode == KeyCode.Return || input.keyCode == KeyCode.KeypadEnter;
@@ -166,13 +166,9 @@ namespace AquaVex.UI.Frontend
                 {
                     return;
                 }
-                if (!submit && module.move != null && module.move.action != null)
+                if (!submit && module.move != null && module.move.action != null && module.move.action.enabled)
                 {
-                    float vertical = module.move.action.ReadValue<Vector2>().y;
-                    if ((up && vertical > 0f) || (!up && vertical < 0f))
-                    {
-                        return;
-                    }
+                    return;
                 }
             }
 
