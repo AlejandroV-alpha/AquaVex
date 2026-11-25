@@ -38,3 +38,12 @@ En 1366 × 768 el CanvasScaler proyecta estas medidas al 71 % aproximadamente. L
 | Opciones y cierre | Tarjetas con corte de 22 px. X de Modalidad y Salida con corte de 8 px, borde de 2 px y halo de 5 px. | Diferenciar foco de borrador y selección confirmada. La X de Unirse conserva su bisel integrado. |
 
 Para HUD, inventario y fabricación se pueden reutilizar los roles, el contraste de estados y la relación entre superficie y borde. La geometría y la escala se eligen según la caja y el uso de cada futura vista. [Auditoría y excepciones](03_AUDITORIA_BOTONES_Y_PANELES.md#estandarización-de-botones-2621).
+
+## Perfiles de paneles y placas
+
+- **Configuración.** AngularPanel biselado con corte de 23 px, borde de 2 px y superficie navy degradada. Las cabeceras de sección se apoyan en el mismo perfil de material con corte de 26 px y franjas independientes. En Controles las filas se ordenan con altura de 60 px y comienzos a 245 y 605 px del borde izquierdo del panel.
+- **Información y estado.** Las placas del lobby conservan el perímetro de AngularPanel con superficies navy y acentos semánticos. Los separadores de datos son verticales. Las acciones y sus separadores inclinados usan los perfiles de botón.
+- **Equipos.** Cian y naranja comparten el perímetro interior que AngularPanel entrega a LobbyGlyph para recortar la banda. Las filas y el mapa conservan sus propias densidades y márgenes. Arena Naval conserva el intervalo de 24 px.
+- **Modales.** LobbyModePlate conserva recortes específicos para modalidad y salida. LobbyModeDecoration conserva sus remates y el halo de advertencia. Unirse preserva el marco PNG asimétrico. Sus placas de título y error usan superficies limpias con marcas independientes.
+
+Reutilizar la relación superficie, bisel y borde en HUD, inventario y fabricación según sus propias escalas. [Auditoría de paneles](03_AUDITORIA_BOTONES_Y_PANELES.md#paneles-y-placas-2622).

@@ -383,6 +383,10 @@ En 2.6.1.2 las cajas internas se ajustaron según los límites alfa de los sprit
 
 Cancelar de Modalidad y Salida comparte el acabado secundario de LobbyModePlate sobre sus cajas existentes. En 2.6.2.1.1 Guardar, Consultar controles y ambos retornos recuperan el acabado biselado de AngularPanel, con borde de 2 px, bisel interior hasta los 5 px, reflejo superior, degradado vertical y halo de hasta 7,5 px de diseño. Ambos retornos comparten un separador cian de 3 × 39 px inclinado 15°. Se conservan las capas PNG de AngularMenuButton para Menú y Unirse, así como la X de Unirse con su bisel integrado. Las dimensiones de hitbox, el tintado interactivo y el perfil óptico de los pictogramas se conservan. [Perfiles de composición](Auditorias/UI_UX_Global/07_SISTEMA_VISUAL_PROPUESTO.md#perfiles-de-botón).
 
+### Paneles y placas (etapa 2.6.2.2)
+
+En Unirse, `JoinTitlePlateClean.png` y `ModalErrorPlateClean.png` mantienen las cajas, biseles y degradados de los originales. HeadingStripes y ErrorIcon son imágenes de presentación tintadas sin raycast. La diagonal que separa el icono de ingreso y el título sigue formando parte de la placa asimétrica. Consulta de controles dispone los bindings reales en filas de 60 px y dos columnas. [Perfiles y excepciones](Auditorias/UI_UX_Global/07_SISTEMA_VISUAL_PROPUESTO.md#perfiles-de-paneles-y-placas).
+
 ## 8. Criterios de aceptación visual y técnica
 
 - Identidad Low Poly Sci-Fi Naval coherente; no fotorealismo, cyberpunk genérico, texturas metálicas realistas ni plantilla administrativa. Arte original o IA, sin assets prefabricados externos.

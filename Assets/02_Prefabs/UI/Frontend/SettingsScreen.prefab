@@ -3806,8 +3806,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 72, y: -68}
-  m_SizeDelta: {x: 1300, y: 315}
+  m_AnchoredPosition: {x: 245, y: -55.5}
+  m_SizeDelta: {x: 1090, y: 315}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &2243472400131214393
 CanvasRenderer:
@@ -3826,9 +3826,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 6124009469052473168}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Script: {fileID: 11500000, guid: a71612af4f95e7c43aad7842a6b3f0b2, type: 3}
   m_Name:
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_EditorClassIdentifier: Assembly-CSharp::AquaVex.UI.Frontend.ControlBindingsText
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
@@ -3872,7 +3872,7 @@ MonoBehaviour:
   m_fontSizeMax: 72
   m_fontStyle: 0
   m_HorizontalAlignment: 1
-  m_VerticalAlignment: 256
+  m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1

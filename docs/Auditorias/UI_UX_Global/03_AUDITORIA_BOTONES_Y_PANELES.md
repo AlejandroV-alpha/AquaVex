@@ -40,3 +40,20 @@ La UI se sigue componiendo en uGUI. Button controla estados y callbacks. Angular
 ### Recuperación del acabado 2.6.2.1.1
 
 La comparación de Game View con el commit `6a19681` mostró que el borde fino reducía el bisel y el contraste vertical. Guardar, Consultar controles, Volver al menú y Volver a ajustes recuperan el acabado biselado existente de AngularPanel mediante su configuración local. El contorno tiene 2 px de diseño, el bisel interior se extiende hasta los 5 px desde el perímetro y la arista superior recibe el reflejo más luminoso. La superficie oscurece gradualmente de arriba abajo. El halo se reduce al 75 % de su alcance anterior, con un máximo de 7,5 px. Ambos retornos comparten color, corte y acabado. Los separadores, dimensiones ópticas, Target Graphics y hitboxes se mantienen.
+
+## Paneles y placas 2.6.2.2
+
+Punto de partida `b03b6de` (commit 25, rama `dev`). UI-PNL-001 se aborda conservando perfiles diferenciados donde el perímetro y sus elementos integrados lo requieren.
+
+| Familia | Referencia | Resultado y reutilización |
+| --- | --- | --- |
+| Menú principal | Panel lateral y Multijugador privado | Se conservan la composición asimétrica y sus remates. |
+| Ajustes | Identidad, Audio y Controles | Los tres paneles ya comparten AngularPanel con corte de 23 px y las cabeceras de sección de 26 px. Se conservan biseles, márgenes, campo, porcentaje y slider. |
+| Consulta de controles | Placa INTERFAZ | Se mantiene el panel. ControlBindingsText alinea las entradas del Input System en dos columnas con 360 px de separación entre ejes de inicio y altura de fila de 60 px. El presentador conserva la generación del contenido. |
+| Datos y conexión del lobby | Sala privada, código, ocupación y conexión | Se conservan las placas y los separadores informativos existentes. El separador de código y modo mide 2 × 45 px. |
+| Equipos, filas y mapa | Ambas cabeceras y Arena Naval | Cabeceras de 528 × 62 px con bandas de LobbyGlyph recortadas contra el borde interior de AngularPanel. Se conservan filas, marcos de retratos, plazas y los intervalos de 24 px del mapa. |
+| Estado | Advertencia y confirmación | Ambas variantes reutilizan la placa de preparación de 994 × 76 px. Se conservan los mensajes, la geometría y el color dinámico. |
+| Modalidad y salida | Marcos de 1286 × 736 y 1060 × 472 px | LobbyModePlate mantiene perímetros propios y recorta sus bandas. Se conservan el panorama, los separadores, el halo de advertencia y las tarjetas de modalidad. |
+| Unirse | Título y error | Dos placas limpias mantienen bordes, biseles y degradados. Las imágenes HeadingStripes y ErrorIcon se superponen únicamente a las superficies limpias y tienen raycast desactivado. |
+
+El área visible a 1920 × 1080 es de 74,22 × 32,66 px para las franjas y 35,02 × 35,02 px para ErrorIcon. Las máscaras y referencias de los perfiles existentes se conservan. [Especificación de placas](07_SISTEMA_VISUAL_PROPUESTO.md#perfiles-de-paneles-y-placas).
