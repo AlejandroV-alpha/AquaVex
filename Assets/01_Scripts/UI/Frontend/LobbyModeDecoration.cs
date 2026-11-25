@@ -7,7 +7,7 @@ namespace AquaVex.UI.Frontend
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class LobbyModeDecoration : MaskableGraphic
     {
-        internal enum Part { NavalFade, TitleSlashes, Close, Pair, Group, Information, Cancel, Apply, ExitWarning, ExitCancel, ExitPower }
+        internal enum Part { NavalFade, TitleSlashes, Close, Pair, Group, Information, Cancel, Apply, ExitWarning, ExitCancel, ExitPower, ExitWarningHalo }
 
         [SerializeField] private Part part;
 
@@ -71,6 +71,28 @@ namespace AquaVex.UI.Frontend
                 case Part.ExitPower:
                     DrawExitPower(mesh);
                     break;
+                case Part.ExitWarningHalo:
+                    DrawExitWarningHalo(mesh);
+                    break;
+            }
+        }
+
+        /// <summary>Draws the warning falloff around the sprite without a second pictogram.</summary>
+        private void DrawExitWarningHalo(VertexHelper mesh)
+        {
+            Color inner = new Color32(255, 186, 32, 0);
+            Color rim = new Color32(255, 186, 32, 102);
+            Color soft = new Color32(255, 186, 32, 35);
+            for (int index = 0; index < WarningContour.Length; index++)
+            {
+                int next = (index + 1) % WarningContour.Length;
+                Vector2 a = WarningContour[index];
+                Vector2 b = WarningContour[next];
+                Vector2 normalA = WarningNormal(index);
+                Vector2 normalB = WarningNormal(next);
+                WarningBand(mesh, a, b, normalA, normalB, -3f, 3f, inner, rim);
+                WarningBand(mesh, a, b, normalA, normalB, 3f, 7f, rim, soft);
+                WarningBand(mesh, a, b, normalA, normalB, 7f, 12f, soft, inner);
             }
         }
 

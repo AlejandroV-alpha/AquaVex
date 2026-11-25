@@ -27,7 +27,9 @@ namespace AquaVex.UI.Frontend
         [SerializeField] private Image ship;
         [SerializeField] private GameObject emptyPortrait;
         [SerializeField] private AngularPanel portraitFrame;
-        [SerializeField] private LobbyGlyph availabilityIcon;
+        [SerializeField] private Image availabilityIcon;
+        [SerializeField] private Sprite readyIcon;
+        [SerializeField] private Sprite unreadyIcon;
 
         /// <summary>Applies the display state without storing session identity.</summary>
         public void Show(string displayName, bool local, bool host, bool ready, Color teamColor)
@@ -132,12 +134,12 @@ namespace AquaVex.UI.Frontend
         private void ShowAvailability(bool ready)
         {
             availability.characterSpacing = -availability.font.boldSpacing;
-            availabilityIcon.Pictogram = LobbyGlyph.Shape.Circle;
+            availabilityIcon.sprite = unreadyIcon;
             availability.text = "No listo";
             availability.color = LobbyPalette.NotReady;
             if (ready)
             {
-                availabilityIcon.Pictogram = LobbyGlyph.Shape.Check;
+                availabilityIcon.sprite = readyIcon;
                 availability.text = "Listo";
                 availability.color = LobbyPalette.Ready;
             }

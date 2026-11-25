@@ -13,9 +13,12 @@ namespace AquaVex.UI.Frontend
         [SerializeField] private TMP_Text description;
         [SerializeField] private TMP_Text action;
         [SerializeField] private TMP_Text error;
+        [SerializeField] private Image errorIcon;
         [SerializeField] private LobbyModePlate confirmPlate;
         [SerializeField] private RectTransform confirmIcon;
-        [SerializeField] private Graphic confirmGlyph;
+        [SerializeField] private Image confirmGlyph;
+        [SerializeField] private Sprite powerIcon;
+        [SerializeField] private Sprite leaveIcon;
         [SerializeField] private Button cancel;
         [SerializeField] private Button confirm;
         [SerializeField] private Button close;
@@ -41,6 +44,7 @@ namespace AquaVex.UI.Frontend
                 description.characterSpacing = -8.7f;
             }
             error.text = string.Empty;
+            errorIcon.enabled = false;
             ShowClosing(host, false);
         }
 
@@ -55,14 +59,17 @@ namespace AquaVex.UI.Frontend
             action.color = LobbyPalette.Text;
             action.fontSize = 49f;
             confirmGlyph.color = LobbyPalette.Destructive;
+            confirmGlyph.sprite = leaveIcon;
             action.text = "SALIR";
             if (host)
             {
+                confirmGlyph.sprite = powerIcon;
                 action.text = "CERRAR SALA";
             }
             if (closing)
             {
                 error.text = string.Empty;
+                errorIcon.enabled = false;
                 action.color = LobbyPalette.SecondaryText;
                 action.fontSize = 43f;
                 confirmGlyph.color = LobbyPalette.DisabledEdge;
@@ -79,6 +86,7 @@ namespace AquaVex.UI.Frontend
         internal void ShowFailure()
         {
             error.text = "No se pudo salir de la sala. Inténtalo de nuevo.";
+            errorIcon.enabled = true;
             FocusCancel();
         }
 
@@ -102,9 +110,18 @@ namespace AquaVex.UI.Frontend
             Bounds glyphs = action.textBounds;
             float iconWidth = confirmIcon.rect.width;
             float buttonWidth = ((RectTransform)confirm.transform).rect.width;
-            float start = (buttonWidth - iconWidth - gap - glyphs.size.x) * 0.5f;
+            float opaqueLeft = 10f;
+            float opaqueWidth = 109f;
+            if (confirmGlyph.sprite == powerIcon)
+            {
+                opaqueLeft = 18f;
+                opaqueWidth = 92f;
+            }
+            float scale = iconWidth / 128f;
+            float start = (buttonWidth - opaqueWidth * scale - gap - glyphs.size.x) * 0.5f;
+            float labelX = start + opaqueWidth * scale + gap - (glyphs.min.x - action.rectTransform.rect.xMin);
+            start -= opaqueLeft * scale;
             confirmIcon.anchoredPosition = new Vector2(start, confirmIcon.anchoredPosition.y);
-            float labelX = start + iconWidth + gap - (glyphs.min.x - action.rectTransform.rect.xMin);
             action.rectTransform.anchoredPosition = new Vector2(labelX, action.rectTransform.anchoredPosition.y);
         }
     }

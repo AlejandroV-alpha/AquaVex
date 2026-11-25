@@ -12,6 +12,8 @@ Bóveda compartida con Codex. Abrir `docs/` en Obsidian y la raíz del repositor
 
 ## Estado real
 
+La [iconografía de frontend](UI_ASSET_SPEC.md#iconografía-de-frontend-etapa-261) aplica la familia aprobada Híbrido naval equilibrado. La etapa 2.6.1.2 normaliza su composición interna y verifica el centrado de Arena Naval y la escala compartida del pie del lobby. Los [perfiles reutilizables](Auditorias/UI_UX_Global/07_SISTEMA_VISUAL_PROPUESTO.md#perfiles-ópticos-del-frontend) y las [mediciones y capturas](Auditorias/UI_UX_Global/02_AUDITORIA_ICONOGRAFIA.md#normalización-óptica-2612) forman parte de la auditoría existente. La revisión visual sigue abierta.
+
 Punto de control en Git, rama `dev`: `22b4f1d — 22 feat: implement multiplayer lobby mode selection modal`. La etapa 2.5 integra la confirmación de salida por rol en el lobby de desarrollo. El [pulido localizado de 2.5.1](UI_ASSET_SPEC.md#pulido-localizado-del-modal-de-salida-etapa-251) cuenta con capturas limpias de ambos roles en Windows y está pendiente de revisión externa. Los resultados y pendientes figuran en [AV-01-14](TASKS.md#experiencia-de-usuario--frontend-profesional).
 
 Photon Fusion 2.1.4 Stable, build 2500, en Host/Client. La evidencia previa de MPPM en TASKS registra sala privada por código, ingreso y reconexión de Client, lobby temporal sincronizado e inicio 1 vs 1 condicionado por equipos y disponibilidad. Host y Client cargaron NavalArena con un barco por jugador e Input Authority individual. Volvieron a la misma sala, limpiaron los barcos y jugaron una segunda ronda con el mismo NetworkRunner. La salida voluntaria de Client conserva la sala. La salida del Host cierra la sesión y devuelve al cliente a Frontend.

@@ -34,7 +34,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 28, y: -23}
+  m_AnchoredPosition: {x: 28.0000, y: -22.9995}
   m_SizeDelta: {x: 30, y: 30}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &8486899670731659778
@@ -54,9 +54,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 114946106191514083}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 28ee53bc69cca804aa135c60809a2f50, type: 3}
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::AquaVex.UI.Frontend.LobbyModeDecoration
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.22352941, g: 0.88235295, b: 0.9529412, a: 1}
   m_RaycastTarget: 0
@@ -65,7 +65,16 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  part: 5
+  m_Sprite: {fileID: 21300000, guid: fa3d89d70ae013540aac0d4a695274f1, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 1
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
 --- !u!1 &354178830417410913
 GameObject:
   m_ObjectHideFlags: 0
@@ -517,8 +526,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 94, y: -211}
-  m_SizeDelta: {x: 44, y: 44}
+  m_AnchoredPosition: {x: 92.8000, y: -208.7940}
+  m_SizeDelta: {x: 46.4000, y: 46.4000}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &5139506704592450652
 CanvasRenderer:
@@ -537,9 +546,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 638092443623984461}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 28ee53bc69cca804aa135c60809a2f50, type: 3}
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::AquaVex.UI.Frontend.LobbyModeDecoration
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.9607843, g: 0.972549, b: 0.9882353, a: 1}
   m_RaycastTarget: 0
@@ -548,7 +557,16 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  part: 4
+  m_Sprite: {fileID: 21300000, guid: 5f02336a81f45e14a99aa5e2ceaef907, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 1
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
 --- !u!1 &1013191427134095948
 GameObject:
   m_ObjectHideFlags: 0
@@ -1459,8 +1477,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 94, y: -211}
-  m_SizeDelta: {x: 44, y: 44}
+  m_AnchoredPosition: {x: 94.4222, y: -209.6880}
+  m_SizeDelta: {x: 43.1621, y: 43.1621}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &8316161673545572683
 CanvasRenderer:
@@ -1479,9 +1497,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 2582740574120694785}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 28ee53bc69cca804aa135c60809a2f50, type: 3}
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::AquaVex.UI.Frontend.LobbyModeDecoration
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.9607843, g: 0.972549, b: 0.9882353, a: 1}
   m_RaycastTarget: 0
@@ -1490,7 +1508,16 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  part: 3
+  m_Sprite: {fileID: 21300000, guid: 5d0d6c73e7fc46045baa76b77f02c3df, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 1
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
 --- !u!1 &2669752752451192407
 GameObject:
   m_ObjectHideFlags: 0
@@ -2544,8 +2571,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 94, y: -211}
-  m_SizeDelta: {x: 44, y: 44}
+  m_AnchoredPosition: {x: 92.8000, y: -208.7940}
+  m_SizeDelta: {x: 46.4000, y: 46.4000}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &3863750691052211599
 CanvasRenderer:
@@ -2564,9 +2591,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 4768399961563548366}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 28ee53bc69cca804aa135c60809a2f50, type: 3}
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::AquaVex.UI.Frontend.LobbyModeDecoration
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.9607843, g: 0.972549, b: 0.9882353, a: 1}
   m_RaycastTarget: 0
@@ -2575,7 +2602,16 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  part: 4
+  m_Sprite: {fileID: 21300000, guid: 5f02336a81f45e14a99aa5e2ceaef907, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 1
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
 --- !u!1 &4770902387933025934
 GameObject:
   m_ObjectHideFlags: 0
@@ -3233,8 +3269,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 56.382812, y: -27.5}
-  m_SizeDelta: {x: 31, y: 26}
+  m_AnchoredPosition: {x: 51.8232, y: -21.9398}
+  m_SizeDelta: {x: 37.1193, y: 37.1193}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &4738905841163817256
 CanvasRenderer:
@@ -3253,9 +3289,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 5171062308268250066}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 28ee53bc69cca804aa135c60809a2f50, type: 3}
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::AquaVex.UI.Frontend.LobbyModeDecoration
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.8509804, g: 0.9372549, b: 0.9764706, a: 1}
   m_RaycastTarget: 0
@@ -3264,7 +3300,16 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  part: 6
+  m_Sprite: {fileID: 21300000, guid: 37e91b655fe998f40841b8c3f25b7e1c, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 1
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
 --- !u!1 &5280526926348779631
 GameObject:
   m_ObjectHideFlags: 0
@@ -3436,7 +3481,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 122.40582, y: -0}
+  m_AnchoredPosition: {x: 124.1085, y: -0.0000}
   m_SizeDelta: {x: 124, y: 81}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &7790206549185010399
@@ -3710,8 +3755,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 16.5, y: -16}
-  m_SizeDelta: {x: 32, y: 32}
+  m_AnchoredPosition: {x: 12.9995, y: -12.6520}
+  m_SizeDelta: {x: 39, y: 39}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &9178585031111805690
 CanvasRenderer:
@@ -3730,9 +3775,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 5919873620246569865}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 28ee53bc69cca804aa135c60809a2f50, type: 3}
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::AquaVex.UI.Frontend.LobbyModeDecoration
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.7137255, g: 0.9843137, b: 1, a: 1}
   m_RaycastTarget: 0
@@ -3741,7 +3786,16 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  part: 2
+  m_Sprite: {fileID: 21300000, guid: 0b049b31ef6184447b2067b7dd3abc46, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 1
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
 --- !u!1 &5983763879490554454
 GameObject:
   m_ObjectHideFlags: 0
@@ -4211,7 +4265,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 103.67224, y: -0}
+  m_AnchoredPosition: {x: 105.0418, y: -0.0000}
   m_SizeDelta: {x: 156, y: 81}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &6293193689573286864
@@ -4348,8 +4402,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 620, y: -25}
-  m_SizeDelta: {x: 64, y: 26}
+  m_AnchoredPosition: {x: 614, y: 0}
+  m_SizeDelta: {x: 76, y: 76}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &678996556327198595
 CanvasRenderer:
@@ -4368,9 +4422,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 6939331417018829792}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 28ee53bc69cca804aa135c60809a2f50, type: 3}
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::AquaVex.UI.Frontend.LobbyModeDecoration
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.07450981, g: 0.8509804, b: 0.972549, a: 1}
   m_RaycastTarget: 0
@@ -4379,7 +4433,16 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  part: 1
+  m_Sprite: {fileID: 21300000, guid: bc9dc1fe1f7432b498ae29a613327aff, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 1
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
 --- !u!1 &7143634177005136416
 GameObject:
   m_ObjectHideFlags: 0
@@ -4763,8 +4826,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 65.35724, y: -23.5}
-  m_SizeDelta: {x: 40, y: 34}
+  m_AnchoredPosition: {x: 58.7761, y: -16.5946}
+  m_SizeDelta: {x: 50.1622, y: 50.1622}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &8448487688570703850
 CanvasRenderer:
@@ -4783,9 +4846,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 7540003900541730616}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 28ee53bc69cca804aa135c60809a2f50, type: 3}
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::AquaVex.UI.Frontend.LobbyModeDecoration
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.07450981, g: 0.8509804, b: 0.972549, a: 1}
   m_RaycastTarget: 0
@@ -4794,7 +4857,16 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  part: 7
+  m_Sprite: {fileID: 21300000, guid: 634b1f3da110ae34bb0105bcc132638c, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 1
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
 --- !u!1 &7728967988092564263
 GameObject:
   m_ObjectHideFlags: 0

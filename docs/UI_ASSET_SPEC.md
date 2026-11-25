@@ -369,6 +369,16 @@ Las nuevas geometrías y el reflejo pertenecen a los perfiles de salida. Las com
 
 Medición de Game View a 1920 × 1080 por contraste de píxel: títulos de 34 a 37 px visibles, preguntas de 41 a 45 px y etiquetas de acción de 30 a 35 px. El cuerpo ámbar de la advertencia pasa de unos 102 × 89 a 110 × 93 px. La descripción mide 27 px visibles en Host y 29 en Client, con contraste de aproximadamente 16.3:1 entre glifo opaco y fondo en ambas variantes.
 
+### Iconografía de frontend (etapa 2.6.1)
+
+La familia aprobada Híbrido naval equilibrado usa maestros PNG blancos con alfa real. El perfil de importación es Sprite 2D, Single, Full Rect, 100 PPU, pivot central, sRGB, alfa de origen con Alpha Is Transparency, sin lectura, mipmaps ni Crunch, Bilinear, Clamp, anisotropía 1 y máximo 128 sin compresión. Los 32 PNG conformes se verificaron como RGBA32 de 128 × 128 en Unity. Los overrides de Windows desactivados heredan el perfil por defecto.
+
+Los iconos se presentan mediante Image Simple con Preserve Aspect y sin raycast. Selección de equipo, grupos y ocupación usan el mismo PlayersIcon. El Host usa PowerIcon y el Client LeaveRoomIcon. La vista selecciona los sprites de disponibilidad a partir del estado que ya recibía del lobby. Los halos de los paneles, el fundido naval y las capas estructurales siguen dibujándose con sus componentes previos.
+
+El [registro por recurso y estado](Auditorias/UI_UX_Global/02_AUDITORIA_ICONOGRAFIA.md#integración-de-iconografía-261) contiene los GUID, cajas de tinta y asignaciones. En 2.6.1.1 CopyCodeIcon pasa a 128 × 128 RGBA blanco y sustituye al eslabón de Copiar código. Unity verificó los 33 sprites. Los tres cheurones afectados recuperan el cian local #49DFEC. Los avisos principales de salida comparten halo ámbar procedural detrás de WarningIcon. El signo de error y las diagonales de Unirse siguen incorporados a sus placas y necesitan variantes de placa sin marcas para poder migrarse. [Mediciones y comparativas](Auditorias/UI_UX_Global/02_AUDITORIA_ICONOGRAFIA.md#correcciones-finales-2611).
+
+En 2.6.1.2 las cajas internas se ajustaron según los límites alfa de los sprites y los glifos visibles de TMP en Game View. El mapa centra el ancla y ambos textos sobre un solo eje, con 24 px entre elementos. Los iconos principales del pie del lobby comparten 40 px visibles de altura y los títulos de Ajustes y Controles comparten 39 px. INTERFAZ utiliza las franjas de sección con 12 px de separación visible. Las medidas corresponden al lienzo de 1920 × 1080 y se validó su escalado a 1366 × 768. [Perfiles y excepciones](Auditorias/UI_UX_Global/07_SISTEMA_VISUAL_PROPUESTO.md#perfiles-ópticos-del-frontend).
+
 ## 8. Criterios de aceptación visual y técnica
 
 - Identidad Low Poly Sci-Fi Naval coherente; no fotorealismo, cyberpunk genérico, texturas metálicas realistas ni plantilla administrativa. Arte original o IA, sin assets prefabricados externos.

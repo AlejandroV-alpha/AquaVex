@@ -1,0 +1,12 @@
+# Plan incremental
+
+| Fase | Objetivo y componentes | Dependencia | Riesgo | Esfuerzo | Aceptación y evidencia |
+| --- | --- | --- | --- | --- | --- |
+| 1. Aprobar semántica | Decidir copiar, salida individual y conexión | Revisión de recortes | Bajo | Bajo | Decisión explícita por concepto y muestras nativas |
+| 2. Iconos | Adoptar X, cancelación y apagado existentes. Prototipar copiar en geometría | 1 | Bajo–medio | Bajo | Iconos reconocibles con y sin rótulo; mismo raycast y acción |
+| 3. Botones | Compartir perfiles de confirmación y navegación donde rindan beneficio | 2 | Medio | Medio | Capturas de los seis estados; no variar hitbox, foco ni tamaño contextual |
+| 4. Placas | Compartir recorte, borde y reflexión donde el perímetro coincida | 3 | Medio | Medio | Marcos continuos y decoración acotada. Capturas diferenciales por modal |
+| 5. Tokens | Centralizar equivalencias comprobadas de color, fuente y halo | 3–4 | Medio | Medio | Contraste local medido y texto sin corte |
+| 6. Regresión | Bootstrap, frontend, 1v1/2v2/3v3, Host y Client, errores y foco | 2–5 | Medio | Medio | Ambas resoluciones, evidencia natural y de sesión real, pruebas EditMode y build Windows |
+
+Indispensable para esta propuesta: resolver Copiar código y preservar la lectura de los estados. Ajustes de halos, puerta de salida, rediseño de ancla y convergencia total de botones son opcionales. No iniciar una migración masiva de widgets. Desplegar cada cambio por pantalla y cotejar el resto antes de compartirlo.

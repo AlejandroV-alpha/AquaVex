@@ -10,6 +10,10 @@ Every visual element must belong to one coherent 3D low-poly sci-fi naval
 world. The direction supports readable PvP action, tactical risk, and the
 individual development scope defined by the [current GDD](GDD_AquaVex_v0.2.md), §§1, 10 and 12.
 
+## Frontend icon family
+
+The approved Híbrido naval equilibrado family uses white alpha masks for functional pictograms and contextual tint in Unity. Naval identity comes from the angular geometry, team emblems and map anchor. Use distinct shapes for confirming, readiness, warning, error, shutdown and leaving a room. Keep illumination on the UI components. The [frontend asset specification](UI_ASSET_SPEC.md#iconografía-de-frontend-etapa-261) records the import profile and its current coverage.
+
 ## Shape and silhouettes
 
 - Use angular, economical geometry with recognizable silhouettes.

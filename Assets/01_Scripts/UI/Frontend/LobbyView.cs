@@ -20,6 +20,11 @@ namespace AquaVex.UI.Frontend
         [SerializeField] private TMP_Text[] seatLabels;
         [SerializeField] private LobbyPlayerRow[] rows;
         [SerializeField] private Button[] controls;
+        [SerializeField] private Sprite readyIcon;
+        [SerializeField] private Sprite returnIcon;
+        [SerializeField] private Sprite warningIcon;
+        [SerializeField] private Sprite powerIcon;
+        [SerializeField] private Sprite leaveIcon;
 
         private readonly LobbySeat[] displayed = new LobbySeat[6];
         private Button focusBeforeRequest;
@@ -289,6 +294,19 @@ namespace AquaVex.UI.Frontend
             ShowTeamSelector(TeamB.transform, display.LocalTeam == 2, display.TeamBFull, display.CanAct, LobbyPalette.TeamB, new Color32(48, 29, 19, 255));
             Button modeAction = controls[5];
             Button leave = controls[6];
+            var leavePictogram = leave.transform.Find("LobbyPictogram").GetComponent<Image>();
+            leavePictogram.sprite = leaveIcon;
+            if (display.Host)
+            {
+                leavePictogram.sprite = powerIcon;
+            }
+            // The door has one extra pixel on the right in the source alpha bounds.
+            float leaveX = 31f;
+            if (!display.Host)
+            {
+                leaveX -= 0.15f;
+            }
+            Bounds(leavePictogram.rectTransform, leaveX, 15.5f, 39.5f, 39.5f);
             modeAction.gameObject.SetActive(display.Host);
             modeAction.interactable = !previewActive && display.Host && display.CanAct;
             leave.interactable = !previewActive && display.CanAct;
@@ -312,43 +330,50 @@ namespace AquaVex.UI.Frontend
             StartMatch.gameObject.SetActive(display.Host);
             wait.gameObject.SetActive(waiting);
             footer.Find("ActionDivider").gameObject.SetActive(display.Host || waiting);
-            SetAction(StartMatch.transform, display.Host && display.CanStart, LobbyPalette.Cyan, LobbyPalette.StartFill, LobbyGlyph.Shape.Play, 1f);
-            LobbyGlyph.Shape icon = LobbyGlyph.Shape.Check;
+            SetAction(StartMatch.transform, display.Host && display.CanStart, LobbyPalette.Cyan, LobbyPalette.StartFill, 1f, true);
+            Sprite icon = readyIcon;
             Color accent = LobbyPalette.Ready;
             Color fill = LobbyPalette.ReadyFill;
             TMP_Text label = Label(Ready.transform, "Label");
             label.text = "ESTOY LISTO";
             if (display.LocalReady)
             {
-                icon = LobbyGlyph.Shape.Return;
+                icon = returnIcon;
                 accent = LobbyPalette.Cyan;
                 fill = LobbyPalette.CancelFill;
                 label.text = "CANCELAR LISTO";
             }
-            SetAction(Ready.transform, display.CanReady, accent, fill, icon, 0.83f);
-            CenterPair(label, (RectTransform)Ready.transform.Find("LobbyPictogram"), 48, 24, 237, 98, 360);
+            SetAction(Ready.transform, display.CanReady, accent, fill, 0.83f, false);
+            Ready.transform.Find("LobbyPictogram").GetComponent<Image>().sprite = icon;
+            Rect readyInk = new Rect(10f, 10f, 108f, 108f);
+            if (display.LocalReady)
+            {
+                readyInk = new Rect(12f, 11f, 101f, 104f);
+            }
+            CenterFooterPair(label, (RectTransform)Ready.transform.Find("LobbyPictogram"), readyInk, 237, 360);
             if (waiting)
             {
-                CenterPair(Label(wait, "Label"), (RectTransform)wait.Find("Clock"), 44, 22, 324, 98, 491);
+                CenterFooterPair(Label(wait, "Label"), (RectTransform)wait.Find("Clock"),
+                    new Rect(10f, 10f, 108f, 108f), 324, 491);
             }
             Transform plate = footer.Find("Message");
             TMP_Text message = Label(plate, "Label");
             message.text = display.Message;
-            var mark = plate.Find("StateIcon").GetComponent<LobbyGlyph>();
+            var mark = plate.Find("StateIcon").GetComponent<Image>();
             var background = plate.GetComponent<AngularPanel>();
             accent = LobbyPalette.Warning;
             background.color = LobbyPalette.WarningFill;
-            mark.Pictogram = LobbyGlyph.Shape.Warning;
+            mark.sprite = warningIcon;
             if (display.CanStart)
             {
                 accent = LobbyPalette.Ready;
                 background.color = LobbyPalette.ConfirmationFill;
-                mark.Pictogram = LobbyGlyph.Shape.Check;
+                mark.sprite = readyIcon;
             }
             background.EdgeColor = accent;
             background.GlowStrength = 0.81f;
             mark.color = accent;
-            plate.Find("Diagonal").GetComponent<LobbyGlyph>().color = accent;
+            plate.Find("Diagonal").GetComponent<Image>().color = accent;
             CenterPair(message, mark.rectTransform, 42, 20, 477, 76, 749);
         }
 
@@ -453,8 +478,41 @@ namespace AquaVex.UI.Frontend
             Bounds(rect, left + iconSize + gap - label.textBounds.min.x, 0, labelWidth, height);
         }
 
+        /// <summary>Aligns footer pairs using the authored alpha bounds and visible TMP glyphs.</summary>
+        private static void CenterFooterPair(TMP_Text label, RectTransform icon, Rect ink, float center, float labelWidth)
+        {
+            const float height = 98f;
+            const float opticalHeight = 40f;
+            const float gap = 24f;
+            RectTransform rect = label.rectTransform;
+            Bounds(rect, 0, 0, labelWidth, height);
+            label.ForceMeshUpdate();
+            Vector2 min = new Vector2(float.PositiveInfinity, float.PositiveInfinity);
+            Vector2 max = new Vector2(float.NegativeInfinity, float.NegativeInfinity);
+            TMP_TextInfo text = label.textInfo;
+            for (int i = 0; i < text.characterCount; i++)
+            {
+                TMP_CharacterInfo glyph = text.characterInfo[i];
+                if (glyph.isVisible)
+                {
+                    min = Vector2.Min(min, glyph.bottomLeft);
+                    max = Vector2.Max(max, glyph.topRight);
+                }
+            }
+            if (float.IsInfinity(min.x))
+            {
+                return;
+            }
+            float scale = opticalHeight / ink.height;
+            float opaqueWidth = ink.width * scale;
+            float left = center - (opaqueWidth + gap + max.x - min.x) * 0.5f;
+            float top = -(min.y + max.y) * 0.5f - ink.center.y * scale;
+            Bounds(icon, left - ink.x * scale, top, 128f * scale, 128f * scale);
+            Bounds(rect, left + opaqueWidth + gap - min.x, 0, labelWidth, height);
+        }
+
         /// <summary>Applies the palette for a single available or disabled footer action.</summary>
-        private static void SetAction(Transform action, bool enabled, Color accent, Color fill, LobbyGlyph.Shape shape, float glow)
+        private static void SetAction(Transform action, bool enabled, Color accent, Color fill, float glow, bool emphasizeIcon)
         {
             action.GetComponent<Button>().interactable = enabled;
             Color labelColor = LobbyPalette.Text;
@@ -466,20 +524,19 @@ namespace AquaVex.UI.Frontend
                 glow = 0f;
             }
             var plate = action.Find("LobbyPlate").GetComponent<AngularPanel>();
-            var icon = action.Find("LobbyPictogram").GetComponent<LobbyGlyph>();
+            var icon = action.Find("LobbyPictogram").GetComponent<Image>();
             plate.EdgeColor = accent;
             plate.GlowStrength = glow;
             plate.color = fill;
-            icon.Pictogram = shape;
             icon.color = accent;
-            if (enabled && shape == LobbyGlyph.Shape.Play)
+            if (enabled && emphasizeIcon)
             {
                 icon.color = LobbyPalette.Text;
             }
             Transform chevron = action.Find("LobbyChevron");
             if (chevron != null)
             {
-                chevron.GetComponent<LobbyGlyph>().color = accent;
+                chevron.GetComponent<Image>().color = accent;
             }
             Transform divider = action.Find("IconDivider");
             if (divider != null)
