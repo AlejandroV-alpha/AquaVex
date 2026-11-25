@@ -13,7 +13,6 @@ namespace AquaVex.UI.Frontend
 
         private static readonly float[] FadeStops = { 0f, 0.04f, 0.11f, 0.18f, 0.55f, 0.70f, 0.85f, 0.97f, 1f };
         private static readonly float[] FadeOpacity = { 1f, 1f, 0.22f, 0f, 0f, 0.30f, 0.75f, 1f, 1f };
-        private static readonly Color32 Navy = new Color32(6, 27, 45, 255);
         private static readonly Vector2[] WarningContour = BuildWarningContour();
         private Rect bounds;
 
@@ -80,9 +79,9 @@ namespace AquaVex.UI.Frontend
         /// <summary>Draws the warning falloff around the sprite without a second pictogram.</summary>
         private void DrawExitWarningHalo(VertexHelper mesh)
         {
-            Color inner = new Color32(255, 186, 32, 0);
-            Color rim = new Color32(255, 186, 32, 102);
-            Color soft = new Color32(255, 186, 32, 35);
+            Color inner = WarningTint(0);
+            Color rim = WarningTint(102);
+            Color soft = WarningTint(35);
             for (int index = 0; index < WarningContour.Length; index++)
             {
                 int next = (index + 1) % WarningContour.Length;
@@ -100,11 +99,11 @@ namespace AquaVex.UI.Frontend
         private void DrawExitWarning(VertexHelper mesh)
         {
             Color fill = new Color32(59, 44, 18, 255);
-            Color edge = new Color32(255, 186, 32, 255);
+            Color edge = LobbyPalette.Warning;
             Color highlight = new Color32(255, 227, 122, 255);
-            Color near = new Color32(255, 186, 32, 110);
-            Color falloff = new Color32(255, 186, 32, 42);
-            Color clear = new Color32(255, 186, 32, 0);
+            Color near = WarningTint(110);
+            Color falloff = WarningTint(42);
+            Color clear = WarningTint(0);
             Vector2 center = new Vector2(58f, 67f);
             for (int index = 0; index < WarningContour.Length; index++)
             {
@@ -122,6 +121,14 @@ namespace AquaVex.UI.Frontend
             Color punctuation = new Color32(255, 203, 56, 255);
             Stroke(mesh, new Vector2(58f, 38f), new Vector2(58f, 58f), 10f, punctuation);
             Circle(mesh, new Vector2(58f, 76f), 6f, 6f, punctuation);
+        }
+
+        /// <summary>Sets the opacity of the warning accent without changing its hue.</summary>
+        private static Color32 WarningTint(byte opacity)
+        {
+            Color32 tint = LobbyPalette.Warning;
+            tint.a = opacity;
+            return tint;
         }
 
         /// <summary>Samples the rounded corners of the warning triangle in clockwise order.</summary>
@@ -198,20 +205,20 @@ namespace AquaVex.UI.Frontend
             {
                 float start = FadeStops[i] * h;
                 float end = FadeStops[i + 1] * h;
-                Color upper = Navy;
+                Color upper = LobbyPalette.ModeModalNavy;
                 upper.a = FadeOpacity[i];
-                Color lower = Navy;
+                Color lower = LobbyPalette.ModeModalNavy;
                 lower.a = FadeOpacity[i + 1];
                 Quad(mesh, new Vector2(0, start), new Vector2(5, start), new Vector2(5, end),
-                    new Vector2(0, end), Navy, Navy, Navy, Navy);
+                    new Vector2(0, end), LobbyPalette.ModeModalNavy, LobbyPalette.ModeModalNavy, LobbyPalette.ModeModalNavy, LobbyPalette.ModeModalNavy);
                 Quad(mesh, new Vector2(5, start), new Vector2(38, start), new Vector2(38, end),
-                    new Vector2(5, end), Navy, upper, lower, Navy);
+                    new Vector2(5, end), LobbyPalette.ModeModalNavy, upper, lower, LobbyPalette.ModeModalNavy);
                 Quad(mesh, new Vector2(38, start), new Vector2(w - 38, start), new Vector2(w - 38, end),
                     new Vector2(38, end), upper, upper, lower, lower);
                 Quad(mesh, new Vector2(w - 38, start), new Vector2(w - 5, start), new Vector2(w - 5, end),
-                    new Vector2(w - 38, end), upper, Navy, Navy, lower);
+                    new Vector2(w - 38, end), upper, LobbyPalette.ModeModalNavy, LobbyPalette.ModeModalNavy, lower);
                 Quad(mesh, new Vector2(w - 5, start), new Vector2(w, start), new Vector2(w, end),
-                    new Vector2(w - 5, end), Navy, Navy, Navy, Navy);
+                    new Vector2(w - 5, end), LobbyPalette.ModeModalNavy, LobbyPalette.ModeModalNavy, LobbyPalette.ModeModalNavy, LobbyPalette.ModeModalNavy);
             }
         }
 

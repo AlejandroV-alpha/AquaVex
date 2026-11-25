@@ -7,6 +7,7 @@ namespace AquaVex.UI.Frontend
     {
         public static readonly Color32 Panel = new Color32(0x07, 0x1D, 0x30, 255);
         public static readonly Color32 SecondaryPanel = new Color32(0x0C, 0x29, 0x40, 255);
+        internal static readonly Color32 ModeModalNavy = new Color32(0x06, 0x1B, 0x2D, 255);
         public static readonly Color32 TeamA = new Color32(0x35, 0xA8, 0xF5, 255);
         public static readonly Color32 Cyan = new Color32(0x13, 0xD9, 0xF8, 255);
         public static readonly Color32 TeamB = new Color32(0xFF, 0xA2, 0x1B, 255);

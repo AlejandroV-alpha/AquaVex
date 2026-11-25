@@ -22,7 +22,7 @@ Medidas de diseño a 1920 × 1080. Para Sprite Simple con Preserve Aspect, proye
 | Indicadores informativos | 31 px para Candado y Modo, 23,56 px para conexión | Centrar sobre cada rótulo. El tridente de los equipos mide 33,25 × 32,36 px y deja 17,59 px antes del título. |
 | Indicadores individuales | 25,31 px para Listo/No listo, 32,81 px para plaza libre, 12,55 px para corona de fila | Disponibilidad con 11,76 px de separación y centro fijo entre estados. Plaza libre centrada en el marco y corona en la esquina del retrato para conservar su función de insignia. |
 | Iconos destacados | 91,95 × 93,63 px ancla, 103,66 × 93,97 px advertencia | Ancla y dos textos sobre el mismo eje con intervalos de 24 px y márgenes verticales de 76,29 px. Advertencia centrada respecto al bloque informativo con el halo ámbar existente. |
-| Decoraciones | Franjas de 16,16 px y chevrón de Crear de 31 px | Mantener el tintado local y los márgenes del perfil. Los remates de las placas aprobadas de Unirse siguen formando parte de sus sprites. |
+| Decoraciones | Franjas de sección de 16,16 px y chevrón de Crear de 31 px | Mantener el tintado local y los márgenes del perfil. Desde 2.6.2.2, Unirse usa HeadingStripes y ErrorIcon como capas independientes de las placas limpias. |
 
 En 1366 × 768 el CanvasScaler proyecta estas medidas al 71 % aproximadamente. La [auditoría iconográfica](02_AUDITORIA_ICONOGRAFIA.md#normalización-óptica-2612) contiene los valores antes y después y las evidencias de la etapa.
 
@@ -47,3 +47,7 @@ Para HUD, inventario y fabricación se pueden reutilizar los roles, el contraste
 - **Modales.** LobbyModePlate conserva recortes específicos para modalidad y salida. LobbyModeDecoration conserva sus remates y el halo de advertencia. Unirse preserva el marco PNG asimétrico. Sus placas de título y error usan superficies limpias con marcas independientes.
 
 Reutilizar la relación superficie, bisel y borde en HUD, inventario y fabricación según sus propias escalas. [Auditoría de paneles](03_AUDITORIA_BOTONES_Y_PANELES.md#paneles-y-placas-2622).
+
+## Tipografía, color e iluminación
+
+Consultar los [perfiles medidos](04_TIPOGRAFIA_COLOR_E_ILUMINACION.md#perfiles-verificados-en-263) para reutilizar semántica, jerarquía y contraste. El tamaño nominal depende de la caja y se verifica con glifos reales. La fuente SemiCondensed de las descripciones de salida conserva sus dos ajustes ópticos. El navy del marco y fundido de Modalidad comparte token y el halo de advertencia hereda el color de su rol conservando su caída. La curva de 10 px se comparte únicamente entre las confirmaciones activas, la tarjeta seleccionada y el tratamiento activo compatible del modal. Los controles mate, los biseles de Ajustes y los brillos incluidos en PNG mantienen sus perfiles.

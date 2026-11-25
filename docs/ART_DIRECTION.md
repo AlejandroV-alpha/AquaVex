@@ -14,6 +14,8 @@ individual development scope defined by the [current GDD](GDD_AquaVex_v0.2.md), 
 
 The approved Híbrido naval equilibrado family uses white alpha masks for functional pictograms and contextual tint in Unity. Naval identity comes from the angular geometry, team emblems and map anchor. Use distinct shapes for confirming, readiness, warning, error, shutdown and leaving a room. Keep illumination on the UI components. The [frontend asset specification](UI_ASSET_SPEC.md#iconografía-de-frontend-etapa-261) records the import profile and its current coverage.
 
+Use the [measured frontend profiles](Auditorias/UI_UX_Global/04_TIPOGRAFIA_COLOR_E_ILUMINACION.md#perfiles-verificados-en-263) for hierarchy, semantic color and halo falloff. Use local surface samples to check contrast on gradients or composite backgrounds. Preserve the upper reflection and bevel depth on legacy navigation and configuration plates. Apply the active halo only to its existing confirmation and selection roles.
+
 ## Shape and silhouettes
 
 - Use angular, economical geometry with recognizable silhouettes.

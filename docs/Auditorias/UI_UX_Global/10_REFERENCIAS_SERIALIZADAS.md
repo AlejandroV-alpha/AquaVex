@@ -365,6 +365,8 @@ Inventario de los prefabs de Frontend en 72353c2. SizeDelta es la caja declarada
 
 ## TMP
 
+El inventario de 2.6.3 cuenta 85 componentes con campos TMP serializados en los prefabs de Frontend, incluidos los de ControlBindingsText. La tabla siguiente conserva la instantánea histórica. Para auditar la configuración actual se usa el [TSV de 2.6.3](<C:/Users/aleja/.codex/visualizations/2026/11/05/01a1aa36-5800-7b63-886d-50047978f67e/AquaVex263/Inventario_TMP.tsv>).
+
 | Prefab | Ruta | Texto inicial | Fuente | Tamaño | Estilo | Auto Size | Espaciado | Alineación H/V | Color |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | AngularMenuButton | AngularMenuButton/Label | Crear sala privada | BarlowCondensed-ExtraBoldItalic SDF | 41 | 0 | 0 | 0 | 1/512 | {r: 0.92549, g: 0.960784, b: 1, a: 1} |

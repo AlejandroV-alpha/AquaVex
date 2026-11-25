@@ -387,6 +387,10 @@ Cancelar de Modalidad y Salida comparte el acabado secundario de LobbyModePlate 
 
 En Unirse, `JoinTitlePlateClean.png` y `ModalErrorPlateClean.png` mantienen las cajas, biseles y degradados de los originales. HeadingStripes y ErrorIcon son imágenes de presentación tintadas sin raycast. La diagonal que separa el icono de ingreso y el título sigue formando parte de la placa asimétrica. Consulta de controles dispone los bindings reales en filas de 60 px y dos columnas. [Perfiles y excepciones](Auditorias/UI_UX_Global/07_SISTEMA_VISUAL_PROPUESTO.md#perfiles-de-paneles-y-placas).
 
+### Tipografía, color e iluminación (etapa 2.6.3)
+
+Conservar Barlow Condensed ExtraBold Italic SDF para jerarquía de titulares y acciones y Barlow SemiCondensed Regular SDF para lectura continua. Las medidas nominales, alturas visibles y excepciones se recogen en la [auditoría tipográfica](Auditorias/UI_UX_Global/04_TIPOGRAFIA_COLOR_E_ILUMINACION.md#perfiles-verificados-en-263). LobbyPalette comparte #061B2D entre Modalidad y el fundido naval y #FFBA20 con el halo ámbar. Se conservan la caída de 10 px del halo activo, 5 px de Cancelar y X, y 7,5 px del bisel de los botones de Ajustes y Controles.
+
 ## 8. Criterios de aceptación visual y técnica
 
 - Identidad Low Poly Sci-Fi Naval coherente; no fotorealismo, cyberpunk genérico, texturas metálicas realistas ni plantilla administrativa. Arte original o IA, sin assets prefabricados externos.

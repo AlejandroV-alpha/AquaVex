@@ -413,10 +413,16 @@ namespace AquaVex.UI.Frontend
         {
             Color tint = LobbyPalette.Panel;
             tint.a = 0.46f;
+            float topOfShade = 0.74f;
+            if (shape == Shape.TeamHeaderB)
+            {
+                tint.a = 0.59f;
+                topOfShade = 0.83f;
+            }
             Color clear = new Color(tint.r, tint.g, tint.b, 0f);
             AddShadeSpan(mesh, 0.15f, 0.30f, clear, tint, clear);
-            AddShadeSpan(mesh, 0.30f, 0.74f, tint, tint, clear);
-            AddShadeSpan(mesh, 0.74f, 0.91f, tint, clear, clear);
+            AddShadeSpan(mesh, 0.30f, topOfShade, tint, tint, clear);
+            AddShadeSpan(mesh, topOfShade, 0.91f, tint, clear, clear);
         }
 
         /// <summary>Extends a team text shade with a fade at both horizontal ends.</summary>

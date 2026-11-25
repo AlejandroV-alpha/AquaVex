@@ -12,7 +12,6 @@ namespace AquaVex.UI.Frontend
 
         [SerializeField] private Part part;
 
-        private static readonly Color32 Navy = new Color32(6, 27, 45, 255);
         private static readonly Color32 Steel = new Color32(11, 43, 67, 255);
         private static readonly Color32 Reflection = new Color32(168, 245, 255, 255);
         private static readonly Color32 Core = new Color32(196, 250, 255, 255);
@@ -97,10 +96,10 @@ namespace AquaVex.UI.Frontend
                     DrawCard(mesh);
                     break;
                 case Part.Title:
-                    DrawPlate(mesh, Steel, Navy, LobbyPalette.Cyan, 2f, 8f, 0.18f, 0.07f, false);
+                    DrawPlate(mesh, Steel, LobbyPalette.ModeModalNavy, LobbyPalette.Cyan, 2f, 8f, 0.18f, 0.07f, false);
                     break;
                 case Part.Close:
-                    DrawPlate(mesh, new Color32(8, 40, 60, 255), Navy, LobbyPalette.Cyan, 2f, 5f, 0.18f, 0.06f, false);
+                    DrawPlate(mesh, new Color32(8, 40, 60, 255), LobbyPalette.ModeModalNavy, LobbyPalette.Cyan, 2f, 5f, 0.18f, 0.06f, false);
                     break;
                 case Part.Information:
                     DrawPlate(mesh, new Color32(25, 72, 112, 255), new Color32(16, 43, 71, 255),
@@ -116,7 +115,7 @@ namespace AquaVex.UI.Frontend
                     DrawExitFrame(mesh);
                     break;
                 case Part.ExitTitle:
-                    DrawPlate(mesh, Steel, Navy, LobbyPalette.Cyan, 2f, 6f, 0.18f, 0.07f, false);
+                    DrawPlate(mesh, Steel, LobbyPalette.ModeModalNavy, LobbyPalette.Cyan, 2f, 6f, 0.18f, 0.07f, false);
                     break;
                 case Part.ExitCancel:
                     DrawSecondaryAction(mesh);
@@ -260,7 +259,7 @@ namespace AquaVex.UI.Frontend
             DrawHalo(mesh, LobbyPalette.Cyan, 9f, 0.20f, 0.08f);
             Ring(mesh, 0f, 2f, LobbyPalette.Cyan, LobbyPalette.Cyan);
             Ring(mesh, 2f, 5f, Steel, Steel);
-            Face(mesh, 5f, Navy, Navy);
+            Face(mesh, 5f, LobbyPalette.ModeModalNavy, LobbyPalette.ModeModalNavy);
 
             Color blue = LobbyPalette.TeamABand;
             Color orange = LobbyPalette.TeamB;
@@ -270,7 +269,7 @@ namespace AquaVex.UI.Frontend
             Trim(mesh, orange, new Vector2(855, 8), new Vector2(1122, 8), new Vector2(1113, 14), new Vector2(870, 14));
 
             Trim(mesh, orange, new Vector2(32, 1), new Vector2(62, 1), new Vector2(1, 85), new Vector2(1, 30));
-            Trim(mesh, Navy, new Vector2(33, 15), new Vector2(42, 15), new Vector2(23, 43), new Vector2(15, 43));
+            Trim(mesh, LobbyPalette.ModeModalNavy, new Vector2(33, 15), new Vector2(42, 15), new Vector2(23, 43), new Vector2(15, 43));
 
             Trim(mesh, blue, new Vector2(0, h - 35), new Vector2(56, h - 12), new Vector2(122, h - 1), new Vector2(30, h - 1));
             Trim(mesh, orange, new Vector2(85, h - 12), new Vector2(322, h - 12), new Vector2(309, h - 1), new Vector2(105, h - 1));
@@ -281,7 +280,7 @@ namespace AquaVex.UI.Frontend
             for (int index = 0; index < 6; index++)
             {
                 float x = w - 198 + index * 24f;
-                Trim(mesh, Navy, new Vector2(x, h - 17), new Vector2(x + 15f, h - 17),
+                Trim(mesh, LobbyPalette.ModeModalNavy, new Vector2(x, h - 17), new Vector2(x + 15f, h - 17),
                     new Vector2(x + 7f, h - 8), new Vector2(x - 8f, h - 8));
             }
             Reflect(mesh, 98f, 303f, 2f, Reflection);
@@ -324,7 +323,7 @@ namespace AquaVex.UI.Frontend
             Face(mesh, depth, top, bottom);
             Band(mesh, depth, depth, 80f, top, Color.Lerp(top, middle, 0.18f));
             Band(mesh, depth, 80f, 192f, middle, middle);
-            Band(mesh, depth, 192f, bounds.height - depth, bottom, Color.Lerp(bottom, Navy, 0.18f));
+            Band(mesh, depth, 192f, bounds.height - depth, bottom, Color.Lerp(bottom, LobbyPalette.ModeModalNavy, 0.18f));
             Band(mesh, depth, 192f, 193f, Alpha(edge, 0.20f), Alpha(edge, 0.20f));
             if (!blocked)
             {
