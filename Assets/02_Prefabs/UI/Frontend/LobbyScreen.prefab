@@ -2710,6 +2710,7 @@ RectTransform:
   - {fileID: 4911631842249517911}
   - {fileID: 1238249933760211702}
   - {fileID: 8661981984584910284}
+  - {fileID: 3433394460628937901}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -2768,6 +2769,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AquaVex.UI.Frontend.LobbyPresenter
   view: {fileID: 8364364889675659054}
   modeModal: {fileID: 6068877498232981582}
+  exitModal: {fileID: 630824986697492175}
 --- !u!1 &2229280069334615564
 GameObject:
   m_ObjectHideFlags: 0
@@ -9485,6 +9487,119 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 9127653539344246933}
   m_CullTransparentMesh: 1
+--- !u!1001 &293051339515601531
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 4159654600676141523}
+    m_Modifications:
+    - target: {fileID: 2826611429169765618, guid: 5ed0d9109761bf348855fc6950f70119, type: 3}
+      propertyPath: m_Name
+      value: LobbyExitModal
+      objectReference: {fileID: 0}
+    - target: {fileID: 3149422097870311126, guid: 5ed0d9109761bf348855fc6950f70119, type: 3}
+      propertyPath: m_Pivot.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3149422097870311126, guid: 5ed0d9109761bf348855fc6950f70119, type: 3}
+      propertyPath: m_Pivot.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3149422097870311126, guid: 5ed0d9109761bf348855fc6950f70119, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3149422097870311126, guid: 5ed0d9109761bf348855fc6950f70119, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3149422097870311126, guid: 5ed0d9109761bf348855fc6950f70119, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3149422097870311126, guid: 5ed0d9109761bf348855fc6950f70119, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3149422097870311126, guid: 5ed0d9109761bf348855fc6950f70119, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3149422097870311126, guid: 5ed0d9109761bf348855fc6950f70119, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3149422097870311126, guid: 5ed0d9109761bf348855fc6950f70119, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3149422097870311126, guid: 5ed0d9109761bf348855fc6950f70119, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3149422097870311126, guid: 5ed0d9109761bf348855fc6950f70119, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3149422097870311126, guid: 5ed0d9109761bf348855fc6950f70119, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3149422097870311126, guid: 5ed0d9109761bf348855fc6950f70119, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3149422097870311126, guid: 5ed0d9109761bf348855fc6950f70119, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3149422097870311126, guid: 5ed0d9109761bf348855fc6950f70119, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3149422097870311126, guid: 5ed0d9109761bf348855fc6950f70119, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3149422097870311126, guid: 5ed0d9109761bf348855fc6950f70119, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3149422097870311126, guid: 5ed0d9109761bf348855fc6950f70119, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3149422097870311126, guid: 5ed0d9109761bf348855fc6950f70119, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3149422097870311126, guid: 5ed0d9109761bf348855fc6950f70119, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 5ed0d9109761bf348855fc6950f70119, type: 3}
+--- !u!114 &630824986697492175 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 923241633108772020, guid: 5ed0d9109761bf348855fc6950f70119, type: 3}
+  m_PrefabInstance: {fileID: 293051339515601531}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5662d592371031949bfa1f0e995e997a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::AquaVex.UI.Frontend.LobbyExitModalPresenter
+--- !u!224 &3433394460628937901 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 3149422097870311126, guid: 5ed0d9109761bf348855fc6950f70119, type: 3}
+  m_PrefabInstance: {fileID: 293051339515601531}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &451700549944097128
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -32,15 +32,29 @@ namespace AquaVex.UI.Frontend
         internal Button Ready { get { return controls[3]; } }
         internal Button StartMatch { get { return controls[4]; } }
         internal Button ChangeMode { get { return controls[5]; } }
+        internal Button Leave { get { return controls[6]; } }
+        internal bool HasOpenModal { get { return modeModalOpen; } }
 
         /// <summary>Reserves keyboard focus for the mode modal and restores its opener on close.</summary>
         internal void SetModeModalOpen(bool open)
         {
+            SetModalOpen(open, ChangeMode);
+        }
+
+        /// <summary>Reserves focus for the exit modal and restores its opener on cancellation.</summary>
+        internal void SetExitModalOpen(bool open)
+        {
+            SetModalOpen(open, Leave);
+        }
+
+        /// <summary>Returns selection to an eligible opener when its modal closes.</summary>
+        private void SetModalOpen(bool open, Button opener)
+        {
             modeModalOpen = open;
             focusBeforeRequest = null;
-            if (!open && isActiveAndEnabled && ChangeMode.IsActive() && ChangeMode.IsInteractable())
+            if (!open && isActiveAndEnabled && opener.IsActive() && opener.IsInteractable())
             {
-                ChangeMode.Select();
+                opener.Select();
             }
         }
 
@@ -268,7 +282,7 @@ namespace AquaVex.UI.Frontend
             }
         }
 
-        /// <summary>Applies permissions and leaves future modal triggers disabled.</summary>
+        /// <summary>Applies permissions and positions the role-dependent room actions.</summary>
         private void ShowActions(LobbyDisplay display)
         {
             ShowTeamSelector(TeamA.transform, display.LocalTeam == 1, display.TeamAFull, display.CanAct, LobbyPalette.Cyan, LobbyPalette.SecondaryPanel);
@@ -277,7 +291,7 @@ namespace AquaVex.UI.Frontend
             Button leave = controls[6];
             modeAction.gameObject.SetActive(display.Host);
             modeAction.interactable = !previewActive && display.Host && display.CanAct;
-            leave.interactable = false;
+            leave.interactable = !previewActive && display.CanAct;
             Copy.interactable = !string.IsNullOrEmpty(display.Code);
             float copyY = -304;
             float leaveY = -397;

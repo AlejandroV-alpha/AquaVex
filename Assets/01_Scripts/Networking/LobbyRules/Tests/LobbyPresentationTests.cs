@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Reflection;
+using System.Threading.Tasks;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -198,7 +199,7 @@ namespace AquaVex.Networking.Tests
         [Test]
         public void PresenterRemovesListenersOnEveryDeactivation()
         {
-            string[] paths = { "RoomActions/SelectA", "RoomActions/SelectB", "RoomActions/ChangeMode", "RoomActions/CopyCode", "LobbyFooter/Ready", "LobbyFooter/Start" };
+            string[] paths = { "RoomActions/SelectA", "RoomActions/SelectB", "RoomActions/ChangeMode", "RoomActions/CopyCode", "RoomActions/Leave", "LobbyFooter/Ready", "LobbyFooter/Start" };
             AssertListenerLifecycle(instance.GetComponent(GetRuntimeType("LobbyPresenter")), paths);
         }
 
@@ -209,6 +210,77 @@ namespace AquaVex.Networking.Tests
             const string frame = "LobbyModeModal/Frame/";
             string[] paths = { frame + "Mode1", frame + "Mode2", frame + "Mode3", frame + "Apply", frame + "Cancel", frame + "Close" };
             Component presenter = Node("LobbyModeModal").GetComponent(GetRuntimeType("LobbyModeModalPresenter"));
+            AssertListenerLifecycle(presenter, paths);
+        }
+
+        /// <summary>Checks the approved modal text across consecutive role changes.</summary>
+        [Test]
+        public void ExitModalReplacesAllRoleTextOnReuse()
+        {
+            const string frame = "LobbyExitModal/Frame/";
+            Component exitView = Node("LobbyExitModal").GetComponent(GetRuntimeType("LobbyExitModalView"));
+            MethodInfo show = exitView.GetType().GetMethod("ShowRole", Members);
+            show.Invoke(exitView, new object[] { true });
+            Assert.That(Text(frame + "TitlePlate/Title"), Is.EqualTo("CERRAR LA SALA"));
+            Assert.That(Text(frame + "Question"), Is.EqualTo("¿Seguro que quieres cerrar la sala?"));
+            Assert.That(Text(frame + "Description"), Is.EqualTo("Eres el anfitrión. Si sales, la sala se cerrará para todos los jugadores."));
+            Assert.That(Text(frame + "Confirm/Action"), Is.EqualTo("CERRAR SALA"));
+            show.Invoke(exitView, new object[] { false });
+            Assert.That(Text(frame + "TitlePlate/Title"), Is.EqualTo("SALIR DE LA SALA"));
+            Assert.That(Text(frame + "Question"), Is.EqualTo("¿Seguro que quieres salir de la sala?"));
+            Assert.That(Text(frame + "Description"), Is.EqualTo("Saldrás de esta sala y volverás al menú principal."));
+            Assert.That(Text(frame + "Confirm/Action"), Is.EqualTo("SALIR"));
+        }
+
+        /// <summary>Checks safe focus order and the visual closing gate.</summary>
+        [Test]
+        public void ExitModalStartsWithCancelAndLocksAllControls()
+        {
+            const string frame = "LobbyExitModal/Frame/";
+            Transform modal = Node("LobbyExitModal");
+            Component modalNav = modal.GetComponent(GetRuntimeType("FrontendModal"));
+            var order = (Array)modalNav.GetType().GetField("focusOrder", Members).GetValue(modalNav);
+            Assert.That(((Component)order.GetValue(0)).transform, Is.EqualTo(Node(frame + "Cancel")));
+            Assert.That(((Component)order.GetValue(1)).transform, Is.EqualTo(Node(frame + "Confirm")));
+            Assert.That(((Component)order.GetValue(2)).transform, Is.EqualTo(Node(frame + "Close")));
+            Component exitView = modal.GetComponent(GetRuntimeType("LobbyExitModalView"));
+            exitView.GetType().GetMethod("ShowClosing", Members).Invoke(exitView, new object[] { true, true });
+            Assert.That(Text(frame + "Confirm/Action"), Is.EqualTo("CERRANDO SALA..."));
+            Assert.That(Interactable(frame + "Confirm"), Is.False);
+            Assert.That(Interactable(frame + "Cancel"), Is.False);
+            Assert.That(Interactable(frame + "Close"), Is.False);
+        }
+
+        /// <summary>Verifies duplicate confirmation and cancellation cannot replace a pending operation.</summary>
+        [Test]
+        public void ExitModalKeepsPendingCloseAndCleansExternalEnd()
+        {
+            Transform modal = Node("LobbyExitModal");
+            Component presenter = modal.GetComponent(GetRuntimeType("LobbyExitModalPresenter"));
+            Type type = presenter.GetType();
+            var pending = new TaskCompletionSource<bool>();
+            modal.gameObject.SetActive(true);
+            Set(presenter, "closing", pending.Task);
+            type.GetMethod("Confirm", Members).Invoke(presenter, null);
+            type.GetMethod("Cancel", Members).Invoke(presenter, null);
+            Assert.That(type.GetField("closing", Members).GetValue(presenter), Is.SameAs(pending.Task));
+            Assert.That(modal.gameObject.activeSelf, Is.True);
+            pending.SetResult(true);
+            type.GetMethod("Update", Members).Invoke(presenter, null);
+            Assert.That(modal.gameObject.activeSelf, Is.False);
+            modal.gameObject.SetActive(true);
+            type.GetMethod("Cancel", Members).Invoke(presenter, null);
+            Assert.That(modal.gameObject.activeSelf, Is.False);
+            Assert.That(type.GetField("closing", Members).GetValue(presenter), Is.Null);
+        }
+
+        /// <summary>Verifies repeated exit confirmations do not accumulate listeners.</summary>
+        [Test]
+        public void ExitModalRemovesListenersOnEveryClose()
+        {
+            const string frame = "LobbyExitModal/Frame/";
+            string[] paths = { frame + "Cancel", frame + "Confirm", frame + "Close" };
+            Component presenter = Node("LobbyExitModal").GetComponent(GetRuntimeType("LobbyExitModalPresenter"));
             AssertListenerLifecycle(presenter, paths);
         }
 

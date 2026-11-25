@@ -57,6 +57,10 @@ namespace AquaVex.UI.Frontend
         /// <summary>Toggles the debug panel and menu when F8 is pressed.</summary>
         private void Update()
         {
+            if (lobby != null && lobby.IsExitClosing)
+            {
+                return;
+            }
             if (debugPanel != null && debugPanel.HasActiveSession)
             {
                 showedSession = true;

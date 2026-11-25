@@ -8,7 +8,7 @@ namespace AquaVex.UI.Frontend
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class LobbyModePlate : MaskableGraphic, ISelectHandler, IDeselectHandler
     {
-        internal enum Part { Frame, Title, Card, Close, Information, Cancel, Apply }
+        internal enum Part { Frame, Title, Card, Close, Information, Cancel, Apply, ExitFrame, ExitTitle, ExitCancel, ExitConfirm }
 
         [SerializeField] private Part part;
 
@@ -113,6 +113,24 @@ namespace AquaVex.UI.Frontend
                 case Part.Apply:
                     DrawApply(mesh);
                     break;
+                case Part.ExitFrame:
+                    DrawExitFrame(mesh);
+                    break;
+                case Part.ExitTitle:
+                    DrawPlate(mesh, Steel, Navy, LobbyPalette.Cyan, 2f, 6f, 0.18f, 0.07f, false);
+                    break;
+                case Part.ExitCancel:
+                    DrawPlate(mesh, new Color32(25, 69, 103, 255), new Color32(12, 41, 65, 255),
+                        new Color32(164, 216, 255, 255), 2f, 5f, 0.18f, 0.07f, false);
+                    Reflect(mesh, 43f, bounds.width - 43f, 2f, new Color32(208, 233, 250, 255));
+                    if (focused && !blocked)
+                    {
+                        Reflect(mesh, 36f, bounds.width - 36f, 5f, Core);
+                    }
+                    break;
+                case Part.ExitConfirm:
+                    DrawExitConfirm(mesh);
+                    break;
             }
         }
 
@@ -121,12 +139,17 @@ namespace AquaVex.UI.Frontend
         {
             float w = bounds.width;
             float h = bounds.height;
-            if (part == Part.Title || part == Part.Cancel || part == Part.Apply || part == Part.Information)
+            if (part == Part.Title || part == Part.Cancel || part == Part.Apply || part == Part.Information ||
+                part == Part.ExitCancel || part == Part.ExitConfirm)
             {
                 float cut = 28f;
                 if (part == Part.Information)
                 {
                     cut = 24f;
+                }
+                else if (part == Part.ExitCancel || part == Part.ExitConfirm)
+                {
+                    cut = 30f;
                 }
                 count = 6;
                 outline[0] = new Vector2(cut, 0f);
@@ -147,6 +170,14 @@ namespace AquaVex.UI.Frontend
                 {
                     cut = 8f;
                 }
+                else if (part == Part.ExitFrame)
+                {
+                    cut = 32f;
+                }
+                else if (part == Part.ExitTitle)
+                {
+                    cut = 20f;
+                }
                 count = 8;
                 outline[0] = new Vector2(cut, 0f);
                 outline[1] = new Vector2(w - cut, 0f);
@@ -164,6 +195,53 @@ namespace AquaVex.UI.Frontend
                 Vector2 normalA = new Vector2(-before.y, before.x);
                 Vector2 normalB = new Vector2(-after.y, after.x);
                 inset[i] = (normalA + normalB) / (1f + Vector2.Dot(normalA, normalB));
+            }
+        }
+
+        /// <summary>Draws the exit frame and clips each accent against its own chamfers.</summary>
+        private void DrawExitFrame(VertexHelper mesh)
+        {
+            float w = bounds.width;
+            float h = bounds.height;
+            Color body = new Color32(6, 29, 48, 255);
+            Color orange = LobbyPalette.TeamB;
+            DrawActiveHalo(mesh, LobbyPalette.Cyan);
+            Ring(mesh, 0f, 2f, LobbyPalette.Cyan, LobbyPalette.Cyan);
+            Ring(mesh, 2f, 3f, Core, Core);
+            Face(mesh, 3f, body, body);
+            Trim(mesh, orange, new Vector2(30, 1), new Vector2(71, 1), new Vector2(1, 85), new Vector2(1, 28));
+            Trim(mesh, body, new Vector2(36, 15), new Vector2(48, 15), new Vector2(20, 49), new Vector2(15, 43));
+            Trim(mesh, orange, new Vector2(670, 1), new Vector2(936, 1), new Vector2(915, 19), new Vector2(742, 19));
+            Trim(mesh, orange, new Vector2(109, h - 14), new Vector2(299, h - 14), new Vector2(321, h), new Vector2(94, h));
+            Trim(mesh, LobbyPalette.Cyan, new Vector2(315, h - 6), new Vector2(649, h - 6), new Vector2(649, h), new Vector2(315, h));
+            Trim(mesh, orange, new Vector2(648, h - 19), new Vector2(w - 45, h - 19), new Vector2(w - 30, h), new Vector2(620, h));
+            Trim(mesh, orange, new Vector2(850, h - 34), new Vector2(w - 37, h - 34), new Vector2(w - 15, h - 8), new Vector2(824, h - 8));
+            Trim(mesh, orange, new Vector2(w - 42, h - 34), new Vector2(w, h - 76), new Vector2(w, h), new Vector2(w - 65, h));
+            for (int i = 0; i < 4; i++)
+            {
+                float x = w - 155 + i * 27f;
+                Trim(mesh, body, new Vector2(x, h - 26), new Vector2(x + 17f, h - 26),
+                    new Vector2(x + 3f, h - 11), new Vector2(x - 14f, h - 11));
+            }
+        }
+
+        /// <summary>Draws the destructive action using the existing radial falloff.</summary>
+        private void DrawExitConfirm(VertexHelper mesh)
+        {
+            if (blocked)
+            {
+                DrawPlate(mesh, BlockedTop, BlockedBottom, BlockedEdge, 2f, 0f, 0f, 0f, false);
+                return;
+            }
+            Color red = LobbyPalette.Destructive;
+            Color highlight = new Color32(255, 208, 209, 255);
+            DrawActiveHalo(mesh, red);
+            Ring(mesh, 0f, 3f, red, red);
+            Ring(mesh, 3f, 4f, highlight, highlight);
+            Face(mesh, 4f, new Color32(100, 28, 39, 255), new Color32(49, 14, 24, 255));
+            if (focused)
+            {
+                Reflect(mesh, 36f, bounds.width - 36f, 6f, highlight);
             }
         }
 
@@ -225,7 +303,7 @@ namespace AquaVex.UI.Frontend
                 middle = SelectedMiddle;
                 bottom = SelectedBottom;
                 depth = 4f;
-                DrawActiveHalo(mesh);
+                DrawActiveHalo(mesh, LobbyPalette.Cyan);
             }
             if (selected && !blocked)
             {
@@ -270,7 +348,7 @@ namespace AquaVex.UI.Frontend
         {
             if (core)
             {
-                DrawActiveHalo(mesh);
+                DrawActiveHalo(mesh, LobbyPalette.Cyan);
             }
             else if (halo > 0f)
             {
@@ -289,9 +367,8 @@ namespace AquaVex.UI.Frontend
         }
 
         /// <summary>Samples a continuous falloff along the same perimeter as the active border.</summary>
-        private void DrawActiveHalo(VertexHelper mesh)
+        private void DrawActiveHalo(VertexHelper mesh, Color edge)
         {
-            Color edge = LobbyPalette.Cyan;
             Color inside = Alpha(edge, ActiveHaloOpacities[0]);
             for (int segment = 1; segment < ActiveHaloDistances.Length; segment++)
             {

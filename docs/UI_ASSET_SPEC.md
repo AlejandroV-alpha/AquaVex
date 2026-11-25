@@ -1,6 +1,6 @@
 # AquaVex — Especificación de recursos UI/UX
 
-Punto de control `6e34a5c` (commit 21). El menú está aprobado visualmente. Ajustes y unión pública tienen pruebas registradas. El lobby definitivo y su [selector de modalidad](#selector-de-modalidad-del-lobby-etapa-24) están disponibles en desarrollo. La confirmación de salida por rol y la activación pública siguen pendientes.
+Punto de control `22b4f1d` (commit 22). El menú está aprobado visualmente. Ajustes y unión pública tienen pruebas registradas. El lobby definitivo, el [selector de modalidad](#selector-de-modalidad-del-lobby-etapa-24) y la [confirmación de salida por rol](#confirmación-de-salida-del-lobby-etapa-25) están disponibles en desarrollo. La activación pública sigue pendiente.
 Fuentes: `AGENTS.md`, `docs/ART_DIRECTION.md`, `docs/TASKS.md` y [GDD v0.2](GDD_AquaVex_v0.2.md), especialmente §§2–3 y 10–16. Jerarquía: GDD (mecánicas y requisitos), ART_DIRECTION.md (autoridad visual absoluta), AGENTS.md (convenciones y arquitectura), TASKS.md (seguimiento y alcance), y esta especificación (aplicación). No redefine decisiones aprobadas.
 
 ## 1. Auditoría técnica actual
@@ -307,6 +307,67 @@ No se modificaron los PNG, sus importadores ni el mockup.
 - **Cancelar y Aplicar.** Texto Barlow de 39,1 px, antes 34 px. Ambos rótulos miden 28,69 px de altura visible
   en TMP. El conjunto se centra dentro de cada botón, con 17 px entre el icono y el texto y 23,16 px de
   margen vertical respecto al interior del borde. Las cajas exteriores y los pictogramas se conservan.
+
+### Confirmación de salida del lobby (etapa 2.5)
+
+`LobbyExitModal.prefab` se instancia inactivo dentro de LobbyScreen. Usa el CanvasScaler y EventSystem existentes
+y el mismo oscurecimiento RGBA (0, 8, 17, 156) del selector de modalidad. El lobby permanece visible y sincronizado
+detrás del modal. [Mockup Host](Mockups/Frontend/06_ModalSalirSalaHost.png) · [Mockup Client](Mockups/Frontend/06.1_ModalSalirSalaCliente.png).
+
+| Componente | Objetivo X, Y, ancho, alto | Implementado X, Y, ancho, alto |
+| --- | --- | --- |
+| Marco global | 430, 294, 1060, 472 | 430, 294, 1060, 472 |
+| Logotipo | 64, 27, 280, 80 | 64, 27, 280, 80 |
+| Separador superior | 380, 35, 2, 60 | 380, 35, 2, 60 |
+| Placa del título | 416, 26, 504, 78 | 416, 26, 504, 78 |
+| Cerrar | 964, 26, 66, 66 | 964, 26, 66, 66 |
+| Advertencia | 110, 160, 116, 104 | 110, 160, 116, 104 |
+| Separador central | 266, 153, 2, 109 | 266, 153, 2, 109 |
+| Pregunta | 290, 146, 724, 62 | 290, 146, 724, 62 |
+| Descripción | 290, 214, 724, 48 | 290, 214, 724, 48 |
+| Cancelar | 122, 318, 406, 88 | 122, 318, 406, 88 |
+| Confirmar | 560, 318, 398, 88 | 560, 318, 398, 88 |
+
+Cajas locales a 1920 × 1080 salvo el marco. El marco tiene chaflanes de 32 px y remates naranjas recortados
+por el mismo perímetro, con cuatro cortes inferiores. Los botones tienen seis vértices y puntas de 30 px.
+El marco emplea `#061D30`, `#13D9F8` y `#C4FAFF`. Cancelar usa un degradado de `#194567` a `#0C2941`
+y doble cheurón. La acción destructiva usa `#641C27` a `#310E18`, `#FF354A` y núcleo `#FFD0D1`.
+El arco de apagado permanece abierto y el halo reutiliza la caída geométrica de 2.4.2. La advertencia
+triangular combina `#FFBA20`, `#FFE37A` y `#3B2C12`. `LobbyModePlate` y `LobbyModeDecoration`
+incorporan perfiles exclusivos de salida. Se conserva el recurso de logotipo con subtítulo y su proporción.
+Dentro de la caja de 280 × 80 px, los límites de alfa del logotipo equivalen a aproximadamente 226 × 69 px visibles.
+
+Los títulos usan Barlow Condensed ExtraBold Italic de 47 px y la pregunta y las acciones 43 px.
+La descripción usa Barlow Semi Condensed Regular, 29 px para Client y ajuste del Host entre 27 y 29 px.
+El icono y el rótulo destructivo se centran según el ancho de los glifos, con separación de 23 px.
+
+| Rol | Título | Pregunta | Descripción | Confirmar |
+| --- | --- | --- | --- | --- |
+| Host | CERRAR LA SALA | ¿Seguro que quieres cerrar la sala? | Eres el anfitrión. Si sales, la sala se cerrará para todos los jugadores. | CERRAR SALA |
+| Client | SALIR DE LA SALA | ¿Seguro que quieres salir de la sala? | Saldrás de esta sala y volverás al menú principal. | SALIR |
+
+Cancelar recibe el foco inicial. Tab recorre Cancelar, Confirmar y X. Escape, X y Cancelar restituyen el foco
+en Salir de la sala cuando sigue disponible. Ambos modales comparten la exclusión de foco en LobbyScreen.
+El clic exterior no actúa. El presentador resuelve rol, fase y participante desde el Runner vigente y solicita
+`PrivateSessionController.DisconnectAsync` una sola vez. La UI mantiene el bloqueo de acciones y de F8 mientras
+espera el cierre. La limpieza del Runner, el regreso al menú y el aviso remoto usan el flujo existente.
+
+#### Pulido localizado del modal de salida (etapa 2.5.1)
+
+Las dimensiones de la tabla anterior registran la etapa 2.5. Desde 2.5.1, el logotipo ocupa una caja local en (56, 17.67) de 296 × 98.67 px. Su alfa efectivo pasa de aproximadamente 226 × 69 a 278 × 85 px. El extremo visible queda a unos 38 px del separador. El marco de 1060 × 472 px, los anclajes de título y X, los separadores y los botones de 406 × 88 y 398 × 88 px conservan sus medidas de 2.5.
+
+| Región | Ajuste en coordenadas de diseño |
+| --- | --- |
+| Título y pregunta | TMP de 47 a 51.7 y de 43 a 47.3 respectivamente. Cada par Host/Client usa el mismo tamaño. Las tres diagonales conservan su posición. |
+| Advertencia | Caja de 116 × 104 px, triángulo de vértices redondeados, borde de 8 px, reflejo interior y halo gradual de 8 px. La exclamación tiene un trazo de 10 × 30 px y un punto de 12 px separado por 7 px. |
+| Descripción | Barlow SemiCondensed con el peso Bold de TMP. Host usa 29 y Client 31. Ambos textos quedan en una línea. Se ajustó el espaciado del Host para acomodar la frase completa. |
+| Cancelar | Cheurones de 20 × 34 px, trazo de 7 px, separación de 4 px y 24 px hasta la caja del texto. Reflejo superior localizado. |
+| Cerrar sala y Salir | Pictograma de apagado de 52 × 56 px con trazo de 8 px. El icono y el texto se centran juntos con 23 px de separación en ambas variantes. Se conserva el borde rojo de 3 px, el núcleo de 1 px y la caída del halo hasta 10 px. |
+| Etiquetas de los botones | TMP de 43 a 49 en reposo. El tamaño de la etiqueta larga de la acción en curso se conserva en 43. |
+
+Las nuevas geometrías y el reflejo pertenecen a los perfiles de salida. Las comparativas de mockup, etapa 2.5 y etapa 2.5.1 se conservan fuera del repositorio en `AquaVexLobby251`. El subtítulo del recurso oficial y las diferencias de fondo y remates propias de la composición se conservan. La evaluación externa sigue pendiente.
+
+Medición de Game View a 1920 × 1080 por contraste de píxel: títulos de 34 a 37 px visibles, preguntas de 41 a 45 px y etiquetas de acción de 30 a 35 px. El cuerpo ámbar de la advertencia pasa de unos 102 × 89 a 110 × 93 px. La descripción mide 27 px visibles en Host y 29 en Client, con contraste de aproximadamente 16.3:1 entre glifo opaco y fondo en ambas variantes.
 
 ## 8. Criterios de aceptación visual y técnica
 

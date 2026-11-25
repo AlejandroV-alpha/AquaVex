@@ -7,13 +7,14 @@ namespace AquaVex.UI.Frontend
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class LobbyModeDecoration : MaskableGraphic
     {
-        internal enum Part { NavalFade, TitleSlashes, Close, Pair, Group, Information, Cancel, Apply }
+        internal enum Part { NavalFade, TitleSlashes, Close, Pair, Group, Information, Cancel, Apply, ExitWarning, ExitCancel, ExitPower }
 
         [SerializeField] private Part part;
 
         private static readonly float[] FadeStops = { 0f, 0.04f, 0.11f, 0.18f, 0.55f, 0.70f, 0.85f, 0.97f, 1f };
         private static readonly float[] FadeOpacity = { 1f, 1f, 0.22f, 0f, 0f, 0.30f, 0.75f, 1f, 1f };
         private static readonly Color32 Navy = new Color32(6, 27, 45, 255);
+        private static readonly Vector2[] WarningContour = BuildWarningContour();
         private Rect bounds;
 
         /// <summary>Renders a non-interactive accent in its local design rectangle.</summary>
@@ -60,7 +61,110 @@ namespace AquaVex.UI.Frontend
                     Stroke(mesh, new Vector2(4, 16), new Vector2(15, 27), 6f);
                     Stroke(mesh, new Vector2(15, 27), new Vector2(36, 5), 6f);
                     break;
+                case Part.ExitWarning:
+                    DrawExitWarning(mesh);
+                    break;
+                case Part.ExitCancel:
+                    DrawExitChevron(mesh, 0f);
+                    DrawExitChevron(mesh, 24f);
+                    break;
+                case Part.ExitPower:
+                    DrawExitPower(mesh);
+                    break;
             }
+        }
+
+        /// <summary>Draws the warning triangle with rounded joins and amber illumination.</summary>
+        private void DrawExitWarning(VertexHelper mesh)
+        {
+            Color fill = new Color32(59, 44, 18, 255);
+            Color edge = new Color32(255, 186, 32, 255);
+            Color highlight = new Color32(255, 227, 122, 255);
+            Color near = new Color32(255, 186, 32, 110);
+            Color falloff = new Color32(255, 186, 32, 42);
+            Color clear = new Color32(255, 186, 32, 0);
+            Vector2 center = new Vector2(58f, 67f);
+            for (int index = 0; index < WarningContour.Length; index++)
+            {
+                int next = (index + 1) % WarningContour.Length;
+                Vector2 a = WarningContour[index];
+                Vector2 b = WarningContour[next];
+                Vector2 normalA = WarningNormal(index);
+                Vector2 normalB = WarningNormal(next);
+                Quad(mesh, center, a, b, b, fill, fill, fill, fill);
+                WarningBand(mesh, a, b, normalA, normalB, 4f, 8f, near, falloff);
+                WarningBand(mesh, a, b, normalA, normalB, 8f, 12f, falloff, clear);
+                WarningBand(mesh, a, b, normalA, normalB, -4f, 4f, edge, edge);
+                WarningBand(mesh, a, b, normalA, normalB, -2.5f, -1f, highlight, highlight);
+            }
+            Color punctuation = new Color32(255, 203, 56, 255);
+            Stroke(mesh, new Vector2(58f, 38f), new Vector2(58f, 58f), 10f, punctuation);
+            Circle(mesh, new Vector2(58f, 76f), 6f, 6f, punctuation);
+        }
+
+        /// <summary>Samples the rounded corners of the warning triangle in clockwise order.</summary>
+        private static Vector2[] BuildWarningContour()
+        {
+            Vector2[] corners = { new Vector2(58f, 3f), new Vector2(114f, 95f), new Vector2(2f, 95f) };
+            var points = new Vector2[27];
+            for (int corner = 0; corner < 3; corner++)
+            {
+                Vector2 tip = corners[corner];
+                Vector2 start = tip + (corners[(corner + 2) % 3] - tip).normalized * 16f;
+                Vector2 end = tip + (corners[(corner + 1) % 3] - tip).normalized * 16f;
+                for (int sample = 0; sample <= 8; sample++)
+                {
+                    float fraction = sample / 8f;
+                    points[corner * 9 + sample] = Vector2.Lerp(Vector2.Lerp(start, tip, fraction),
+                        Vector2.Lerp(tip, end, fraction), fraction);
+                }
+            }
+            return points;
+        }
+
+        /// <summary>Returns the miter vector that keeps the stroke width consistent.</summary>
+        private static Vector2 WarningNormal(int index)
+        {
+            int count = WarningContour.Length;
+            Vector2 point = WarningContour[index];
+            Vector2 before = (point - WarningContour[(index + count - 1) % count]).normalized;
+            Vector2 after = (WarningContour[(index + 1) % count] - point).normalized;
+            Vector2 a = new Vector2(before.y, -before.x);
+            Vector2 b = new Vector2(after.y, -after.x);
+            return (a + b) / (1f + Vector2.Dot(a, b));
+        }
+
+        /// <summary>Draws one matching section of the warning stroke or halo.</summary>
+        private void WarningBand(VertexHelper mesh, Vector2 a, Vector2 b, Vector2 normalA, Vector2 normalB,
+            float inner, float outer, Color inside, Color outside)
+        {
+            Quad(mesh, a + normalA * inner, b + normalB * inner, b + normalB * outer,
+                a + normalA * outer, inside, inside, outside, outside);
+        }
+
+        /// <summary>Draws a large left chevron within the exit cancel icon.</summary>
+        private void DrawExitChevron(VertexHelper mesh, float x)
+        {
+            Solid(mesh, new Vector2(x + 13f, 0f), new Vector2(x + 20f, 0f),
+                new Vector2(x + 7f, 17f), new Vector2(x, 17f));
+            Solid(mesh, new Vector2(x, 17f), new Vector2(x + 7f, 17f),
+                new Vector2(x + 20f, 34f), new Vector2(x + 13f, 34f));
+        }
+
+        /// <summary>Draws an open power ring and its separate vertical stroke.</summary>
+        private void DrawExitPower(VertexHelper mesh)
+        {
+            Vector2 center = new Vector2(26f, 30f);
+            const int count = 40;
+            for (int i = 0; i < count; i++)
+            {
+                float a = (-49f + 278f * i / count) * Mathf.Deg2Rad;
+                float b = (-49f + 278f * (i + 1) / count) * Mathf.Deg2Rad;
+                Vector2 start = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                Vector2 end = new Vector2(Mathf.Cos(b), Mathf.Sin(b));
+                Solid(mesh, center + start * 26f, center + end * 26f, center + end * 18f, center + start * 18f);
+            }
+            Stroke(mesh, new Vector2(26f, 4f), new Vector2(26f, 27f), 8f);
         }
 
         /// <summary>Blends the existing image into navy at its sides and at the waterline.</summary>
@@ -112,16 +216,28 @@ namespace AquaVex.UI.Frontend
         /// <summary>Draws a round-capped stroke between design-space endpoints.</summary>
         private void Stroke(VertexHelper mesh, Vector2 start, Vector2 end, float thickness)
         {
+            Stroke(mesh, start, end, thickness, color);
+        }
+
+        /// <summary>Draws a round-capped stroke using the supplied tint.</summary>
+        private void Stroke(VertexHelper mesh, Vector2 start, Vector2 end, float thickness, Color tint)
+        {
             Vector2 line = (end - start).normalized;
             float radius = thickness * 0.5f;
             Vector2 edge = new Vector2(-line.y, line.x) * radius;
-            Solid(mesh, start + edge, end + edge, end - edge, start - edge);
-            Circle(mesh, start, radius, radius);
-            Circle(mesh, end, radius, radius);
+            Quad(mesh, start + edge, end + edge, end - edge, start - edge, tint, tint, tint, tint);
+            Circle(mesh, start, radius, radius, tint);
+            Circle(mesh, end, radius, radius, tint);
         }
 
         /// <summary>Draws a filled disc or an even-width circular outline.</summary>
         private void Circle(VertexHelper mesh, Vector2 center, float radius, float thickness)
+        {
+            Circle(mesh, center, radius, thickness, color);
+        }
+
+        /// <summary>Draws a tinted disc or an even-width circular outline.</summary>
+        private void Circle(VertexHelper mesh, Vector2 center, float radius, float thickness, Color tint)
         {
             const int segments = 28;
             float inner = radius - thickness;
@@ -131,7 +247,8 @@ namespace AquaVex.UI.Frontend
                 float b = (i + 1) * 2f * Mathf.PI / segments;
                 Vector2 start = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
                 Vector2 end = new Vector2(Mathf.Cos(b), Mathf.Sin(b));
-                Solid(mesh, center + start * radius, center + end * radius, center + end * inner, center + start * inner);
+                Quad(mesh, center + start * radius, center + end * radius, center + end * inner, center + start * inner,
+                    tint, tint, tint, tint);
             }
         }
 

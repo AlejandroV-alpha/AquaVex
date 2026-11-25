@@ -12,6 +12,9 @@ namespace AquaVex.UI.Frontend
 
         [SerializeField] private LobbyView view;
         [SerializeField] private LobbyModeModalPresenter modeModal;
+        [SerializeField] private LobbyExitModalPresenter exitModal;
+
+        internal bool IsExitClosing { get { return exitModal != null && exitModal.IsClosing; } }
 
         private LobbyDisplay current = new LobbyDisplay();
         private LobbyDisplay next = new LobbyDisplay();
@@ -34,6 +37,7 @@ namespace AquaVex.UI.Frontend
             view.StartMatch.onClick.AddListener(StartMatch);
             view.Copy.onClick.AddListener(CopyRoomCode);
             view.ChangeMode.onClick.AddListener(OpenMode);
+            view.Leave.onClick.AddListener(OpenExit);
         }
 
         /// <summary>Starts observing the supplied session and immediately hides unconfirmed data.</summary>
@@ -54,6 +58,11 @@ namespace AquaVex.UI.Frontend
             view.StartMatch.onClick.RemoveListener(StartMatch);
             view.Copy.onClick.RemoveListener(CopyRoomCode);
             view.ChangeMode.onClick.RemoveListener(OpenMode);
+            view.Leave.onClick.RemoveListener(OpenExit);
+            if (exitModal != null)
+            {
+                exitModal.Close();
+            }
             if (modeModal != null)
             {
                 modeModal.CloseModal();
@@ -82,9 +91,18 @@ namespace AquaVex.UI.Frontend
         /// <summary>Opens the mode draft on the active host lobby.</summary>
         private void OpenMode()
         {
-            if (modeModal != null && TryGetActionState(out NetworkSessionState state, out _, out _))
+            if (!view.HasOpenModal && modeModal != null && TryGetActionState(out NetworkSessionState state, out _, out _))
             {
                 modeModal.Open(sessions, state, view);
+            }
+        }
+
+        /// <summary>Opens exit confirmation for the current participant.</summary>
+        private void OpenExit()
+        {
+            if (!view.HasOpenModal && exitModal != null && TryGetActionState(out NetworkSessionState state, out _, out _))
+            {
+                exitModal.Open(sessions, state, view);
             }
         }
 
