@@ -6,7 +6,7 @@ namespace AquaVex.UI.Frontend
 {
     /// <summary>Shows an interior reflection when the authored menu action has focus.</summary>
     [RequireComponent(typeof(Button))]
-    public sealed class MenuFocusAccent : MonoBehaviour, ISelectHandler, IDeselectHandler
+    public sealed class MenuFocusAccent : MonoBehaviour, ISelectHandler, IDeselectHandler, IPointerDownHandler
     {
         private Button button;
         private Image reflection;
@@ -48,7 +48,16 @@ namespace AquaVex.UI.Frontend
         /// <summary>Shows the focus mark without submitting the button.</summary>
         public void OnSelect(BaseEventData eventData)
         {
-            reflection.enabled = button.IsInteractable();
+            reflection.enabled = !(eventData is PointerEventData) && button.IsInteractable();
+        }
+
+        /// <summary>Clears the accent when a pointer presses the already selected button.</summary>
+        public void OnPointerDown(PointerEventData eventData)
+        {
+            if (eventData.button == PointerEventData.InputButton.Left)
+            {
+                reflection.enabled = false;
+            }
         }
 
         /// <summary>Clears the mark when focus moves away.</summary>
