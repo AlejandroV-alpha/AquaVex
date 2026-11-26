@@ -423,3 +423,7 @@ Evidencia registrada al commit 17: menú aprobado, salas públicas y Ajustes pro
 ### Interacción y foco de menú (etapa 2.6.4)
 
 Crear sala privada muestra un reflejo interior de foco cian claro de 3 px en la referencia 1920 × 1080. Su eje se sitúa 27 px bajo el borde superior y cubre el 64 % central de la caja. Se renderiza también cuando coinciden foco y hover. La capa visual carece de raycasts y respeta el contorno, los sprites y la hitbox aprobados. Su contraste local renderizado es 9,0:1 en ambas resoluciones. Véase la [auditoría de interacción](Auditorias/UI_UX_Global/05_AUDITORIA_INTERACCION.md#validación-de-interacción-264).
+
+### Validación global (etapa 2.6.5)
+
+La [matriz final de validación](Auditorias/UI_UX_Global/12_VALIDACION_GLOBAL_FRONTEND.md) conserva las medidas y evidencias de las nueve interfaces a 1920 × 1080 y 1366 × 768. Los cambios de navegación y el enlace de Salir mantienen la geometría, la tipografía, las placas y los recursos aprobados.

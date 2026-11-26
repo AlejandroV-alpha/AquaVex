@@ -119,24 +119,9 @@ namespace AquaVex.UI.Frontend
                 return;
             }
             var module = events.currentInputModule as InputSystemUIInputModule;
-            if (module != null && module.submit != null && module.submit.action != null && module.submit.action.enabled)
+            if (FrontendNavigator.HasSubmitBinding(module, input.keyCode))
             {
-                Keyboard keyboard = Keyboard.current;
-                if (keyboard != null)
-                {
-                    InputControl key = keyboard.enterKey;
-                    if (input.keyCode == KeyCode.KeypadEnter)
-                    {
-                        key = keyboard.numpadEnterKey;
-                    }
-                    foreach (InputControl control in module.submit.action.controls)
-                    {
-                        if (control == key)
-                        {
-                            return;
-                        }
-                    }
-                }
+                return;
             }
             Button button = events.currentSelectedGameObject.GetComponent<Button>();
             if (button != null && button.transform.IsChildOf(transform))

@@ -50,6 +50,15 @@ namespace AquaVex.UI.Frontend
             }
         }
 
+        /// <summary>Closes the player from the main menu when its modal is closed.</summary>
+        public void QuitGame()
+        {
+            if (activeModal == null)
+            {
+                Application.Quit();
+            }
+        }
+
         /// <summary>Opens a modal over the current screen.</summary>
         public void OpenModal(FrontendModal modal)
         {
@@ -90,10 +99,29 @@ namespace AquaVex.UI.Frontend
             }
         }
 
-        /// <summary>Provides a keyboard entry point when the frontend opens.</summary>
+        /// <summary>Restores keyboard focus when the menu becomes visible again.</summary>
+        private void OnEnable()
+        {
+            FocusMenuIfUnselected();
+        }
+
+        /// <summary>Restores initial focus after the event system has started.</summary>
         private void Start()
         {
-            if (initialFocus != null && EventSystem.current != null && EventSystem.current.currentSelectedGameObject == null)
+            FocusMenuIfUnselected();
+        }
+
+        /// <summary>Selects the authored entry point when no visible control has focus.</summary>
+        private void FocusMenuIfUnselected()
+        {
+            EventSystem events = EventSystem.current;
+            if (initialFocus == null || events == null)
+            {
+                return;
+            }
+
+            GameObject selected = events.currentSelectedGameObject;
+            if (selected == null || !selected.activeInHierarchy)
             {
                 initialFocus.Select();
             }
@@ -162,7 +190,7 @@ namespace AquaVex.UI.Frontend
 
             if (module != null)
             {
-                if (submit && module.submit != null && module.submit.action != null && module.submit.action.WasPerformedThisFrame())
+                if (submit && HasSubmitBinding(module, input.keyCode))
                 {
                     return;
                 }
@@ -188,6 +216,30 @@ namespace AquaVex.UI.Frontend
                 movement.moveVector = Vector2.up;
             }
             ExecuteEvents.Execute(button.gameObject, movement, ExecuteEvents.moveHandler);
+        }
+
+        /// <summary>Checks whether the active module owns this Enter key before routing a fallback.</summary>
+        internal static bool HasSubmitBinding(InputSystemUIInputModule module, KeyCode keyCode)
+        {
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard == null || module == null || module.submit == null || module.submit.action == null || !module.submit.action.enabled)
+            {
+                return false;
+            }
+
+            InputControl key = keyboard.enterKey;
+            if (keyCode == KeyCode.KeypadEnter)
+            {
+                key = keyboard.numpadEnterKey;
+            }
+            foreach (InputControl control in module.submit.action.controls)
+            {
+                if (control == key)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         /// <summary>Closes the dialog if TMP consumed Escape while editing.</summary>

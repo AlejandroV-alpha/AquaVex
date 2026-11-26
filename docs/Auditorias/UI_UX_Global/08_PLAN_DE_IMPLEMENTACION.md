@@ -12,3 +12,7 @@
 Indispensable para esta propuesta: resolver Copiar código y preservar la lectura de los estados. Ajustes de halos, puerta de salida, rediseño de ancla y convergencia total de botones son opcionales. No iniciar una migración masiva de widgets. Desplegar cada cambio por pantalla y cotejar el resto antes de compartirlo.
 
 La [validación 2.6.4](05_AUDITORIA_INTERACCION.md#validación-de-interacción-264) registra los casos reproducidos de movimiento y envío procesados por dos rutas y la diferenciación visual de foco. Las rutas especializadas se conservan. La validación integral con cuatro y seis participantes se sigue en AV-06-14.
+
+La fase de regresión visual y funcional se registra en la [validación global 2.6.5](12_VALIDACION_GLOBAL_FRONTEND.md). La activación pública y las sesiones reales de cuatro y seis participantes se mantienen en 2.7.
+
+Cierre de 2.6.5. La revisión visual externa fue aprobada y las pruebas nativas F21 y F22 quedaron verificadas. [Resultados](12_VALIDACION_GLOBAL_FRONTEND.md#resumen-final).

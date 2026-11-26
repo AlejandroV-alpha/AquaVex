@@ -57,3 +57,5 @@ Consultar los [perfiles medidos](04_TIPOGRAFIA_COLOR_E_ILUMINACION.md#perfiles-v
 Crear sala privada añade un reflejo interior de foco de 3 px de alto y color `#B9F0FF`, centrado en el 64 % de la anchura y situado 27 px por debajo del borde superior de la caja. La marca solo depende del foco de uGUI y aparece también si coincide con hover. Es un detalle exclusivo de la instancia y no recibe raycasts. El contraste local medido en capturas Windows es 9,0:1 a 1920 × 1080 y 1366 × 768.
 
 Hover conserva el tratamiento exterior. La modalidad vigente conserva ACTUAL y el borrador conserva su iluminación de selección persistente. La espera del Client conserva su función informativa. [Estados y resultados](05_AUDITORIA_INTERACCION.md#validación-de-interacción-264).
+
+La [revisión 2.6.5](12_VALIDACION_GLOBAL_FRONTEND.md#resultado-visual) conservó los perfiles aprobados. Las 504 mediciones de iconos coinciden con la revisión de 2.6.4, y el muestreo de contraste de Equipo B confirma el tratamiento de 2.6.3.

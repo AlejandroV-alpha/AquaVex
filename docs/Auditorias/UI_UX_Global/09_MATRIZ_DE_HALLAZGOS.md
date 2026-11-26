@@ -18,3 +18,13 @@
 La prioridad refleja el impacto observado. No se confirmó un bloqueo crítico del flujo en las capturas; las recomendaciones de UX no equivalen a fallos reproducidos.
 
 La etapa 2.6.4 confirmó ambos hallazgos con entrada de Windows. La cobertura detallada y los pendientes se registran en la [auditoría de interacción](05_AUDITORIA_INTERACCION.md#validación-de-interacción-264).
+
+## Hallazgos de la validación 2.6.5
+
+| ID | Problema | Prioridad | Corrección | Evidencia | Estado |
+| --- | --- | --- | --- | --- | --- |
+| UX-INT-003 | Enter abría y enviaba Unirse con una sola entrada | Media | El módulo UI tiene prioridad para las teclas de Submit enlazadas | F03 y F05 | Corregido |
+| UX-INT-004 | Salir tenía foco y recibía el clic, pero carecía de acción | Media | Enlace del botón a la salida normal del jugador | F13 | Corregido |
+| UX-INT-005 | Retorno de IMGUI sin foco inicial | Baja | Restablecer el foco del menú si falta una selección activa | F18 | Corregido |
+
+[Validación y evidencias por caso](12_VALIDACION_GLOBAL_FRONTEND.md).

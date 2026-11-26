@@ -18,3 +18,7 @@ La identidad visual ya es reconocible. El mayor beneficio proviene de corregir l
 Se contrastaron [inicio](../../00_INICIO.md), [GDD](../../GDD_AquaVex_v0.2.md), [decisiones](../../DECISIONES.md), [tareas](../../TASKS.md), [especificación](../../UI_ASSET_SPEC.md) y [dirección artística](../../ART_DIRECTION.md). El índice conserva el punto de control 22b4f1d. Git ya registra el commit 23. El cierre técnico de ese commit y la aprobación visual o funcional de todo el flujo son comprobaciones separadas. El inventario registra 71 instancias directas y 39 combinaciones únicas de perfil y fuente. Los overrides y la sustitución dinámica amplían esas cifras. El conteo no representa 71 iconos distintos.
 
 Se usaron using-unity y create-ui para inspección uGUI y Game View, ux-review para semántica y estados, asset-audit para rastrear recursos y guids, y qa-plan para separar evidencia visual, estructura y pruebas de comportamiento.
+
+## Validación global 2.6.5
+
+La [matriz de aceptación de 2.6.5](12_VALIDACION_GLOBAL_FRONTEND.md) consolida los resultados visuales, funcionales y técnicos sobre la base 4f006b7. La revisión visual externa fue aprobada y las dos pruebas nativas pendientes se completaron. La auditoría global queda cerrada. La integración pública del lobby se sigue en 2.7.

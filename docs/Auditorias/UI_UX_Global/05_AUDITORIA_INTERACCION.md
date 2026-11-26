@@ -30,3 +30,9 @@ El reflejo mantuvo un contraste local de 9,0:1 en ambos tamaños. El muestreo de
 Pasaron 48/48 pruebas EditMode. El build de desarrollo Windows x64 terminó con 0 errores y 0 avisos. Se compararon los 33 archivos por SHA-256 y se verificó que los .meta de los recursos protegidos coincidían con la base. La referencia nueva aparece en la única instancia del botón y se cargó en el ejecutable.
 
 [18 capturas de Game View y lámina de interacción](<C:/Users/aleja/OneDrive/Desktop/AquaVex_Revision_2.6.4/>). Las ocupaciones completas 3v3 de Game View son previsualizaciones. Participaron dos jugadores reales en la regresión de Photon. La entrada de Client se verificó con el Host sin ventana para aislar el primer plano. El ensayo de dos ventanas simultáneas no aseguró entrada reproducible del Client. Las partidas completas con cuatro y seis correspondientes a AV-06-14 siguen pendientes.
+
+## Regresión global 2.6.5
+
+Unirse mantiene una sola solicitud, un Runner y un modal durante la espera controlada. Enter abre el formulario sin enviarlo, y Salir ejecuta el cierre normal del jugador. Se verificaron la persistencia de nombre y volumen, las tres correcciones de 2.6.4 y la regresión Host/Client con Photon. Véase la [matriz por método y resolución](12_VALIDACION_GLOBAL_FRONTEND.md#matriz-de-pruebas).
+
+Cierre de 2.6.5. La revisión visual externa fue aprobada y las pruebas nativas F21 y F22 quedaron verificadas. [Resultados](12_VALIDACION_GLOBAL_FRONTEND.md#resumen-final).
