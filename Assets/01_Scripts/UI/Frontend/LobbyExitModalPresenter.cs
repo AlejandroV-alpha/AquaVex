@@ -93,7 +93,7 @@ namespace AquaVex.UI.Frontend
         private static bool TryGetRole(PrivateSessionController service, NetworkSessionState state, out bool localHost)
         {
             localHost = false;
-            if (service == null || service.IsBusy || !service.TryGetLobby(out NetworkSessionState current, out _) ||
+            if (service == null || service.IsBusy || service.IsRecoveringCloud || !service.TryGetLobby(out NetworkSessionState current, out _) ||
                 current != state || current.Phase != 0 || current.Runner.IsSceneManagerBusy || current.Host == PlayerRef.None ||
                 !current.Members.TryGet(current.Runner.LocalPlayer, out _))
             {

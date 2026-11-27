@@ -20,6 +20,7 @@ namespace AquaVex.UI.Frontend
         private LobbyDisplay next = new LobbyDisplay();
         private PrivateSessionController sessions;
         private NetworkSessionState observedLobby;
+        private NetworkRunner displayedRunner;
         private float refreshAt;
         private float requestUntil;
         private float copiedUntil;
@@ -73,6 +74,7 @@ namespace AquaVex.UI.Frontend
             }
             sessions = null;
             observedLobby = null;
+            displayedRunner = null;
             copiedUntil = 0f;
             ClearRequest();
             current.Reset();
@@ -113,7 +115,9 @@ namespace AquaVex.UI.Frontend
             refreshAt = now + RefreshInterval;
             next.Reset();
             next.Host = sessions.IsHost;
-            if (sessions.TryGetLobby(out NetworkSessionState state, out _) && TryGetLocalMember(state, out LobbyMember local))
+            bool recovering = sessions.IsRecoveringCloud;
+            bool transitioning = sessions.GetTransition() != PrivateSessionController.Transition.None;
+            if (!recovering && sessions.TryGetLobby(out NetworkSessionState state, out _) && TryGetLocalMember(state, out LobbyMember local))
             {
                 if (observedLobby != state)
                 {
@@ -126,19 +130,35 @@ namespace AquaVex.UI.Frontend
                 {
                     ClearRequest();
                 }
-                Capture(state, local, now);
+                Capture(state, local, now, transitioning);
+                displayedRunner = state.Runner;
             }
             else
             {
                 observedLobby = null;
                 copiedUntil = 0f;
                 ClearRequest();
-                if (!sessions.IsConnected)
+                next.Message = "Sincronizando sala…";
+                if (sessions.IsCurrentRunner(displayedRunner) && (recovering || current.RoomDataStale) && !sessions.HasLostCloudSession)
+                {
+                    next.KeepRoomData(current);
+                }
+                else
+                {
+                    displayedRunner = null;
+                }
+                if (recovering)
+                {
+                    next.Connection = "RECONECTANDO";
+                    next.Message = "Reconectando…";
+                }
+                else if (!sessions.IsConnected)
                 {
                     next.Connection = "CONECTANDO";
                     next.Message = "Conectando con la sala";
                 }
             }
+            next.TransitionCovered = transitioning;
 
             if (!initialized || !next.Matches(current))
             {
@@ -151,7 +171,7 @@ namespace AquaVex.UI.Frontend
         }
 
         /// <summary>Projects replicated session data and rules onto the view's snapshot.</summary>
-        private void Capture(NetworkSessionState state, LobbyMember local, float now)
+        private void Capture(NetworkSessionState state, LobbyMember local, float now, bool transitioning)
         {
             PlayerRef identity = state.Runner.LocalPlayer;
             foreach (var entry in state.Members)
@@ -162,13 +182,20 @@ namespace AquaVex.UI.Frontend
                     Ready = entry.Value.Ready, Host = entry.Key == state.Host, Local = entry.Key == identity
                 });
             }
-            next.Connection = "CONECTADO";
-            next.Code = sessions.ActiveRoomCode;
+            if (sessions.HasCloudSession)
+            {
+                next.Connection = "CONECTADO";
+                next.Code = sessions.ActiveRoomCode;
+            }
+            else if (sessions.HasLostCloudSession)
+            {
+                next.Connection = "CONEXIÓN DIRECTA";
+            }
             next.TeamSize = state.TeamSize;
             next.LocalTeam = local.Team;
             next.LocalReady = local.Ready;
             next.Host = sessions.IsHost && state.Host == identity;
-            bool inLobby = state.Phase == 0 && !state.Runner.IsSceneManagerBusy && !sessions.IsBusy;
+            bool inLobby = !transitioning && state.Phase == 0 && !state.Runner.IsSceneManagerBusy && !sessions.IsBusy;
             next.LocalRequestPending = inLobby && requestUntil > now;
             next.CanAct = inLobby && !next.LocalRequestPending;
             next.TeamAFull = LobbyRules.GetTeamBlock(local.Team, 1, next.GetTeamCount(1), next.TeamSize) == LobbyBlock.TeamCapacity;
@@ -185,7 +212,11 @@ namespace AquaVex.UI.Frontend
             }
             next.CanStart = block == LobbyBlock.None;
             next.Message = GetMessage(block, local.Team, next.GetTeamCount(0));
-            if (copiedUntil > now && inLobby)
+            if (sessions.HasLostCloudSession)
+            {
+                next.Message = "La sala sigue activa por conexión directa";
+            }
+            else if (copiedUntil > now && inLobby)
             {
                 next.Message = "Código copiado";
             }
@@ -224,13 +255,15 @@ namespace AquaVex.UI.Frontend
         {
             member = default;
             return state.TeamSize >= 1 && state.TeamSize <= 3 &&
-                state.Host != PlayerRef.None && state.Members.TryGet(state.Runner.LocalPlayer, out member);
+                state.Host != PlayerRef.None && state.Members.ContainsKey(state.Host) &&
+                state.Members.TryGet(state.Runner.LocalPlayer, out member);
         }
 
         /// <summary>Copies the live code exactly and briefly confirms it in the preparation strip.</summary>
         private void CopyRoomCode()
         {
-            if (sessions == null || !sessions.TryGetLobby(out _, out _) || string.IsNullOrEmpty(sessions.ActiveRoomCode))
+            if (sessions == null || sessions.IsBusy || !sessions.HasCloudSession || sessions.GetTransition() != PrivateSessionController.Transition.None ||
+                !sessions.TryGetLobby(out NetworkSessionState state, out _) || !TryGetLocalMember(state, out _))
             {
                 return;
             }
@@ -296,7 +329,8 @@ namespace AquaVex.UI.Frontend
             state = null;
             match = null;
             member = default;
-            return sessions != null && !sessions.IsBusy && Time.unscaledTime >= requestUntil &&
+            return sessions != null && !sessions.IsBusy && !sessions.IsRecoveringCloud && Time.unscaledTime >= requestUntil &&
+                sessions.GetTransition() == PrivateSessionController.Transition.None &&
                 sessions.TryGetLobby(out state, out match) && state == observedLobby && state.Phase == 0 &&
                 !state.Runner.IsSceneManagerBusy && TryGetLocalMember(state, out member);
         }

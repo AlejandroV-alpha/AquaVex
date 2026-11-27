@@ -1,3 +1,4 @@
+using System;
 using AquaVex.Networking;
 using TMPro;
 using UnityEngine;
@@ -65,19 +66,39 @@ namespace AquaVex.UI.Frontend
                 ShowError(failedMessage);
                 return;
             }
+            if (!navigator.BeginRoomCreation())
+            {
+                return;
+            }
             ClearError();
 
-            createButton.interactable = false;
+            TMP_Text label = createButton.GetComponentInChildren<TMP_Text>();
+            string originalLabel = label.text;
+            label.text = "CREANDO SALA…";
             SessionStartResult result;
             try
             {
                 result = await sessions.CreatePrivateRoomAsync();
+                if (result == SessionStartResult.Success && sessionPanel != null)
+                {
+                    sessionPanel.ShowSessionPanel();
+                }
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception, this);
+                result = SessionStartResult.ConnectionFailed;
             }
             finally
             {
-                if (createButton != null)
+                if (this != null)
                 {
-                    createButton.interactable = true;
+                    label.text = originalLabel;
+                    navigator.EndRoomCreation();
+                    if (isActiveAndEnabled)
+                    {
+                        createButton.Select();
+                    }
                 }
             }
 
@@ -88,7 +109,6 @@ namespace AquaVex.UI.Frontend
             switch (result)
             {
                 case SessionStartResult.Success:
-                    sessionPanel.ShowSessionPanel();
                     break;
                 case SessionStartResult.RoomCodeInUse:
                     ShowError(collisionMessage);

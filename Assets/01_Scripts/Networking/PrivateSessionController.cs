@@ -31,7 +31,8 @@ namespace AquaVex.Networking
             RoomClosed,
             RoomFull,
             RoomCodeInUse,
-            ConnectionFailed
+            ConnectionFailed,
+            ConnectionRefused
         }
 
         private readonly LobbyAdmission admission = new LobbyAdmission();
@@ -40,11 +41,84 @@ namespace AquaVex.Networking
         private NetworkSessionState hostLobby;
         private bool joinedAsClient;
         private bool leavingVoluntarily;
+        private bool recoveringCloud;
+        private bool loadingScene;
+        private bool returningToMenu;
         private string sessionClosureNotice = string.Empty;
         private string activeRoomCode = string.Empty;
         private string statusMessage = "Ready.";
 
         public bool IsBusy { get; private set; }
+
+        internal bool IsRecoveringCloud
+        {
+            get { return IsConnected && recoveringCloud && !networkRunner.HasGivenUpReconnecting; }
+        }
+
+        internal bool HasCloudSession
+        {
+            get { return IsConnected && !IsRecoveringCloud && networkRunner.IsInSession; }
+        }
+
+        internal bool HasLostCloudSession
+        {
+            get { return IsConnected && networkRunner.HasGivenUpReconnecting; }
+        }
+
+        internal enum Transition
+        {
+            None,
+            Starting,
+            LoadingArena,
+            WaitingForPlayers,
+            Returning,
+            SynchronizingScene
+        }
+
+        /// <summary>Projects the replicated phase and the local scene state into transition feedback.</summary>
+        internal Transition GetTransition()
+        {
+            if (returningToMenu)
+            {
+                return Transition.Returning;
+            }
+            if (!TryGetLobby(out NetworkSessionState state, out _))
+            {
+                if (IsConnected && loadingScene && !string.IsNullOrEmpty(activeRoomCode))
+                {
+                    return Transition.SynchronizingScene;
+                }
+                return Transition.None;
+            }
+            if (state.Phase == 3 || state.Phase == 4 ||
+                (state.Phase == 0 && SceneManager.GetActiveScene().name == "NavalArena"))
+            {
+                return Transition.Returning;
+            }
+            if (state.Phase != 1)
+            {
+                return Transition.None;
+            }
+
+            if (SceneManager.GetActiveScene().name == "NavalArena" && !loadingScene && !networkRunner.IsSceneManagerBusy)
+            {
+                return Transition.WaitingForPlayers;
+            }
+            if (loadingScene || networkRunner.IsSceneManagerBusy)
+            {
+                return Transition.LoadingArena;
+            }
+            return Transition.Starting;
+        }
+
+        /// <summary>Clears the recovery flag after Fusion returns to the Photon room.</summary>
+        private void Update()
+        {
+            if (recoveringCloud && networkRunner != null && networkRunner.IsInSession)
+            {
+                recoveringCloud = false;
+            }
+        }
 
         public int ConnectedPlayerCount { get; private set; }
 
@@ -80,6 +154,12 @@ namespace AquaVex.Networking
             }
         }
 
+        /// <summary>Checks whether a presentation belongs to the current running session.</summary>
+        internal bool IsCurrentRunner(NetworkRunner runner)
+        {
+            return IsConnected && networkRunner == runner;
+        }
+
         /// <summary>
         /// Exposes the lobby bound to the current local runner when it is valid.
         /// </summary>
@@ -99,7 +179,7 @@ namespace AquaVex.Networking
         internal bool TryGetModeLobby(NetworkSessionState expected, out NetworkSessionState actual)
         {
             actual = null;
-            return !IsBusy && IsHost && TryGetLobby(out actual, out _) && actual == expected &&
+            return !IsBusy && !IsRecoveringCloud && IsHost && TryGetLobby(out actual, out _) && actual == expected &&
                 actual.HasStateAuthority && actual.Host == actual.Runner.LocalPlayer &&
                 actual.TeamSize >= 1 && actual.TeamSize <= LobbyRules.MaximumPlayers / 2 &&
                 actual.Phase == 0 && !actual.Runner.IsSceneManagerBusy;
@@ -221,8 +301,9 @@ namespace AquaVex.Networking
 
                 if (networkRunner == runnerToStop)
                 {
+                    bool interruptedLoad = loadingScene;
                     DestroyRunner();
-                    StartCoroutine(ReturnToMenu());
+                    StartCoroutine(ReturnToMenu(interruptedLoad));
                 }
             }
         }
@@ -232,6 +313,7 @@ namespace AquaVex.Networking
         /// </summary>
         private void OnDestroy()
         {
+            NetworkRunner.CloudConnectionLost -= OnCloudConnectionLost;
             if (networkRunner != null)
             {
                 networkRunner.RemoveCallbacks(this);
@@ -243,7 +325,7 @@ namespace AquaVex.Networking
         /// </summary>
         private async Task<SessionStartResult> StartSessionAsync(GameMode gameMode, string roomCode, bool usePublicFormat)
         {
-            if (IsBusy)
+            if (IsBusy || returningToMenu)
             {
                 statusMessage = "A connection operation is already running.";
                 return SessionStartResult.Busy;
@@ -340,7 +422,7 @@ namespace AquaVex.Networking
                 {
                     if (sessionProperties != null && !OwnsCreatedRoom(creationToken))
                     {
-                        await networkRunner.Shutdown();
+                        await StopUnpublishedRoomAsync(startingRunner);
                         return SessionStartResult.RoomCodeInUse;
                     }
                     NetworkObject lobbyObject = startingRunner.Spawn(Resources.Load<NetworkObject>("NetworkSessionState"));
@@ -350,10 +432,7 @@ namespace AquaVex.Networking
                 }
                 catch (Exception exception)
                 {
-                    if (networkRunner != null)
-                    {
-                        await networkRunner.Shutdown();
-                    }
+                    await StopUnpublishedRoomAsync(startingRunner);
                     statusMessage = "Room initialization failed: " + exception.Message;
                     return SessionStartResult.ConnectionFailed;
                 }
@@ -379,6 +458,30 @@ namespace AquaVex.Networking
             return SessionStartResult.Success;
         }
 
+        /// <summary>Releases a rejected host runner even when Fusion reports a shutdown error.</summary>
+        private async Task StopUnpublishedRoomAsync(NetworkRunner runner)
+        {
+            if (networkRunner != runner)
+            {
+                return;
+            }
+            try
+            {
+                await runner.Shutdown(destroyGameObject: false);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception, this);
+            }
+            finally
+            {
+                if (networkRunner == runner)
+                {
+                    DestroyRunner();
+                }
+            }
+        }
+
         /// <summary>Checks the creation marker received from Photon before spawning lobby state.</summary>
         private bool OwnsCreatedRoom(string creationToken)
         {
@@ -397,6 +500,8 @@ namespace AquaVex.Networking
                     return SessionStartResult.RoomClosed;
                 case ShutdownReason.GameIsFull:
                     return SessionStartResult.RoomFull;
+                case ShutdownReason.ConnectionRefused:
+                    return SessionStartResult.ConnectionRefused;
                 case ShutdownReason.GameIdAlreadyExists:
                     return SessionStartResult.RoomCodeInUse;
                 default:
@@ -417,6 +522,16 @@ namespace AquaVex.Networking
             runnerObject.AddComponent<SessionMatchManager>().Initialize(this);
             networkRunner.ProvideInput = false;
             networkRunner.AddCallbacks(this);
+            NetworkRunner.CloudConnectionLost += OnCloudConnectionLost;
+        }
+
+        /// <summary>Records Fusion's recovery notification for the current runner only.</summary>
+        private void OnCloudConnectionLost(NetworkRunner runner, ShutdownReason reason, bool reconnecting)
+        {
+            if (networkRunner == runner)
+            {
+                recoveringCloud = reconnecting;
+            }
         }
 
         /// <summary>Removes the current runner and releases its local session state.</summary>
@@ -424,10 +539,13 @@ namespace AquaVex.Networking
         {
             if (networkRunner != null)
             {
+                NetworkRunner.CloudConnectionLost -= OnCloudConnectionLost;
                 networkRunner.RemoveCallbacks(this);
                 Destroy(networkRunner.gameObject);
             }
             networkRunner = null;
+            recoveringCloud = false;
+            loadingScene = false;
             hostLobby = null;
             joinedAsClient = false;
             leavingVoluntarily = false;
@@ -650,17 +768,30 @@ namespace AquaVex.Networking
             {
                 return;
             }
+            bool interruptedLoad = loadingScene && !string.IsNullOrEmpty(activeRoomCode);
             DestroyRunner();
-            StartCoroutine(ReturnToMenu());
+            StartCoroutine(ReturnToMenu(interruptedLoad));
         }
 
         /// <summary>Returns locally only after the network session has shut down.</summary>
-        private System.Collections.IEnumerator ReturnToMenu()
+        private System.Collections.IEnumerator ReturnToMenu(bool interruptedLoad)
         {
-            yield return null;
-            if (networkRunner == null && SceneManager.GetActiveScene().name != "Frontend")
+            if (returningToMenu || (!interruptedLoad && SceneManager.GetActiveScene().name == "Frontend"))
             {
-                SceneManager.LoadScene(1);
+                yield break;
+            }
+            returningToMenu = true;
+            try
+            {
+                yield return null;
+                if (networkRunner == null && (interruptedLoad || SceneManager.GetActiveScene().name != "Frontend"))
+                {
+                    yield return SceneManager.LoadSceneAsync(1);
+                }
+            }
+            finally
+            {
+                returningToMenu = false;
             }
         }
 
@@ -738,17 +869,25 @@ namespace AquaVex.Networking
         }
 
         /// <summary>
-        /// Ignores scene load start because this increment does not change scenes.
+        /// Tracks local loading for the current Fusion runner.
         /// </summary>
         public void OnSceneLoadStart(NetworkRunner runner)
         {
+            if (networkRunner == runner)
+            {
+                loadingScene = true;
+            }
         }
 
         /// <summary>
-        /// Ignores scene load completion because this increment does not change scenes.
+        /// Clears local loading after Fusion finishes the scene operation.
         /// </summary>
         public void OnSceneLoadDone(NetworkRunner runner)
         {
+            if (networkRunner == runner)
+            {
+                loadingScene = false;
+            }
         }
     }
 }

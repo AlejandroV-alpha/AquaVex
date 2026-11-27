@@ -1,6 +1,8 @@
 using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 namespace AquaVex.UI.Frontend
 {
@@ -8,14 +10,20 @@ namespace AquaVex.UI.Frontend
     public sealed class JoinRoomModalView : MonoBehaviour
     {
         [SerializeField] private TMP_InputField roomCode;
-        [SerializeField] private UnityEngine.UI.Button confirmButton;
+        [SerializeField] private Button confirmButton;
+        [SerializeField] private Button cancelButton;
+        [SerializeField] private Button closeButton;
         [SerializeField] private RectTransform errorBanner;
+        [SerializeField] private TMP_Text help;
 
         public event Action<string> JoinRequested;
 
         private Color placeholderColor;
         private TMP_Text errorLabel;
         private FrontendModal modal;
+        private string initialHelp;
+        private PendingButtonAppearance[] submissionAppearance;
+        private bool submittingCode;
 
         /// <summary>Caches the form's presentation components.</summary>
         private void Awake()
@@ -23,6 +31,13 @@ namespace AquaVex.UI.Frontend
             placeholderColor = roomCode.placeholder.color;
             errorLabel = errorBanner.GetComponentInChildren<TMP_Text>(true);
             modal = GetComponent<FrontendModal>();
+            initialHelp = help.text;
+            submissionAppearance = new PendingButtonAppearance[]
+            {
+                new PendingButtonAppearance(confirmButton),
+                new PendingButtonAppearance(cancelButton),
+                new PendingButtonAppearance(closeButton)
+            };
         }
 
         /// <summary>Starts the form with an empty code.</summary>
@@ -95,12 +110,61 @@ namespace AquaVex.UI.Frontend
         public void SetSubmitting(bool submitting)
         {
             modal.CanDismiss = !submitting;
+            submittingCode = submitting;
+            if (submitting)
+            {
+                ReleaseFormFocus();
+            }
             roomCode.interactable = !submitting;
             confirmButton.interactable = !submitting;
+            cancelButton.interactable = !submitting;
+            closeButton.interactable = !submitting;
+            foreach (PendingButtonAppearance appearance in submissionAppearance)
+            {
+                appearance.SetBlocked(submitting);
+            }
+            help.text = initialHelp;
             if (submitting)
             {
                 ClearError(string.Empty);
+                help.text = "Uniéndose a la sala…";
             }
+        }
+
+        /// <summary>Clears a deferred TMP activation when submission starts in the same frame as opening.</summary>
+        private void LateUpdate()
+        {
+            if (submittingCode && roomCode.isFocused)
+            {
+                ReleaseFormFocus();
+            }
+        }
+
+        /// <summary>Releases the code field and modal focus without replacing the entered text.</summary>
+        private void ReleaseFormFocus()
+        {
+            if (roomCode.isFocused && roomCode.IsInteractable())
+            {
+                roomCode.DeactivateInputField(true);
+            }
+            else
+            {
+                roomCode.DeactivateInputField();
+                roomCode.ReleaseSelection();
+            }
+            EventSystem events = EventSystem.current;
+            if (events != null && !events.alreadySelecting && events.currentSelectedGameObject != null &&
+                events.currentSelectedGameObject.transform.IsChildOf(transform))
+            {
+                events.SetSelectedGameObject(null);
+            }
+        }
+
+        /// <summary>Returns focus to the code field when a join attempt fails.</summary>
+        internal void FocusCode()
+        {
+            roomCode.Select();
+            roomCode.ActivateInputField();
         }
     }
 }

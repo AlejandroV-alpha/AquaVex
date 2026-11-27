@@ -1188,7 +1188,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AquaVex.UI.Frontend.JoinRoomModalView
   roomCode: {fileID: 5658858791498066099}
   confirmButton: {fileID: 3691226649477112211}
+  cancelButton: {fileID: 3370457562691557634}
+  closeButton: {fileID: 6054599787504719634}
   errorBanner: {fileID: 7078769820008084693}
+  help: {fileID: 6079922634291479130}
 --- !u!114 &7648096183821742838
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1210,6 +1213,7 @@ MonoBehaviour:
   roomNotFoundMessage: "La sala no existe o el c\xF3digo es incorrecto."
   roomClosedMessage: "La sala ya no admite jugadores."
   roomFullMessage: "La sala est\xE1 llena."
+  connectionRefusedMessage: "La sala rechaz\xF3 la conexi\xF3n."
   connectionFailedMessage: "No se pudo conectar. Int\xE9ntalo de nuevo."
 --- !u!1 &5925161342753047282
 GameObject:

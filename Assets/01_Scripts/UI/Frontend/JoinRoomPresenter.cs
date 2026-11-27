@@ -1,3 +1,4 @@
+using System;
 using AquaVex.Networking;
 using UnityEngine;
 using SessionStartResult = AquaVex.Networking.PrivateSessionController.SessionStartResult;
@@ -16,6 +17,7 @@ namespace AquaVex.UI.Frontend
         [SerializeField] private string roomNotFoundMessage;
         [SerializeField] private string roomClosedMessage;
         [SerializeField] private string roomFullMessage;
+        [SerializeField] private string connectionRefusedMessage;
         [SerializeField] private string connectionFailedMessage;
 
         private PrivateSessionController sessions;
@@ -60,6 +62,15 @@ namespace AquaVex.UI.Frontend
             try
             {
                 result = await sessions.JoinPrivateRoomAsync(code);
+                if (result == SessionStartResult.Success && sessionPanel != null)
+                {
+                    sessionPanel.ShowSessionPanel();
+                }
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception, this);
+                result = SessionStartResult.ConnectionFailed;
             }
             finally
             {
@@ -70,16 +81,10 @@ namespace AquaVex.UI.Frontend
                 submitting = false;
             }
 
-            if (result == SessionStartResult.Success)
-            {
-                if (sessionPanel != null)
-                {
-                    sessionPanel.ShowSessionPanel();
-                }
-            }
-            else if (view != null)
+            if (result != SessionStartResult.Success && view != null && view.isActiveAndEnabled)
             {
                 view.ShowError(GetErrorMessage(result));
+                view.FocusCode();
             }
         }
 
@@ -104,6 +109,8 @@ namespace AquaVex.UI.Frontend
                     return roomClosedMessage;
                 case SessionStartResult.RoomFull:
                     return roomFullMessage;
+                case SessionStartResult.ConnectionRefused:
+                    return connectionRefusedMessage;
                 default:
                     return connectionFailedMessage;
             }

@@ -12,7 +12,7 @@ namespace AquaVex.UI.Frontend
         {
             Person, Team, Lock, Mode, Map, Check, Return, Play, Clock, Warning,
             Connection, Power, Copy, Chevron, Band, Naval, Crown, Circle, Sliders, Trident, TeamBand, Stripes, LowerRail,
-            SidebarFrame, BottomFrame, TeamHeaderA, TeamHeaderB, PreparationSlashes
+            SidebarFrame, BottomFrame, TeamHeaderA, TeamHeaderB, PreparationSlashes, LoadingArc
         }
 
         private static readonly Vector2[] SidebarEdge =
@@ -73,6 +73,9 @@ namespace AquaVex.UI.Frontend
             mesh.Clear();
             switch (shape)
             {
+                case Shape.LoadingArc:
+                    Arc(mesh, 0.5f, 0.5f, 0.45f, 0f, 270f, 0.09f);
+                    break;
                 case Shape.Person:
                     DrawVacantPerson(mesh);
                     break;

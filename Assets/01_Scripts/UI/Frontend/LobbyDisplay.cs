@@ -37,6 +37,8 @@ namespace AquaVex.UI.Frontend
         internal bool CanStart;
         internal bool TeamAFull;
         internal bool TeamBFull;
+        internal bool RoomDataStale;
+        internal bool TransitionCovered;
         internal int Count { get; private set; }
 
         /// <summary>Returns this buffer to its synchronization presentation.</summary>
@@ -57,6 +59,23 @@ namespace AquaVex.UI.Frontend
             CanStart = false;
             TeamAFull = false;
             TeamBFull = false;
+            RoomDataStale = false;
+            TransitionCovered = false;
+        }
+
+        /// <summary>Copies confirmed room data without copying the permissions of the source snapshot.</summary>
+        internal void KeepRoomData(LobbyDisplay confirmed)
+        {
+            Code = confirmed.Code;
+            TeamSize = confirmed.TeamSize;
+            LocalTeam = confirmed.LocalTeam;
+            LocalReady = confirmed.LocalReady;
+            Host = confirmed.Host;
+            TeamAFull = confirmed.TeamAFull;
+            TeamBFull = confirmed.TeamBFull;
+            Count = confirmed.Count;
+            System.Array.Copy(confirmed.seats, seats, Count);
+            RoomDataStale = true;
         }
 
         /// <summary>Adds a seat in a stable order using its network identity.</summary>
@@ -132,7 +151,8 @@ namespace AquaVex.UI.Frontend
                 Connection != other.Connection || Message != other.Message || LocalTeam != other.LocalTeam ||
                 LocalReady != other.LocalReady || Host != other.Host || CanAct != other.CanAct || LocalRequestPending != other.LocalRequestPending ||
                 CanReady != other.CanReady || CanStart != other.CanStart ||
-                TeamAFull != other.TeamAFull || TeamBFull != other.TeamBFull)
+                TeamAFull != other.TeamAFull || TeamBFull != other.TeamBFull ||
+                RoomDataStale != other.RoomDataStale || TransitionCovered != other.TransitionCovered)
             {
                 return false;
             }

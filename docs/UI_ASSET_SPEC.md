@@ -1,6 +1,6 @@
 # AquaVex — Especificación de recursos UI/UX
 
-Punto de control `22b4f1d` (commit 22). El menú está aprobado visualmente. Ajustes y unión pública tienen pruebas registradas. El lobby definitivo, el [selector de modalidad](#selector-de-modalidad-del-lobby-etapa-24) y la [confirmación de salida por rol](#confirmación-de-salida-del-lobby-etapa-25) están disponibles en desarrollo. La activación pública sigue pendiente.
+Estado vigente al cierre de 2.7.3, sobre la base `26fa5ee` en `dev`. LobbyScreen es la interfaz pública desde 2.7.2 e integra el [selector de modalidad](#selector-de-modalidad-del-lobby-etapa-24) y la [confirmación de salida por rol](#confirmación-de-salida-del-lobby-etapa-25). El menú está aprobado visualmente. Ajustes y unión pública tienen pruebas registradas.
 Fuentes: `AGENTS.md`, `docs/ART_DIRECTION.md`, `docs/TASKS.md` y [GDD v0.2](GDD_AquaVex_v0.2.md), especialmente §§2–3 y 10–16. Jerarquía: GDD (mecánicas y requisitos), ART_DIRECTION.md (autoridad visual absoluta), AGENTS.md (convenciones y arquitectura), TASKS.md (seguimiento y alcance), y esta especificación (aplicación). No redefine decisiones aprobadas.
 
 ## 1. Auditoría técnica actual
@@ -11,11 +11,11 @@ Base técnica contrastada con el repositorio. La evidencia de ejecuciones anteri
 | --- | --- | --- |
 | Motor y paquetes | Unity 6000.5.6f1; URP 17.5.0; uGUI 2.5.0; Input System 1.20.0 en configuración del proyecto | Base elegida: uGUI + TextMeshPro, sin paquetes nuevos |
 | TextMeshPro | Recursos esenciales y dos Barlow TMP SDF en `Assets/03_Art/Fonts/Frontend/` | Reutilizar las fuentes existentes y verificar glifos al integrar el lobby |
-| Entrada | `activeInputHandler: 1`; EventSystem en Frontend y acciones UI en `Assets/InputSystem_Actions.inputactions` | Reutilizar el módulo y los recorridos de foco existentes; probar los controles nuevos |
+| Entrada | `activeInputHandler: 1`. El único EventSystem se configura como hijo de AppRoot en Bootstrap y usa las acciones UI de `Assets/InputSystem_Actions.inputactions` | El módulo y los recorridos de foco se conservan al cambiar de escena |
 | Escenas | Build Settings: Bootstrap, Frontend, NavalArena y SampleScene, en ese orden; Bootstrap primera | Mantener escenas independientes; menú, formularios y lobby pertenecen a Frontend |
-| UI serializada | MainCanvas, CanvasScaler, FrontendRoot, EventSystem y prefabs para menú, unión y Ajustes | Reutilizar FrontendNavigator y los componentes de presentación; el lobby sigue en IMGUI |
-| Presentación actual | `PrivateSessionDebugPanel.OnGUI`, área fija 440 × 650, textos en inglés, búsquedas globales y llamadas RPC directas | Reemplazar presentación; no trasladar este acoplamiento a las nuevas vistas |
-| Arranque | AppRoot crea servicio y panel temporal persistentes; abre Frontend | Conservar servicios, componer vistas con ciclo de vida de Frontend; separar depuración |
+| UI serializada | MainCanvas, CanvasScaler, FrontendRoot y prefabs de frontend. EventSystem persistente en Bootstrap | Reutilizar FrontendNavigator y los componentes de presentación. LobbyScreen es la interfaz pública. |
+| Presentación actual | LobbyScreen en el flujo público. `PrivateSessionDebugPanel.OnGUI` reservado para diagnósticos en Editor y Development | Frontend reconstruye la vista pública y la vincula a la sesión vigente al regresar |
+| Arranque | AppRoot persiste con el EventSystem de Bootstrap, inicializa `PrivateSessionController` y `SessionTransitionOverlay`, y carga Frontend. Instancia `PrivateSessionDebugPanel` solo en Editor y Development | El servicio de sesión y la superficie de transición siguen disponibles entre escenas |
 | Sesión | PrivateSessionController crea Runner raíz con NetworkSceneManagerDefault, SessionMatchManager y PrivateSessionShips | Reutilizar operaciones de conexión y cierre; no duplicar Runner |
 | Estado/transiciones | NetworkSessionState persistente mediante Runner.MakeDontDestroyOnLoad; SessionMatchManager solicita cargas Fusion y confirmaciones | UI consume datos, no dirige cargas conectadas ni decide autoridad |
 | Resolución | CanvasScaler a 1920 × 1080 con ajuste 0.5. Ventana redimensionable pendiente de decisión | Menú revisado en 1920 × 1080, 1366 × 768 y 16:10 |
@@ -30,8 +30,8 @@ Organización: prefabs en `Assets/02_Prefabs/UI/Frontend/`, sprites en `Assets/0
 - Vistas: componentes de prefabs que muestran datos simples y emiten intención del usuario. No conocen Fusion, RPC, NetworkRunner ni objetos de red.
 - FrontendPresenter: coordina acciones y actualiza vistas. FrontendNavigator: pantalla/modal local activo. Evitar un controlador distinto para cada botón.
 - Adaptador de presentación junto al servicio: traduce estado/callbacks Fusion a datos simples y comandos de aplicación. Mantener autenticación y validación en autoridad.
-- AppRoot/servicio y Runner sobreviven a la sesión; Canvas de Frontend no retiene referencias a objetos destruidos. Al regresar, reconstruir pantalla desde estado vigente.
-- Overlay de transición: propietario propuesto explícito AppRoot, ya persistente. En la futura implementación compondrá un único hijo de presentación persistente con su Canvas y controlador local; no otro singleton. AppRoot conservará también el único EventSystem, compartido por las vistas activas; Frontend no creará uno adicional. El overlay consumirá datos del adaptador, no Fusion directamente, bloqueará interacción con vistas salientes y liberará sus suscripciones al cierre. No guardará referencias a vistas de Frontend descargadas; las vistas nuevas se conectarán al presenter al recrearse. Esta decisión es documental: AppRoot actualmente solo crea servicio y panel temporal; aún requiere implementación, sin duplicar Runner ni servicios.
+- AppRoot y el servicio de sesión persisten entre escenas. El Runner persiste mientras su sesión esté vigente y se limpia al cerrarla. Frontend reconstruye su Canvas y la pantalla a partir del estado vigente al regresar.
+- `SessionTransitionOverlay` es un componente de AppRoot que crea un Canvas hijo persistente. El overlay consulta la fase y la carga local mediante PrivateSessionController y libera el bloqueo de entrada al ocultarse.
 - Cargas de mapa y retorno conectado continúan bajo control del Host mediante Fusion. Navegación local de pantalla no cambia escenas de red.
 
 | Pantalla/estado | Información y acciones en español | Composición principal |
@@ -143,7 +143,7 @@ Recursos reutilizados: LobbyBackground, logotipo, ambas fuentes TMP Barlow, Angu
 | Retrato | 256 × 256, PNG RGBA | 52 × 52 px | 37 × 37 px |
 | Silueta naval | 256 × 96, PNG RGBA | 88 × 33 px | 63 × 23 px |
 
-La previsualización exclusiva del Editor se abre en Play Mode desde `AquaVex > Lobby Preview`. Inicial, Incompleto, Preparado y Client usan datos ilustrativos fuera de Fusion. Hay muestras adicionales para dos y cuatro plazas y seis participantes sin equipo. El flujo público sigue usando el lobby temporal IMGUI. Las capturas de Game View se conservan fuera del repositorio para revisión visual.
+La previsualización exclusiva del Editor se abre en Play Mode desde `AquaVex > Lobby Preview`. Inicial, Incompleto, Preparado y Client usan datos ilustrativos fuera de Fusion. Hay muestras adicionales para dos y cuatro plazas y seis participantes sin equipo. En esa etapa, el flujo público aún usaba el lobby temporal IMGUI. Las capturas de Game View se conservan fuera del repositorio para revisión visual.
 
 ### Refinamiento visual del lobby (etapa 2.2.1)
 
@@ -234,7 +234,7 @@ En una muestra de Game View, las cabeceras grandes alcanzaron 5,07:1 (A) y 3,20:
 
 El presentador distingue sincronización y conexión confirmada. Actualiza la ocupación, las filas visibles, los permisos y la franja a partir del estado replicado. Cada fila reutilizada recibe la identidad y disponibilidad de su ocupante, o recupera el estado de plaza vacía. El resumen y las filas identifican al anfitrión y al jugador local mediante `PlayerRef`. El cliente usa la placa pasiva de espera cuando se cumplen las condiciones de inicio.
 
-Ejecutar el Editor o una compilación de desarrollo con `-avLobbyUi` para ver el lobby real al crear o unirse a una sala desde Bootstrap. En una sesión de desarrollo, F8 alterna con el panel de depuración para probar modalidad y salida. La ruta pública conserva IMGUI. El menú **AquaVex → Lobby Preview** del Editor sigue usando muestras aisladas y comparte el renderizado de `LobbyView`. La activación pública y los disparadores de modalidad y salida dependen de los modales posteriores.
+En 2.3, `-avLobbyUi` habilitaba el lobby real en Editor y Development al crear o unirse desde Bootstrap. F8 alternaba con el panel de depuración y la ruta pública aún usaba IMGUI. El menú **AquaVex → Lobby Preview** del Editor usa muestras aisladas y comparte el renderizado de `LobbyView`. La ruta pública vigente se describe en la [auditoría técnica actual](#1-auditoría-técnica-actual).
 
 En la etapa 2.3.1, Tab y Mayús+Tab recorren los controles visibles y habilitados del lobby. La confirmación de equipo o disponibilidad devuelve el foco al control que inició la solicitud si sigue disponible y el jugador no seleccionó otro. La placa de espera del Client permanece fuera del recorrido. F8 y la captura del código se verifican con el mismo Runner en el acceso de desarrollo.
 
@@ -261,7 +261,7 @@ Mediciones aproximadas de [05_ModalModalidad.png](Mockups/Frontend/05_ModalModal
 
 Cada tarjeta reserva 61 px para el título, 24 px para el indicador y dos columnas de siluetas de 135, 123 o 111 px de ancho según la modalidad. Las bandas restantes contienen el total y los jugadores por equipo. Los textos ACTUAL e INCOMPATIBLE ocupan la misma zona y la selección utiliza halo y relleno cian. El foco uGUI usa una modulación distinta y no altera el borrador.
 
-En desarrollo, cerrar cualquier instancia del proyecto abierta y ejecutar Unity con `-projectPath "<ruta de AquaVex>" -avLobbyUi`. Abrir `Bootstrap.unity`, entrar en Play Mode, crear una sala y pulsar Cambiar modo. F8 alterna en una sesión activa iniciada con ese argumento. En el menú, F8 abre o cierra el panel de pruebas. Cambiar de vista descarta el modal. La ruta pública conserva IMGUI y Salir sigue pendiente de confirmación.
+La prueba de 2.4 arrancaba Unity con `-projectPath "<ruta de AquaVex>" -avLobbyUi`, abría `Bootstrap.unity` en Play Mode y pulsaba Cambiar modo tras crear una sala. F8 alternaba con el panel de pruebas y cambiar de vista descartaba el modal. En esa etapa, la ruta pública aún usaba IMGUI y la confirmación de salida quedaba para 2.5.
 
 El presentador mantiene un borrador local y consulta `GetModeBlock` sobre el mismo lobby del Host. Aplicar valida y confirma sincrónicamente mediante el controlador de sesión. Tab y Mayús+Tab quedan confinados al modal. Cancelar, X y Escape descartan el borrador y devuelven el foco al botón de apertura cuando sigue disponible.
 
@@ -427,3 +427,34 @@ Crear sala privada muestra un reflejo interior de foco cian claro de 3 px en la 
 ### Validación global (etapa 2.6.5)
 
 La [matriz final de validación](Auditorias/UI_UX_Global/12_VALIDACION_GLOBAL_FRONTEND.md) conserva las medidas y evidencias de las nueve interfaces a 1920 × 1080 y 1366 × 768. Los cambios de navegación y el enlace de Salir mantienen la geometría, la tipografía, las placas y los recursos aprobados.
+## Estados de conexión y transición — 2.7.3
+
+| Estado | Fuente | Presentación y salida |
+|---|---|---|
+| Creando sala | Operación pública de creación pendiente | Etiqueta del botón y menú bloqueado. Al fallar, el aviso dinámico muestra el error y el foco vuelve a Crear sala. |
+| Uniéndose | Solicitud del modal pendiente | Ayuda contextual con campo, envío y cierre deshabilitados. Un fallo devuelve el foco al código. |
+| Sincronizando | Snapshot, modalidad, Host o membresía local pendientes | Placa de estado ámbar y franja de sincronización. El lobby habilita acciones tras confirmar los datos. |
+| Conectado | Membresía confirmada, sesión Cloud y recuperación inactiva | Placa verde y controles válidos según la autoridad. |
+| Reconectando | CloudConnectionLost del Runner actual | Indicación ámbar y acciones incompatibles bloqueadas. IsInSession confirma la recuperación. |
+| Conexión directa | HasGivenUpReconnecting en una sesión aún activa | Indica conexión directa y bloquea Copiar código. El cierre del lobby del Host sigue la política existente del servicio. |
+| Inicio y carga | Fase 1 y callbacks del gestor de escenas | El overlay distingue inicio, carga local de Arena Naval y espera tras la carga local. La fase 2 cierra el overlay. |
+| Regreso | Fases 3 y 4 de FinishTestMatch | La superficie persiste hasta la fase 0. Frontend reconstruye LobbyScreen y usa el mismo Runner. |
+| Desconexión | Cierre del Runner | El overlay cubre el regreso local si se descarga la escena. El aviso del menú muestra el mensaje existente. |
+
+Placa de transición de 720 × 106 px a 1920 × 1080, con Barlow Condensed ExtraBold Italic a 42, fondo navy y borde cian o ámbar según el estado. Foco y raycasts se bloquean durante la transición. Las medidas TMP de Game View confirmaron una línea para los mensajes probados en ambas resoluciones. En la primera entrega, QuickRejoin solo se comprobó mediante previsualización. La recuperación Cloud y la interrupción durante carga local se verificaron en 2.7.3.1. El texto de rechazo se resolvió en 2.7.3.2.
+
+### Refinamiento de estados — 2.7.3.1
+
+La placa conserva 720 × 106 unidades de diseño. El arco cian de actividad se dibuja con `LobbyGlyph` en una caja de 32 × 32 y gira a 300°/s en tiempo no escalado. Mantiene su fase al cambiar el mensaje y se oculta según el estado de sesión. El conjunto utiliza los límites visibles de TMP. Game View midió 16 unidades de separación, centro horizontal 0 y un mínimo de 124,78 unidades de margen horizontal en la caja entre los estados de transición probados. Los textos conservaron una línea a 1920 × 1080 y 1366 × 768.
+
+La placa de transición concentra el mensaje mientras cubre el lobby. El retorno local al menú tiene prioridad al terminar la sesión. Durante una transición activa, una recuperación confirmada por Fusion toma prioridad visual hasta recuperar Cloud. Los cargadores y la membresía pendiente siguen distinguiéndose por sus fuentes reales.
+
+El presentador retiene los datos confirmados del Runner que muestra durante la recuperación. Código, modalidad e integrantes se dibujan como referencia visual. El resumen y las filas se atenúan al 78 %. La vista deriva sus permisos de la sesión vigente y bloquea las acciones mientras recupera el estado. Crear y Unirse usan el contorno desaturado de acción bloqueada, atenúan su composición y retiran el glow separado. El campo Unirse conserva el código y libera la selección durante el envío.
+
+Se verificaron el inicio, la recuperación y el agotamiento de QuickRejoin con un corte limitado al transporte UDP de Photon Cloud de un proceso de QA. Una carga local de NavalArena se interrumpió con la operación Unity aún pendiente y se comprobó el retorno al menú sin Runner. En 2.7.3.1, CT-06 aún mostraba el aviso genérico ante `ConnectionRefused`.
+
+### Aviso de rechazo — 2.7.3.2
+
+«La sala rechazó la conexión.» corresponde a `ConnectionRefused`. «La sala está llena.» se reserva para `GameIsFull`. La revisión visual externa de 2.7.3.1 aprobó su diseño. En 2.7.3.2 se verificaron los diez mensajes de Unirse y los cinco avisos del menú en ambas resoluciones. El aviso nuevo conserva una línea, con 336,43 unidades de ancho TMP y 20,05 unidades de separación del icono. La placa y la tipografía mantienen el tratamiento aprobado.
+
+La revisión externa técnica y visual de las tres entregas fue favorable. La etapa 2.7.3 y AV-01-15 quedan cerradas. El [registro de tareas](TASKS.md#experiencia-de-usuario--frontend-profesional) conserva las evidencias por intervención.

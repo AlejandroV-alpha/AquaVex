@@ -96,6 +96,67 @@ namespace AquaVex.Networking.Tests
             Assert.That(Interactable("RoomActions/Leave"), Is.False);
         }
 
+        /// <summary>Verifies that the join modal describes only the failure confirmed by Fusion.</summary>
+        [TestCase("GameIsFull", "La sala est\u00e1 llena.")]
+        [TestCase("GameClosed", "La sala ya no admite jugadores.")]
+        [TestCase("GameNotFound", "La sala no existe o el c\u00f3digo es incorrecto.")]
+        [TestCase("ConnectionRefused", "La sala rechaz\u00f3 la conexi\u00f3n.")]
+        [TestCase("PhotonCloudTimeout", "No se pudo conectar. Int\u00e9ntalo de nuevo.")]
+        public void JoinFailureShowsMessageForConfirmedReason(string reason, string expected)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/02_Prefabs/UI/Frontend/JoinRoomModal.prefab");
+            Component presenter = prefab.GetComponent(GetRuntimeType("JoinRoomPresenter"));
+            Type controller = Type.GetType("AquaVex.Networking.PrivateSessionController, Assembly-CSharp", true);
+            MethodInfo classify = controller.GetMethod("GetConnectionFailure", BindingFlags.NonPublic | BindingFlags.Static);
+            object shutdownReason = Enum.Parse(classify.GetParameters()[0].ParameterType, reason);
+            object result = classify.Invoke(null, new[] { shutdownReason });
+            object message = presenter.GetType().GetMethod("GetErrorMessage", Members).Invoke(presenter, new[] { result });
+            Assert.That(message, Is.EqualTo(expected));
+        }
+
+        /// <summary>Verifies retained room data renders without retaining live action permissions.</summary>
+        [Test]
+        public void RecoveryRetainsRoomDataAndBlocksActions()
+        {
+            Set(display, "Code", "001122AA");
+            Set(display, "TeamSize", 1);
+            Set(display, "Host", true);
+            Set(display, "CanAct", true);
+            Set(display, "CanReady", true);
+            Set(display, "CanStart", true);
+            Seat(1, 1, "Almirante", true, true, true);
+            Seat(2, 2, "Marina", false, false, true);
+            object pending = Activator.CreateInstance(display.GetType(), true);
+            MethodInfo keepRoom = display.GetType().GetMethod("KeepRoomData", Members);
+            Assert.That(keepRoom, Is.Not.Null);
+            keepRoom.Invoke(pending, new[] { display });
+            Set(pending, "Connection", "RECONECTANDO");
+            view.GetType().GetMethod("Render", Members).Invoke(view, new[] { pending, false });
+
+            Assert.That(Text("RoomSummary/CodeValue"), Is.EqualTo("001122AA"));
+            Assert.That(Text("RoomSummary/ModeValue"), Is.EqualTo("1 vs 1"));
+            Assert.That(Text("Teams/TeamA/Player0/PlayerName"), Is.EqualTo("Almirante"));
+            Assert.That(Text("Teams/TeamB/Player0/PlayerName"), Is.EqualTo("Marina"));
+            Assert.That(Interactable("RoomActions/CopyCode"), Is.False);
+            Assert.That(Interactable("RoomActions/ChangeMode"), Is.False);
+            Assert.That(Interactable("LobbyFooter/Ready"), Is.False);
+            Assert.That(Interactable("LobbyFooter/Start"), Is.False);
+        }
+
+        /// <summary>Verifies that the transition surface owns state feedback until it releases the lobby.</summary>
+        [Test]
+        public void CoveredLobbyHidesCompetingStatusFeedback()
+        {
+            FieldInfo coverage = display.GetType().GetField("TransitionCovered", Members);
+            Assert.That(coverage, Is.Not.Null);
+            coverage.SetValue(display, true);
+            Draw();
+            Assert.That(Node("LobbyFooter/Message").gameObject.activeSelf, Is.False);
+            coverage.SetValue(display, false);
+            Draw();
+            Assert.That(Node("LobbyFooter/Message").gameObject.activeSelf, Is.True);
+        }
+
         /// <summary>Verifies that the current team remains available while the other is full.</summary>
         [Test]
         public void TeamStatesAndClientWait()

@@ -18,11 +18,58 @@ namespace AquaVex.UI.Frontend
         private bool previousInteractable;
         private bool previousBlocksRaycasts;
         private int handledKeyFrame = -1;
+        private bool creatingRoom;
+        private PendingButtonAppearance[] creationActionAppearance;
+
+        /// <summary>Reserves the menu for one room creation and blocks its controls.</summary>
+        internal bool BeginRoomCreation()
+        {
+            if (creatingRoom || activeModal != null || !screenControls.interactable)
+            {
+                return false;
+            }
+            creatingRoom = true;
+            EventSystem events = EventSystem.current;
+            if (events != null && !events.alreadySelecting && events.currentSelectedGameObject != null &&
+                events.currentSelectedGameObject.transform.IsChildOf(screenControls.transform))
+            {
+                events.SetSelectedGameObject(null);
+            }
+            screenControls.interactable = false;
+            SetCreationAppearance(true);
+            return true;
+        }
+
+        /// <summary>Reenables the menu after room creation completes.</summary>
+        internal void EndRoomCreation()
+        {
+            creatingRoom = false;
+            screenControls.interactable = true;
+            SetCreationAppearance(false);
+        }
+
+        /// <summary>Dims the action artwork while the menu cannot accept input.</summary>
+        private void SetCreationAppearance(bool blocked)
+        {
+            if (creationActionAppearance == null)
+            {
+                Button[] buttons = screenControls.GetComponentsInChildren<Button>(true);
+                creationActionAppearance = new PendingButtonAppearance[buttons.Length];
+                for (int index = 0; index < buttons.Length; index++)
+                {
+                    creationActionAppearance[index] = new PendingButtonAppearance(buttons[index]);
+                }
+            }
+            foreach (PendingButtonAppearance appearance in creationActionAppearance)
+            {
+                appearance.SetBlocked(blocked);
+            }
+        }
 
         /// <summary>Switches between the menu and its sibling settings screen.</summary>
         public void SetSettingsVisible(GameObject settingsScreen, Selectable focus, bool visible)
         {
-            if (visible && (activeModal != null || !gameObject.activeSelf))
+            if (visible && (creatingRoom || activeModal != null || !gameObject.activeSelf))
             {
                 return;
             }
@@ -53,7 +100,7 @@ namespace AquaVex.UI.Frontend
         /// <summary>Closes the player from the main menu when its modal is closed.</summary>
         public void QuitGame()
         {
-            if (activeModal == null)
+            if (activeModal == null && !creatingRoom)
             {
                 Application.Quit();
             }
@@ -62,7 +109,7 @@ namespace AquaVex.UI.Frontend
         /// <summary>Opens a modal over the current screen.</summary>
         public void OpenModal(FrontendModal modal)
         {
-            if (activeModal != null || modal == null)
+            if (creatingRoom || activeModal != null || modal == null)
             {
                 return;
             }
@@ -131,7 +178,8 @@ namespace AquaVex.UI.Frontend
         private void Update()
         {
             Keyboard keyboard = Keyboard.current;
-            if (keyboard == null || activeModal == null)
+            EventSystem events = EventSystem.current;
+            if (keyboard == null || activeModal == null || (events != null && !events.sendNavigationEvents))
             {
                 return;
             }
@@ -150,7 +198,8 @@ namespace AquaVex.UI.Frontend
         private void OnGUI()
         {
             Event input = Event.current;
-            if (input == null || input.type != EventType.KeyDown)
+            EventSystem events = EventSystem.current;
+            if (input == null || input.type != EventType.KeyDown || (events != null && !events.sendNavigationEvents))
             {
                 return;
             }

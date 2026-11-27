@@ -30,6 +30,14 @@ namespace AquaVex.UI.Frontend
         private Button focusBeforeRequest;
         private bool previewActive;
         private bool modeModalOpen;
+        private AngularPanel connectionPlate;
+        private Image connectionIcon;
+        private CanvasGroup summaryPresentation;
+        private CanvasGroup[] rowPresentation;
+        private CanvasGroup[] sideActionPresentation;
+        private Button[] sideActions;
+        private AngularPanel[] sideActionPlates;
+        private float[] sideActionGlow;
 
         internal Button TeamA { get { return controls[0]; } }
         internal Button TeamB { get { return controls[1]; } }
@@ -68,7 +76,8 @@ namespace AquaVex.UI.Frontend
         {
             previewActive = preview;
             EventSystem events = EventSystem.current;
-            if (!preview && display.LocalRequestPending && focusBeforeRequest == null && events != null)
+            bool holdFocus = display.LocalRequestPending || !display.CanAct;
+            if (!preview && holdFocus && focusBeforeRequest == null && events != null)
             {
                 focusBeforeRequest = GetSelectedControl(events);
             }
@@ -79,15 +88,64 @@ namespace AquaVex.UI.Frontend
             {
                 mode.text = display.TeamSize + " vs " + display.TeamSize;
             }
-            connection.text = display.Connection;
+            ShowConnection(display.Connection);
             ShowRows(display);
             ShowSummary(display);
+            ShowRoomDataFreshness(display.RoomDataStale);
             ShowActions(display);
             ShowFooter(display);
+            connectionPlate.gameObject.SetActive(!display.TransitionCovered);
+            footer.Find("Message").gameObject.SetActive(!display.TransitionCovered);
             if (!preview && !modeModalOpen)
             {
-                RestoreFocus(display.LocalRequestPending);
+                RestoreFocus(holdFocus);
             }
+        }
+
+        /// <summary>Dims retained room information while it awaits a fresh snapshot.</summary>
+        private void ShowRoomDataFreshness(bool stale)
+        {
+            if (summaryPresentation == null)
+            {
+                summaryPresentation = summary.gameObject.AddComponent<CanvasGroup>();
+                rowPresentation = new CanvasGroup[rows.Length];
+                for (int index = 0; index < rows.Length; index++)
+                {
+                    rowPresentation[index] = rows[index].gameObject.AddComponent<CanvasGroup>();
+                }
+            }
+            float alpha = 1f;
+            if (stale)
+            {
+                alpha = 0.78f;
+            }
+            summaryPresentation.alpha = alpha;
+            foreach (CanvasGroup row in rowPresentation)
+            {
+                row.alpha = alpha;
+            }
+        }
+
+        /// <summary>Uses the success treatment only for a confirmed cloud session.</summary>
+        private void ShowConnection(string status)
+        {
+            if (connectionPlate == null)
+            {
+                connectionPlate = connection.GetComponentInParent<AngularPanel>(true);
+                connectionIcon = connectionPlate.GetComponentInChildren<Image>(true);
+            }
+            bool connected = status == "CONECTADO";
+            connection.text = status;
+            if (connected)
+            {
+                connectionPlate.color = LobbyPalette.ConfirmationFill;
+                connectionPlate.EdgeColor = LobbyPalette.Ready;
+                connectionIcon.color = LobbyPalette.Ready;
+                return;
+            }
+            connectionPlate.color = LobbyPalette.WarningFill;
+            connectionPlate.EdgeColor = LobbyPalette.Warning;
+            connectionIcon.color = LobbyPalette.Warning;
         }
 
         /// <summary>Removes all prior session data before showing the next connection.</summary>
@@ -103,7 +161,8 @@ namespace AquaVex.UI.Frontend
         {
             Keyboard keyboard = Keyboard.current;
             EventSystem events = EventSystem.current;
-            if (!previewActive && !modeModalOpen && events != null && keyboard != null && keyboard.tabKey.wasPressedThisFrame)
+            if (!previewActive && !modeModalOpen && events != null && events.sendNavigationEvents &&
+                keyboard != null && keyboard.tabKey.wasPressedThisFrame)
             {
                 focusBeforeRequest = null;
                 Button next = FindNextControl(GetSelectedControl(events), keyboard.shiftKey.isPressed);
@@ -310,7 +369,8 @@ namespace AquaVex.UI.Frontend
             modeAction.gameObject.SetActive(display.Host);
             modeAction.interactable = !previewActive && display.Host && display.CanAct;
             leave.interactable = !previewActive && display.CanAct;
-            Copy.interactable = !string.IsNullOrEmpty(display.Code);
+            Copy.interactable = !string.IsNullOrEmpty(display.Code) && (previewActive || display.CanAct);
+            ShowSideActionAvailability();
             float copyY = -304;
             float leaveY = -397;
             if (!display.Host)
@@ -320,6 +380,38 @@ namespace AquaVex.UI.Frontend
             }
             ((RectTransform)Copy.transform).anchoredPosition = new Vector2(0, copyY);
             ((RectTransform)leave.transform).anchoredPosition = new Vector2(0, leaveY);
+        }
+
+        /// <summary>Removes active illumination and dims blocked room actions during session operations.</summary>
+        private void ShowSideActionAvailability()
+        {
+            if (sideActionPresentation == null)
+            {
+                sideActions = new[] { ChangeMode, Copy, Leave };
+                sideActionPresentation = new CanvasGroup[sideActions.Length];
+                sideActionPlates = new AngularPanel[sideActions.Length];
+                sideActionGlow = new float[sideActions.Length];
+                for (int index = 0; index < sideActions.Length; index++)
+                {
+                    Button action = sideActions[index];
+                    sideActionPresentation[index] = action.gameObject.AddComponent<CanvasGroup>();
+                    sideActionPlates[index] = action.transform.Find("LobbyPlate").GetComponent<AngularPanel>();
+                    sideActionGlow[index] = sideActionPlates[index].GlowStrength;
+                }
+            }
+            for (int index = 0; index < sideActionPresentation.Length; index++)
+            {
+                if (!previewActive && !sideActions[index].interactable)
+                {
+                    sideActionPresentation[index].alpha = 0.62f;
+                    sideActionPlates[index].GlowStrength = 0f;
+                }
+                else
+                {
+                    sideActionPresentation[index].alpha = 1f;
+                    sideActionPlates[index].GlowStrength = sideActionGlow[index];
+                }
+            }
         }
 
         /// <summary>Renders action eligibility and the host verdict in the existing footer.</summary>
@@ -446,6 +538,13 @@ namespace AquaVex.UI.Frontend
                 state.text = "LLENO";
                 state.color = LobbyPalette.SecondaryText;
                 fill = LobbyPalette.Panel;
+                plate.GlowStrength = 0f;
+            }
+            if (!enabled)
+            {
+                accent = LobbyPalette.DisabledEdge;
+                fill = LobbyPalette.DisabledFill;
+                state.color = LobbyPalette.SecondaryText;
                 plate.GlowStrength = 0f;
             }
             plate.color = fill;

@@ -86,7 +86,8 @@ namespace AquaVex.UI.Frontend
         /// <summary>Switches to tools on demand or restores the appropriate public screen.</summary>
         private void ToggleDiagnostics()
         {
-            if (debugPanel == null || !debugPanel.isActiveAndEnabled || sessions.IsBusy ||
+            if (debugPanel == null || !debugPanel.isActiveAndEnabled || sessions.IsBusy || sessions.IsRecoveringCloud ||
+                sessions.GetTransition() != PrivateSessionController.Transition.None ||
                 (!debugPanel.IsVisible && !menu.activeSelf && !(showedSession && lobby.gameObject.activeSelf)))
             {
                 return;
