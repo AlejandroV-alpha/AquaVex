@@ -9,6 +9,9 @@ namespace AquaVex.UI.Frontend
     /// <summary>Presents the public private-room creation action.</summary>
     internal sealed class CreateRoomPresenter : MonoBehaviour
     {
+        private const float MinimumMenuErrorWidth = 730f;
+        private const float MaximumMenuErrorWidth = 1110f;
+
         [SerializeField] private Button createButton;
         [SerializeField] private RectTransform errorBannerPrefab;
         [SerializeField] private string failedMessage;
@@ -121,10 +124,30 @@ namespace AquaVex.UI.Frontend
                 errorBanner = Instantiate(errorBannerPrefab, transform, false);
                 errorBanner.anchorMin = new Vector2(0.5f, 0);
                 errorBanner.anchorMax = errorBanner.anchorMin;
-                errorBanner.anchoredPosition = new Vector2(0, 60);
+                errorBanner.anchoredPosition = new Vector2(0, 126);
+                Image plate = errorBanner.GetComponent<Image>();
+                plate.type = Image.Type.Sliced;
+                plate.pixelsPerUnitMultiplier = plate.sprite.rect.height / errorBanner.rect.height;
             }
-            errorBanner.GetComponentInChildren<TMP_Text>(true).text = message;
+            TMP_Text label = errorBanner.GetComponentInChildren<TMP_Text>(true);
+            if (label.text != message)
+            {
+                ResizeMenuErrorBanner(label, message);
+                label.text = message;
+            }
             errorBanner.gameObject.SetActive(true);
+        }
+
+        /// <summary>Fits the unwrapped message while preserving the icon space and padding.</summary>
+        private void ResizeMenuErrorBanner(TMP_Text label, string message)
+        {
+            RectTransform textBox = label.rectTransform;
+            float reservedWidth = errorBanner.rect.width - textBox.rect.width;
+            float textWidth = label.GetPreferredValues(message, float.PositiveInfinity, float.PositiveInfinity).x;
+            float bannerWidth = Mathf.Clamp(Mathf.Ceil(textWidth + reservedWidth), MinimumMenuErrorWidth, MaximumMenuErrorWidth);
+
+            errorBanner.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, bannerWidth);
+            textBox.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, bannerWidth - reservedWidth);
         }
     }
 }
