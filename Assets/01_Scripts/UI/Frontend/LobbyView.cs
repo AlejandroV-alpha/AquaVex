@@ -229,120 +229,115 @@ namespace AquaVex.UI.Frontend
             }
         }
 
-        /// <summary>Uses one compact list and one host identity for every roster.</summary>
+        /// <summary>Renders the unassigned roster between the fixed title and occupancy regions.</summary>
         private void ShowSummary(LobbyDisplay display)
         {
+            bool hasRoom = display.TeamSize > 0;
             int count = display.GetTeamCount(0);
-            LobbySeat hostSeat = display.GetHost();
-            int listed = count;
-            if (hostSeat.Host && hostSeat.Team == 0)
-            {
-                listed--;
-            }
-            bool compact = listed > 1;
-            Transform portrait = summary.Find("LocalPortrait");
-            Transform crown = summary.Find("CompactHostCrown");
-            Transform separator = summary.Find("Divider");
-            TMP_Text countLabel = Label(summary, "Count");
+            TMP_Text title = Label(summary, "Count");
             TMP_Text total = Label(summary, "Total");
-            TMP_Text host = Label(summary, "HostName");
             TMP_Text local = Label(summary, "LocalIndicator");
-            countLabel.gameObject.SetActive(count > 0);
-            countLabel.text = "SIN EQUIPO · " + count;
+            RectTransform crown = (RectTransform)summary.Find("CompactHostCrown");
+            RectTransform leftDivider = (RectTransform)summary.Find("Divider");
+            RectTransform rightDivider = (RectTransform)summary.Find("OccupancyDivider");
+
+            title.gameObject.SetActive(hasRoom);
+            title.text = "SIN EQUIPO · " + count;
             total.text = string.Empty;
-            if (display.TeamSize > 0)
+            if (hasRoom)
             {
                 total.text = display.Count + "/" + display.TeamSize * 2 + " jugadores";
             }
             total.enableAutoSizing = true;
             total.fontSizeMin = 19f;
             total.fontSizeMax = 26f;
-            host.text = hostSeat.Name;
-            host.richText = false;
-            host.enableAutoSizing = true;
-            host.fontSizeMin = 15f;
-            host.fontSizeMax = 28f;
-            host.gameObject.SetActive(hostSeat.Host);
+            summary.Find("People").gameObject.SetActive(hasRoom);
+            leftDivider.gameObject.SetActive(hasRoom);
+            rightDivider.gameObject.SetActive(hasRoom);
+            summary.Find("LocalPortrait").gameObject.SetActive(false);
+            summary.Find("HostName").gameObject.SetActive(false);
+            crown.gameObject.SetActive(false);
             local.gameObject.SetActive(false);
-            portrait.gameObject.SetActive(hostSeat.Host && !compact);
-            portrait.Find("LocalCrown").gameObject.SetActive(hostSeat.Host && !compact);
-            crown.gameObject.SetActive(hostSeat.Host && compact);
-            separator.gameObject.SetActive(display.TeamSize > 0);
-            summary.Find("People").gameObject.SetActive(display.TeamSize > 0);
-            summary.Find("OccupancyDivider").gameObject.SetActive(count > 0);
 
-            Bounds(countLabel.rectTransform, 64, 0, 143, 73);
-            Bounds(total.rectTransform, 627, 0, 115, 73);
-            Bounds((RectTransform)separator, 207, 12, 2, 49);
-            Bounds((RectTransform)portrait, 225, 7, 58, 58);
-            Bounds(host.rectTransform, 296, 0, 280, 73);
-            if (count == 0)
+            const int maxRows = 3;
+            const float rowHeight = 22f;
+            const float inset = 12f;
+            const float columnGap = 12f;
+            int rowsPerColumn = count;
+            float listLeft = leftDivider.anchoredPosition.x + leftDivider.rect.width + inset;
+            float listRight = rightDivider.anchoredPosition.x - inset;
+            float columnWidth = listRight - listLeft;
+            if (count > maxRows)
             {
-                Bounds(total.rectTransform, 65, 0, 206, 73);
-                Bounds((RectTransform)separator, 280, 12, 2, 49);
-                Bounds((RectTransform)portrait, 310, 7, 58, 58);
-                Bounds(host.rectTransform, 382, 0, 314, 73);
+                rowsPerColumn = Mathf.CeilToInt(count * 0.5f);
+                columnWidth = (columnWidth - columnGap) * 0.5f;
             }
-            if (listed > 0)
-            {
-                Bounds(countLabel.rectTransform, 64, 4, 143, 32);
-            }
-            if (compact)
-            {
-                Bounds((RectTransform)crown, 213, 5, 16, 15);
-                Bounds(host.rectTransform, 235, 2, 195, 22);
-                host.fontSizeMax = 20f;
-                if (hostSeat.Local)
-                {
-                    Bounds(host.rectTransform, 235, 2, 163, 22);
-                }
-            }
+            float top = (((RectTransform)summary).rect.height - rowsPerColumn * rowHeight) * 0.5f;
 
-            TMP_Text localName = null;
-            if (hostSeat.Local)
-            {
-                localName = host;
-            }
             for (int index = 0; index < displayed.Length; index++)
             {
                 TMP_Text name = Label(summary, "Player" + index);
-                LobbySeat seat = display.GetUnassigned(index);
-                name.gameObject.SetActive(index < listed);
-                name.text = seat.Name;
-                if (index >= listed)
+                bool visible = index < count;
+                name.gameObject.SetActive(visible);
+                if (!visible)
                 {
+                    name.text = string.Empty;
                     continue;
                 }
-                name.richText = false;
-                name.enableAutoSizing = true;
-                name.fontSizeMin = 14f;
-                name.fontSizeMax = 22f;
-                if (compact)
+
+                LobbySeat seat = display.GetTeamSeat(0, index);
+                float x = listLeft + index / rowsPerColumn * (columnWidth + columnGap);
+                float y = top + index % rowsPerColumn * rowHeight;
+                float width = columnWidth;
+                if (seat.Host)
                 {
-                    int position = index + 1;
-                    float width = 166;
-                    if (seat.Local)
-                    {
-                        width = 137;
-                    }
-                    Bounds(name.rectTransform, 235 + position % 2 * 201, 2 + position / 2 * 22, width, 22);
+                    crown.gameObject.SetActive(true);
+                    Bounds(crown, x, y + (rowHeight - crown.rect.height) * 0.5f, crown.rect.width, crown.rect.height);
+                    float crownSpace = crown.rect.width + 5f;
+                    x += crownSpace;
+                    width -= crownSpace;
                 }
-                else
-                {
-                    Bounds(name.rectTransform, 64, 34, 143, 28);
-                    if (seat.Local)
-                    {
-                        Bounds(name.rectTransform, 64, 34, 112, 28);
-                    }
-                }
-                if (seat.Local)
-                {
-                    localName = name;
-                }
+                ShowUnassignedName(name, local, seat, new Rect(x, y, width, rowHeight));
             }
-            if (localName != null)
+        }
+
+        /// <summary>Fits the whole name and its optional local marker inside one row.</summary>
+        private static void ShowUnassignedName(TMP_Text name, TMP_Text marker, LobbySeat seat, Rect row)
+        {
+            const float nameSize = 22f;
+            const float markerRatio = 0.84f;
+            const float gap = 5f;
+            const float fitMargin = 2f;
+            name.text = seat.Name;
+            name.richText = false;
+            name.textWrappingMode = TextWrappingModes.NoWrap;
+            name.enableAutoSizing = false;
+            name.fontSize = nameSize;
+            Vector2 preferred = name.GetPreferredValues(seat.Name, float.PositiveInfinity, float.PositiveInfinity);
+            float markerWidth = 0f;
+            float markerGap = 0f;
+            if (seat.Local)
             {
-                ShowLocalName(local, localName);
+                marker.gameObject.SetActive(true);
+                marker.text = "(Tú)";
+                marker.color = LobbyPalette.Cyan;
+                marker.enableAutoSizing = false;
+                marker.textWrappingMode = TextWrappingModes.NoWrap;
+                marker.fontSize = nameSize * markerRatio;
+                markerWidth = marker.preferredWidth;
+                markerGap = gap;
+            }
+
+            float widthScale = (row.width - markerGap - fitMargin) / Mathf.Max(1f, preferred.x + markerWidth);
+            float heightScale = (row.height - 1f) / Mathf.Max(1f, preferred.y);
+            float scale = Mathf.Min(1f, Mathf.Min(widthScale, heightScale));
+            name.fontSize = nameSize * scale;
+            Bounds(name.rectTransform, row.x, row.y, row.width - markerWidth * scale - markerGap, row.height);
+            if (seat.Local)
+            {
+                float end = row.x + preferred.x * scale;
+                marker.fontSize = name.fontSize * markerRatio;
+                Bounds(marker.rectTransform, end + gap, row.y, row.xMax - end - gap, row.height);
             }
         }
 
@@ -549,19 +544,6 @@ namespace AquaVex.UI.Frontend
             }
             plate.color = fill;
             plate.EdgeColor = accent;
-        }
-
-        /// <summary>Places the local marker after the last rendered glyph without interpreting name markup.</summary>
-        private static void ShowLocalName(TMP_Text marker, TMP_Text name)
-        {
-            name.ForceMeshUpdate();
-            marker.gameObject.SetActive(true);
-            marker.text = "(Tú)";
-            marker.color = LobbyPalette.Cyan;
-            marker.enableAutoSizing = false;
-            marker.fontSize = name.fontSize * 0.84f;
-            float end = name.rectTransform.anchoredPosition.x + name.textBounds.max.x;
-            Bounds(marker.rectTransform, end + 5f, -name.rectTransform.anchoredPosition.y, 60f, name.rectTransform.rect.height);
         }
 
         /// <summary>Centers an icon and measured label as a pair within their available space.</summary>

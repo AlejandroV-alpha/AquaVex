@@ -78,6 +78,69 @@ namespace AquaVex.Networking.Tests
             Assert.That(Node("Teams/TeamA/Player0/Availability").gameObject.activeSelf, Is.False);
         }
 
+        /// <summary>Counts and lists the same identities while clearing outdated names and badges.</summary>
+        [Test]
+        public void UnassignedSummaryTracksTheSameRosterAsItsCounter()
+        {
+            const string path = "UnassignedPlayers/";
+            Set(display, "TeamSize", 3);
+            Seat(3, 0, "Duplicado", false, true, false);
+            Seat(2, 0, "Duplicado", false, false, false);
+            Seat(1, 1, "Almirante", true, false, false);
+            Draw();
+            Assert.That(Text(path + "Count"), Is.EqualTo("SIN EQUIPO · 2"));
+            Assert.That(Text(path + "Total"), Is.EqualTo("3/6 jugadores"));
+            Assert.That(Text(path + "Player0"), Is.EqualTo("Duplicado"));
+            Assert.That(Text(path + "Player1"), Is.EqualTo("Duplicado"));
+            Assert.That(Node(path + "HostName").gameObject.activeSelf, Is.False);
+            Assert.That(Node(path + "CompactHostCrown").gameObject.activeSelf, Is.False);
+            Assert.That(Node(path + "LocalIndicator").gameObject.activeSelf, Is.True);
+
+            display.GetType().GetMethod("Reset", Members).Invoke(display, null);
+            Set(display, "TeamSize", 3);
+            Seat(1, 0, "Almirante", true, true, false);
+            Draw();
+            Assert.That(Text(path + "Count"), Is.EqualTo("SIN EQUIPO · 1"));
+            Assert.That(Text(path + "Player0"), Is.EqualTo("Almirante"));
+            Assert.That(Text(path + "Player1"), Is.Empty);
+            Assert.That(Node(path + "Player1").gameObject.activeSelf, Is.False);
+            Assert.That(Node(path + "CompactHostCrown").gameObject.activeSelf, Is.True);
+
+            display.GetType().GetMethod("Reset", Members).Invoke(display, null);
+            Set(display, "TeamSize", 3);
+            Seat(1, 1, "Almirante", true, true, false);
+            Draw();
+            Assert.That(Text(path + "Count"), Is.EqualTo("SIN EQUIPO · 0"));
+            Assert.That(Text(path + "Total"), Is.EqualTo("1/6 jugadores"));
+            Assert.That(Node(path + "Player0").gameObject.activeSelf, Is.False);
+            Assert.That(Node(path + "LocalIndicator").gameObject.activeSelf, Is.False);
+            Assert.That(Node(path + "CompactHostCrown").gameObject.activeSelf, Is.False);
+            Assert.That(Node("Teams/TeamA/Player0/HostCrown").gameObject.activeSelf, Is.True);
+            Assert.That(Node("Teams/TeamA/Player0/LocalMarker").gameObject.activeSelf, Is.True);
+        }
+
+        /// <summary>Centers a single name in the panel and keeps the occupancy column stationary.</summary>
+        [Test]
+        public void UnassignedSingleNameStaysBetweenTheDividers()
+        {
+            const string path = "UnassignedPlayers/";
+            Set(display, "TeamSize", 2);
+            Seat(1, 1, "Almirante", true, true, false);
+            Draw();
+            var total = (RectTransform)Node(path + "Total");
+            Vector2 originalPosition = total.anchoredPosition;
+            Seat(2, 0, "Mar", false, false, false);
+            Draw();
+            var panel = (RectTransform)Node("UnassignedPlayers");
+            var name = (RectTransform)Node(path + "Player0");
+            var left = (RectTransform)Node(path + "Divider");
+            var right = (RectTransform)Node(path + "OccupancyDivider");
+            Assert.That(name.anchoredPosition.x, Is.GreaterThan(left.anchoredPosition.x + left.rect.width));
+            Assert.That(name.anchoredPosition.x + name.rect.width, Is.LessThan(right.anchoredPosition.x));
+            Assert.That(-name.anchoredPosition.y + name.rect.height * 0.5f, Is.EqualTo(panel.rect.height * 0.5f));
+            Assert.That(total.anchoredPosition, Is.EqualTo(originalPosition));
+        }
+
         /// <summary>Verifies the empty synchronization state and role-based action visibility.</summary>
         [Test]
         public void SynchronizationAndRoleVisibility()

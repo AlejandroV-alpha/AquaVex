@@ -190,6 +190,11 @@ El pie conserva su altura de 98 px, la geometría angular y el separador. En la 
 
 El resumen de una sala incompleta separa «Sin equipo», anfitrión con retrato y corona, y ocupación. El indicador «(Tú)» acompaña al nombre correspondiente. Con seis participantes sin equipo, la lista compacta conserva la corona junto al anfitrión y la ocupación en su propia columna. La etiqueta de rol redundante de 2.2.5 se retira.
 
+**Actualización 2.7.4.1.** La placa «Sin equipo» conserva su caja de 766 × 73 y el CanvasScaler de referencia. El icono y el contador local, los nombres y la ocupación total ocupan tres regiones fijas. La lista y «SIN EQUIPO · N» usan el mismo conjunto, con equipo 0 y orden por identificador replicado. La ocupación mantiene su propio formato de participantes y capacidad. Si el Host aún está sin equipo, su corona se dibuja junto al nombre en la lista. Cuando se asigna, su identidad queda en la fila de su equipo.
+
+Con una a tres personas se usa una columna centrada verticalmente. Con cuatro a seis se reparten los nombres en dos columnas de hasta tres filas, leyendo de arriba abajo y de izquierda a derecha. El nombre y «(Tú)» se ajustan al ancho de su fila. En una sala confirmada, cero deja la zona central vacía y mantiene ambos contadores. Durante la sincronización inicial no se muestran cupos sin confirmar.
+
+
 Los selectores mantienen los colores azul y naranja. Las flechas indican un equipo disponible, «ACTUAL» identifica el equipo propio aunque esté completo y «LLENO» identifica un destino sin cupo. Los estados de esta etapa se muestran con datos de previsualización.
 
 ### Fidelidad visual del lobby (etapa 2.2.7)

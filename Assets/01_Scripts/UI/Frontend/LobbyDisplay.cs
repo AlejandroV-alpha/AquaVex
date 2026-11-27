@@ -118,32 +118,6 @@ namespace AquaVex.UI.Frontend
             return default;
         }
 
-        /// <summary>Returns the authority's identity from the current roster.</summary>
-        internal LobbySeat GetHost()
-        {
-            for (int index = 0; index < Count; index++)
-            {
-                if (seats[index].Host)
-                {
-                    return seats[index];
-                }
-            }
-            return default;
-        }
-
-        /// <summary>Returns a participant without a team outside the dedicated host identity.</summary>
-        internal LobbySeat GetUnassigned(int slot)
-        {
-            for (int index = 0; index < Count; index++)
-            {
-                if (seats[index].Team == 0 && !seats[index].Host && slot-- == 0)
-                {
-                    return seats[index];
-                }
-            }
-            return default;
-        }
-
         /// <summary>Detects changes in the rendered fields without allocating a new collection.</summary>
         internal bool Matches(LobbyDisplay other)
         {
