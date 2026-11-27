@@ -1,6 +1,6 @@
 # AquaVex — Especificación de recursos UI/UX
 
-Estado vigente al cierre de 2.7.3, sobre la base `26fa5ee` en `dev`. LobbyScreen es la interfaz pública desde 2.7.2 e integra el [selector de modalidad](#selector-de-modalidad-del-lobby-etapa-24) y la [confirmación de salida por rol](#confirmación-de-salida-del-lobby-etapa-25). El menú está aprobado visualmente. Ajustes y unión pública tienen pruebas registradas.
+Estado vigente revisado al cierre de la fase inicial, sobre la base `5c0b5d7` en `dev`. LobbyScreen es la interfaz pública desde 2.7.2 e integra el [selector de modalidad](#selector-de-modalidad-del-lobby-etapa-24) y la [confirmación de salida por rol](#confirmación-de-salida-del-lobby-etapa-25). El menú está aprobado visualmente. Ajustes y unión pública tienen pruebas registradas.
 Fuentes: `AGENTS.md`, `docs/ART_DIRECTION.md`, `docs/TASKS.md` y [GDD v0.2](GDD_AquaVex_v0.2.md), especialmente §§2–3 y 10–16. Jerarquía: GDD (mecánicas y requisitos), ART_DIRECTION.md (autoridad visual absoluta), AGENTS.md (convenciones y arquitectura), TASKS.md (seguimiento y alcance), y esta especificación (aplicación). No redefine decisiones aprobadas.
 
 ## 1. Auditoría técnica actual
@@ -463,3 +463,9 @@ Se verificaron el inicio, la recuperación y el agotamiento de QuickRejoin con u
 «La sala rechazó la conexión.» corresponde a `ConnectionRefused`. «La sala está llena.» se reserva para `GameIsFull`. La revisión visual externa de 2.7.3.1 aprobó su diseño. En 2.7.3.2 se verificaron los diez mensajes de Unirse y los cinco avisos del menú en ambas resoluciones. El aviso nuevo conserva una línea, con 336,43 unidades de ancho TMP y 20,05 unidades de separación del icono. La placa y la tipografía mantienen el tratamiento aprobado.
 
 La revisión externa técnica y visual de las tres entregas fue favorable. La etapa 2.7.3 y AV-01-15 quedan cerradas. El [registro de tareas](TASKS.md#experiencia-de-usuario--frontend-profesional) conserva las evidencias por intervención.
+
+### Validación de cierre de fase inicial
+
+Los recorridos con PlayerRef reales validaron una sola instancia de `ProvisionalShip` por participante, mapeo del jugador, autoridad de estado del Host y autoridad de entrada individual. Los puntos TeamA0–2 y TeamB0–2 de NavalArena son provisionales. Los barcos usan el mismo modelo. La pertenencia al equipo se verifica por su jugador y grupo de aparición. El modelado definitivo, nombres sobre el barco y gameplay tienen su alcance propio.
+
+Las vistas preservan la composición aprobada. Production presenta LobbyScreen y no expone IMGUI por F8. Las evidencias anteriores y actuales distinguen datos de previsualización, entrada nativa, procesos Windows con Photon y Multiplayer Play Mode. La matriz e informe externos están en `AquaVex_Cierre_Fase_Inicial/`.
