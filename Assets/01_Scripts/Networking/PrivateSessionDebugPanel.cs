@@ -1,31 +1,20 @@
 using System.Threading.Tasks;
 using Fusion;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 namespace AquaVex.Networking
 {
     /// <summary>Presents temporary menu, lobby, match controls and test results.</summary>
     public sealed class PrivateSessionDebugPanel : MonoBehaviour
     {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         private PrivateSessionController service;
         private string code = "";
         private bool settings;
 
-        public bool HasActiveSession
-        {
-            get
-            {
-                return service != null && service.IsConnected;
-            }
-        }
-
-        public bool IsSessionBusy
-        {
-            get
-            {
-                return service != null && service.IsBusy;
-            }
-        }
+        internal bool IsVisible { get; private set; }
 
         /// <summary>Connects the presenter to the local session service.</summary>
         private void Awake()
@@ -34,9 +23,39 @@ namespace AquaVex.Networking
             code = service.GenerateRoomCode();
         }
 
+        /// <summary>Shows or hides the diagnostic controls on explicit request.</summary>
+        internal void SetVisible(bool visible)
+        {
+            IsVisible = visible;
+        }
+
+        /// <summary>Allows QA to open match tools after Frontend has been unloaded.</summary>
+        private void Update()
+        {
+            if (SceneManager.GetActiveScene().name != "NavalArena")
+            {
+                return;
+            }
+            if (!service.TryGetLobby(out NetworkSessionState state, out _) ||
+                state.Phase != 2 || service.IsBusy || state.Runner.IsSceneManagerBusy)
+            {
+                SetVisible(false);
+                return;
+            }
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard != null && keyboard.f8Key.wasPressedThisFrame)
+            {
+                SetVisible(!IsVisible);
+            }
+        }
+
         /// <summary>Displays session state and submits explicit user actions.</summary>
         private void OnGUI()
         {
+            if (!IsVisible)
+            {
+                return;
+            }
             GUILayout.BeginArea(new Rect(20, 20, 440, 650), GUI.skin.box);
             GUILayout.Label("AquaVex | Low Poly Sci-Fi Naval");
             GUILayout.Label(service.StatusMessage);
@@ -44,7 +63,7 @@ namespace AquaVex.Networking
             {
                 DrawRoom();
             }
-            else if (Debug.isDebugBuild)
+            else
             {
                 code = GUILayout.TextField(code, 12);
                 GUI.enabled = !service.IsBusy;
@@ -142,6 +161,7 @@ namespace AquaVex.Networking
             }
             if (state.Phase == 2 && service.IsHost && GUILayout.Button("TEST ONLY: finish match"))
             {
+                SetVisible(false);
                 runner.GetComponent<SessionMatchManager>().FinishTestMatch();
             }
             if (state.Phase == 4)
@@ -173,5 +193,6 @@ namespace AquaVex.Networking
                     return "Synchronizing";
             }
         }
+#endif
     }
 }

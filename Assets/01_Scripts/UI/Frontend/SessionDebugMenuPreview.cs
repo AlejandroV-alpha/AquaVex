@@ -1,168 +1,129 @@
-using System;
 using AquaVex.Networking;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace AquaVex.UI.Frontend
 {
-    /// <summary>Switches between the visual menu and the existing session debug panel.</summary>
+    /// <summary>Selects the public session view and coordinates the optional diagnostic panel.</summary>
     internal sealed class SessionDebugMenuPreview : MonoBehaviour
     {
         [SerializeField] private GameObject menu;
         [SerializeField] private LobbyPresenter lobby;
 
-        private PrivateSessionDebugPanel debugPanel;
-        private bool restoreDebugPanel;
-        private bool showedSession;
         private PrivateSessionController sessions;
-        private bool useDevelopmentLobby;
+        private bool showedSession;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        private PrivateSessionDebugPanel debugPanel;
+#endif
 
-        /// <summary>Checks whether a session operation can take over the frontend.</summary>
+        /// <summary>Checks whether settings can open without interrupting a session operation.</summary>
         public bool CanOpenSettings()
         {
-            return debugPanel == null || (!debugPanel.IsSessionBusy && !debugPanel.HasActiveSession);
+            return sessions == null || (!sessions.IsBusy && !sessions.IsConnected);
         }
 
-        /// <summary>Opens the visual menu after Bootstrap has created the debug panel.</summary>
+        /// <summary>Resolves persistent services and rebinds a session when Frontend is rebuilt.</summary>
         private void Start()
         {
-            debugPanel = FindAnyObjectByType<PrivateSessionDebugPanel>();
             sessions = FindAnyObjectByType<PrivateSessionController>();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            useDevelopmentLobby = Array.Exists(Environment.GetCommandLineArgs(), IsLobbyArgument);
+            debugPanel = FindAnyObjectByType<PrivateSessionDebugPanel>();
+            HideDiagnostics();
 #endif
-            if (debugPanel == null || menu == null)
-            {
-                return;
-            }
-
-            restoreDebugPanel = debugPanel.enabled;
-            if (debugPanel.HasActiveSession)
-            {
-                ShowSessionPanel();
-                return;
-            }
-            if (restoreDebugPanel)
-            {
-                debugPanel.enabled = false;
-            }
+            ShowSessionPanel();
         }
 
-        /// <summary>Recognizes the development command line switch.</summary>
-        private static bool IsLobbyArgument(string argument)
-        {
-            return string.Equals(argument, "-avLobbyUi", StringComparison.OrdinalIgnoreCase);
-        }
-
-        /// <summary>Toggles the debug panel and menu when F8 is pressed.</summary>
+        /// <summary>Returns to the menu when the current session ends.</summary>
         private void Update()
         {
-            if (lobby != null && lobby.IsExitClosing)
+            if (sessions == null || (lobby != null && lobby.IsExitClosing))
             {
                 return;
             }
-            if (debugPanel != null && debugPanel.HasActiveSession)
+            if (sessions.IsConnected)
             {
                 showedSession = true;
             }
-            if (showedSession && debugPanel != null && !debugPanel.HasActiveSession)
+            else if (showedSession && !sessions.IsBusy)
             {
-                SetSessionPanelVisible(false);
+                showedSession = false;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                HideDiagnostics();
+#endif
+                lobby.gameObject.SetActive(false);
+                menu.SetActive(true);
             }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
             Keyboard keyboard = Keyboard.current;
-            if (Debug.isDebugBuild && keyboard != null && keyboard.f8Key.wasPressedThisFrame)
+            if (keyboard != null && keyboard.f8Key.wasPressedThisFrame)
             {
-                if (showedSession && useDevelopmentLobby && debugPanel.HasActiveSession)
-                {
-                    SetConnectedPanel(debugPanel.enabled);
-                }
-                else if (CanTogglePreview())
-                {
-                    TogglePreview();
-                }
+                ToggleDiagnostics();
             }
+#endif
         }
 
-        /// <summary>Offers a clickable debug toggle in editor and development builds.</summary>
-        private void OnGUI()
+        /// <summary>Shows the public lobby for the current session without starting another connection.</summary>
+        public void ShowSessionPanel()
         {
-            if (!Debug.isDebugBuild || !CanTogglePreview())
+            if (sessions == null || !sessions.IsConnected || menu == null || lobby == null)
             {
                 return;
             }
-
-            string label = "Panel de pruebas";
-            if (debugPanel.enabled)
-            {
-                label = "Volver al menu";
-            }
-
-            if (GUI.Button(new Rect(Screen.width - 164, Screen.height - 37, 152, 25), label))
-            {
-                TogglePreview();
-            }
-        }
-
-        /// <summary>Keeps the debug toggle off sibling frontend screens.</summary>
-        private bool CanTogglePreview()
-        {
-            return restoreDebugPanel && debugPanel != null && !debugPanel.HasActiveSession && (menu.activeSelf || debugPanel.enabled);
-        }
-
-        /// <summary>Shows only one of the two presentations at a time.</summary>
-        private void TogglePreview()
-        {
-            if (restoreDebugPanel && debugPanel != null && menu != null)
-            {
-                SetSessionPanelVisible(!debugPanel.enabled);
-            }
-        }
-
-        /// <summary>Shows the existing lobby after a successful public operation.</summary>
-        public void ShowSessionPanel()
-        {
-            if (restoreDebugPanel && debugPanel != null && menu != null)
-            {
-                SetConnectedPanel(useDevelopmentLobby);
-            }
-        }
-
-        /// <summary>Switches between the two frontend presentations.</summary>
-        private void SetSessionPanelVisible(bool visible)
-        {
-            showedSession = false;
-            if (lobby != null)
-            {
-                lobby.gameObject.SetActive(false);
-            }
-            debugPanel.enabled = visible;
-            menu.SetActive(!visible);
-        }
-
-        /// <summary>Shows one connected presentation without changing the underlying session.</summary>
-        private void SetConnectedPanel(bool visual)
-        {
-            bool showLobby = visual && lobby != null && sessions != null;
-            debugPanel.enabled = !showLobby;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            HideDiagnostics();
+#endif
             menu.SetActive(false);
-            if (lobby != null)
+            if (!lobby.gameObject.activeSelf)
             {
-                lobby.gameObject.SetActive(showLobby);
-            }
-            if (showLobby)
-            {
+                lobby.gameObject.SetActive(true);
                 lobby.Bind(sessions);
             }
             showedSession = true;
         }
 
-        /// <summary>Restores the debug panel when leaving the frontend.</summary>
-        private void OnDestroy()
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        /// <summary>Switches to tools on demand or restores the appropriate public screen.</summary>
+        private void ToggleDiagnostics()
         {
-            if (restoreDebugPanel && debugPanel != null)
+            if (debugPanel == null || !debugPanel.isActiveAndEnabled || sessions.IsBusy ||
+                (!debugPanel.IsVisible && !menu.activeSelf && !(showedSession && lobby.gameObject.activeSelf)))
             {
-                debugPanel.enabled = true;
+                return;
+            }
+            if (debugPanel.IsVisible)
+            {
+                HideDiagnostics();
+                if (sessions.IsConnected)
+                {
+                    ShowSessionPanel();
+                }
+                else
+                {
+                    menu.SetActive(true);
+                }
+                return;
+            }
+
+            lobby.gameObject.SetActive(false);
+            menu.SetActive(false);
+            debugPanel.SetVisible(true);
+        }
+
+        /// <summary>Clears diagnostic visibility when Frontend is entered or unloaded.</summary>
+        private void HideDiagnostics()
+        {
+            if (debugPanel != null)
+            {
+                debugPanel.SetVisible(false);
             }
         }
+
+        /// <summary>Hides persistent tools before the next scene takes over.</summary>
+        private void OnDestroy()
+        {
+            HideDiagnostics();
+        }
+#endif
     }
 }

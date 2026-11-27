@@ -18,7 +18,9 @@ namespace AquaVex.Networking
             AquaVex.UI.Frontend.LocalPlayerPreferences.GetPlayerName();
             AquaVex.UI.Frontend.LocalPlayerPreferences.ApplySavedVolume();
             gameObject.AddComponent<PrivateSessionController>();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
             gameObject.AddComponent<PrivateSessionDebugPanel>();
+#endif
             SceneManager.LoadScene(1);
         }
     }
